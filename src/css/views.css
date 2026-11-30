@@ -166,7 +166,7 @@
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field.full { grid-column: 1 / -1; }
 .field > label { font-size: 12.5px; font-weight: 700; color: #222; }
-.field-hint { font-size: 11.5px; color: var(--muted-2); line-height: 1.45; }
+.field-hint { display: block; max-width: 560px; font-size: 11.5px; color: var(--muted-2); line-height: 1.5; }
 input[type="text"], input[type="number"], input[type="date"], select, textarea {
   width: 100%;
   padding: 9px 12px;
@@ -792,26 +792,54 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 
 /* ================= CALCULATION NOTES / DYNAMIC COSTS (v2.5) ================= */
 .calc-logic {
-  margin-top: 11px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #fff;
+  margin-top: 10px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .calc-logic summary {
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-2);
   cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
   list-style-position: inside;
 }
+.calc-logic summary:hover,
 .calc-logic[open] summary { color: var(--black); }
 .calc-logic > div {
   margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--soft);
   color: var(--muted);
   font-size: 11.5px;
   line-height: 1.6;
 }
+.investment-cost-grid { grid-template-columns: 1.45fr 1fr 1fr 1fr; }
+.freight-inline {
+  display: grid;
+  grid-template-columns: auto minmax(90px, 1fr);
+  gap: 9px;
+  align-items: center;
+  min-height: 40px;
+}
+.freight-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 11.5px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+.freight-toggle input { margin: 0; }
+.freight-amount { min-width: 0; }
 .extra-costs-wrap {
   margin-top: 18px;
   padding-top: 14px;
@@ -845,15 +873,19 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 .break-even-panel .panel-head h4 { margin: 0; font-size: 14px; font-weight: 800; }
 .break-even-panel .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; }
 .break-even-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.be-item { min-width: 0; padding: 12px; background: var(--soft); border-radius: 9px; }
-.be-item > strong { display: block; margin-bottom: 9px; font-size: 12.5px; }
+.be-item { min-width: 0; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
+.be-item > strong { display: block; margin-bottom: 10px; font-size: 12.5px; }
 .be-item > span { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-.be-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.be-metrics > div { min-width: 0; }
-.be-metrics span { display: block; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
-.be-metrics b { display: block; margin-top: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.be-sales-result { display: flex; align-items: center; justify-content: space-between; }
+.be-sales-result span { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.be-sales-result b { display: block; margin-top: 3px; font-size: 25px; line-height: 1.15; font-weight: 850; font-variant-numeric: tabular-nums; }
+.be-note { display: block; margin-top: 8px; color: var(--muted-2); font-size: 10.5px; line-height: 1.45; }
 @media (max-width: 760px) {
   .extra-cost-row { grid-template-columns: 1fr 1fr; }
   .extra-cost-row .button { grid-column: 1 / -1; justify-self: start; }
   .break-even-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .investment-cost-grid { grid-template-columns: 1fr; }
+  .freight-inline { grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr); }
 }

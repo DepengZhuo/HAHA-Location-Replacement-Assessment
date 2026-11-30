@@ -202,11 +202,11 @@ function syncOutputs() {
       const beLine = (title, result) => {
         if (!result) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t('s2.beNotApplicable'))}</span></div>`;
         if (!result.achievable) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable'))}</span></div>`;
-        return `<div class="be-item"><strong>${esc(title)}</strong><div class="be-metrics">
-          <div><span>${esc(t('s2.beOrder'))}</span><b>${pct(result.orderPct, 1)}</b></div>
-          <div><span>${esc(t('s2.beAov'))}</span><b>${pct(result.aovPct, 1)}</b></div>
-          <div><span>${esc(t('s2.beSales'))}</span><b>${pct(result.salesPct, 1)}</b></div>
-        </div></div>`;
+        const alreadyMet = result.salesPct <= 0.0001;
+        return `<div class="be-item"><strong>${esc(title)}</strong>
+          <div class="be-sales-result"><div><span>${esc(t('s2.beSales'))}</span><b>${pct(result.salesPct, 1)}</b></div></div>
+          ${alreadyMet ? `<small class="be-note">${esc(t('s2.beAlreadyMet'))}</small>` : ''}
+        </div>`;
       };
       beHost.innerHTML = `<div class="break-even-grid">${beLine(t('s2.beOperating'), m.breakEven.operating)}${m.finance.enabled ? beLine(t('s2.beCashFlow'), m.breakEven.cashFlow) : ''}</div>`;
     }

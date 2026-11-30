@@ -18,7 +18,7 @@
 - 机型推荐后可编辑最终成交价；运费仍默认勾选且默认为 $250，但金额可编辑。
 - Estimated Orders 改为使用可编辑的 Estimated AOV 计算；当月销售额或估算客单价变化时，估算订单数同步更新。手动输入订单数会切换为实际订单模式。
 - Verdict 在融资情况下增加现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；其他等级会显示现金流风险提示。
-- 新增 Operating Break-even Growth；启用融资时同时展示 Cash-flow Break-even Growth。计算仅按当前已选增长假设同比例放大，并仍遵守订单增长 40%、客单价增长 25% 的上限。
+- 新增 Operating Break-even Growth；启用融资时同时展示 Cash-flow Break-even Growth。界面与报告仅展示达到盈亏平衡所需的总销售额增长率；若 0% 增长时 HAHA 已达到或超过旧设备利润，会明确说明无需额外增长。
 - 每个评估模块增加可展开的 Calculation Logic，说明关键输入和公式；不改变原有视觉主题与整体布局。
 
 ## 1. 如何运行项目
@@ -486,7 +486,7 @@ APR 为 0% 时：
 
 ## 4.9 盈亏平衡增长率
 
-工具按同一个比例系数放大当前已选的增长假设，寻找使 HAHA 月净利润达到现有设备月净利润的最小增长水平。结果展示所需订单增长、客单价增长和销售额增长。启用融资后，现金流盈亏平衡还要求 HAHA 月净利润扣除月供后不低于现有设备月净利润。计算仍遵守订单增长 40%、客单价增长 25% 的上限；无法在上限内达到目标时，显示无法实现。
+工具按同一个比例系数放大当前已选的增长假设，寻找使 HAHA 月净利润达到现有设备月净利润的最小增长水平。界面和报告仅展示达到盈亏平衡所需的总销售额增长率。若 HAHA 在 0% 增长时已经达到或超过旧设备利润，则显示 0%，并提示无需额外增长。启用融资后，现金流盈亏平衡还要求 HAHA 月净利润扣除月供后不低于现有设备月净利润。计算仍遵守订单增长 40%、客单价增长 25% 的上限；无法在上限内达到目标时，显示无法实现。
 
 ## 4.10 压力测试
 
@@ -631,7 +631,7 @@ README.md           项目说明文档
 
 # HAHA Location Replacement Assessment
 
-**Version: 2.4 · Operator Replacement Assessment**
+**Version: 2.5 · Operator Replacement Assessment**
 
 A browser-based assessment tool for North American vending operators and HAHA sales teams. It helps evaluate whether an existing vending location is a reasonable candidate for equipment replacement, compare the current machine with a proposed HAHA setup, and review investment, financing, and downside scenarios.
 
@@ -1061,7 +1061,7 @@ Financing cost included in the 3-year net gain is the interest paid within the f
 
 ## 4.9 Break-even growth
 
-The app applies one proportional scale factor to the growth assumptions currently selected by the user and finds the minimum level at which HAHA monthly net profit reaches current-machine monthly net profit. It displays the required order growth, AOV growth, and total sales growth. When financing is enabled, cash-flow break-even also requires HAHA profit after the monthly payment to meet current-machine profit. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within the caps, the app reports that it is not achievable.
+The app applies one proportional scale factor to the growth assumptions currently selected by the user and finds the minimum level at which HAHA monthly net profit reaches current-machine monthly net profit. The interface and report display only the required total sales growth. If HAHA already matches or exceeds current-machine profit at 0% growth, the result is 0% with a note that no additional growth is needed. When financing is enabled, cash-flow break-even also requires HAHA profit after the monthly payment to meet current-machine profit. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within the caps, the app reports that it is not achievable.
 
 ## 4.10 Stress test
 

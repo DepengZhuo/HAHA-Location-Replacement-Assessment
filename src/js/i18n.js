@@ -326,6 +326,7 @@ const STR = {
     's2.beOrder': 'Required order growth',
     's2.beAov': 'Required AOV growth',
     's2.beSales': 'Required sales growth',
+    's2.beAlreadyMet': 'No additional growth is needed — HAHA already matches or exceeds the current machine at 0% growth.',
     's2.beUnavailable': 'Not achievable under the selected growth assumptions and the 40% order / 25% AOV caps.',
     's2.beNoData': 'Enter monthly sales and orders to calculate break-even growth.',
     's2.beNotApplicable': 'Not applicable without financing.',
@@ -339,7 +340,7 @@ const STR = {
     's2.logicFinance': 'Down Payment = Net Investment × Down Payment %. Principal = Net Investment − Down Payment. Monthly Payment is amortized using the principal, APR, and term (at 0% APR: Principal ÷ Term). The Documentation Fee is paid at signing and is not included in the loan principal. Cash After Payment = HAHA Monthly Net Profit − Monthly Payment. Cash Difference vs. Current Machine = Cash After Payment − Current Machine Monthly Net Profit.',
     's2.logicCosts': 'HAHA Monthly Net Profit = Projected Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. COGS = Projected Sales × COGS %. Processing = Projected Sales × HAHA processing rate. Shrinkage = Projected Sales × Shrinkage %. AI Fee = Projected Orders × AI fee per order. Fixed costs include fixed site rent, SaaS, SIM, POS, Maintenance Reserve, Other / Restocking, and each additional monthly cost entered above.',
     's2.logicReturns': 'Monthly Profit Gain = HAHA Monthly Net Profit − Current Machine Monthly Net Profit. Annual Profit Gain = Monthly Profit Gain × 12. Incremental Payback = Net Investment ÷ Monthly Profit Gain. Machine-only Payback = Net Investment ÷ HAHA Monthly Net Profit. Three-Year Net Gain = 36 × Monthly Profit Gain − Net Investment − Financing Costs incurred within the first 36 months. Three-Year ROI = Three-Year Net Gain ÷ Net Investment × 100%.',
-    's2.logicBreakEven': 'The model applies one proportional scale factor to the growth percentages currently selected by the user, then finds the smallest factor at which HAHA monthly net profit reaches the current machine profit. The output shows the required order growth, AOV growth, and total sales growth. With financing, the cash-flow target also includes the monthly payment. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within those caps, the result is shown as not achievable.',
+    's2.logicBreakEven': 'The model applies one proportional scale factor to the growth assumptions currently selected by the user, then finds the minimum total sales growth needed for HAHA monthly net profit to reach the current machine profit. With financing, the cash-flow target also includes the monthly payment. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within those caps, the result is shown as not achievable.',
     's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. Stress scenarios apply 100%, 80%, or 60% to projected sales and orders, keep AOV unchanged, then subtract the same variable-cost rates, fixed monthly costs, and per-order AI fee.',
     's2.logicVerdict': 'Strong requires positive monthly profit gain, incremental payback of 24 months or less, and relative gain of at least 20%. When financed, Strong also requires payment coverage of at least 1.5× and cash after payment to be no lower than current-machine profit. Positive requires payback of 36 months or less (and 1.2× payment coverage when financed). Conditional requires payback of 48 months or less. Other cases are Defer. A cash shortfall versus the current machine is shown as a warning for Positive or Conditional.',
 
@@ -777,6 +778,7 @@ const STR = {
     's2.beOrder': '所需订单增长',
     's2.beAov': '所需客单价增长',
     's2.beSales': '所需销售额增长',
+    's2.beAlreadyMet': '无需额外增长：在 0% 增长的情况下，HAHA 的月利润已经达到或超过旧设备。',
     's2.beUnavailable': '在当前选定的增长假设及订单增长 40%、客单价增长 25% 的上限下，无法达到盈亏平衡。',
     's2.beNoData': '请先填写月销售额和月订单数，再计算盈亏平衡增长。',
     's2.beNotApplicable': '未启用融资，不适用。',
@@ -790,7 +792,7 @@ const STR = {
     's2.logicFinance': '首付金额 = 净投资额 × 首付比例；贷款本金 = 净投资额 − 首付金额。月供根据贷款本金、APR 和期数按等额本息计算。签约手续费在签约时单独支付，不计入贷款本金。',
     's2.logicCosts': 'HAHA 月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。商品成本 = 预测销售额 × 商品成本率；支付手续费 = 预测销售额 × HAHA 支付费率；货损 = 预测销售额 × 货损率；AI 识别费 = 预测订单数 × 单笔识别费。固定月成本包括固定场地租金、SaaS、SIM、POS、维修准备金、其他 / 补货运营成本，以及用户额外添加的所有月度成本。',
     's2.logicReturns': '月利润增量 = HAHA 月净利润 − 旧设备月净利润；年利润增量 = 月利润增量 × 12。增量回本周期 = 净投资额 ÷ 月利润增量；仅设备回本 = 净投资额 ÷ HAHA 月净利润。三年净收益 = 36 × 月利润增量 − 净投资额 − 前 36 个月内发生的融资成本；三年 ROI = 三年净收益 ÷ 净投资额 × 100%。',
-    's2.logicBreakEven': '模型会对用户当前选定的各项增长比例使用同一个放大系数，寻找使 HAHA 月净利润刚好达到旧设备月净利润的最小系数。结果展示所需订单增长、客单价增长和总销售额增长。启用融资时，现金流平衡目标还要覆盖每月月供。订单增长 40% 和客单价增长 25% 的上限仍然适用；若在上限内无法达到目标，会明确显示无法实现。',
+    's2.logicBreakEven': '模型会对用户当前选定的增长假设使用同一个放大系数，寻找使 HAHA 月净利润达到旧设备月净利润所需的最低销售额增长。启用融资时，现金流平衡目标还会计入每月月供。订单增长 40% 和客单价增长 25% 的上限仍然适用；若在上限内无法达到目标，会明确显示无法实现。',
     's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售没有增长。压力测试分别按预测销售额和订单数的 100%、80%、60% 测算，客单价保持不变，再扣除相同的变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': 'Strong 需要月利润增量为正、增量回本周期不超过 24 个月、相对利润增长至少 20%。启用融资时，还要求月供覆盖倍数至少 1.5 倍，且扣除月供后的现金不低于旧设备月利润。Positive 要求回本周期不超过 36 个月（融资时月供覆盖至少 1.2 倍）；Conditional 要求回本周期不超过 48 个月；其他情况为 Defer。若 Positive 或 Conditional 的融资后现金低于旧设备利润，会额外显示风险提示。',
 

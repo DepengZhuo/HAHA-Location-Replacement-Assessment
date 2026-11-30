@@ -231,14 +231,13 @@ function renderStep2(p) {
             <span class="field-hint">${esc(t('s2.finalPriceHint'))}</span>
           </div>
 
-          <div class="form-grid-4" style="align-items:start">
-            <div class="field">
-              <label>&nbsp;</label>
-              <label style="display:flex;align-items:center;gap:8px;height:40px;font-size:13px;font-weight:700;cursor:pointer">
-                <input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''}> ${esc(t('s2.freight'))}
-              </label>
+          <div class="form-grid-4 investment-cost-grid" style="align-items:start">
+            <div class="field freight-field">
               <label>${esc(t('s2.freightCost'))}</label>
-              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="invest.freightAmount" value="${esc(displayFreightAmount)}" aria-label="${esc(t('s2.freightCost'))}"></div>
+              <div class="freight-inline">
+                <label class="freight-toggle"><input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''}> <span>${esc(t('s2.freight'))}</span></label>
+                <div class="input-wrap freight-amount"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="invest.freightAmount" value="${esc(displayFreightAmount)}" aria-label="${esc(t('s2.freightCost'))}"></div>
+              </div>
             </div>
             <div class="field">
               <label>${esc(t('s2.install'))}</label>

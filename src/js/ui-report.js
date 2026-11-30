@@ -27,7 +27,8 @@ function reportDocumentHtml(p, m) {
   const reportBreakEven = result => {
     if (!result) return t('s2.beNotApplicable');
     if (!result.achievable) return t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable');
-    return `${t('s2.beOrder')}: ${pct(result.orderPct, 1)} · ${t('s2.beAov')}: ${pct(result.aovPct, 1)} · ${t('s2.beSales')}: ${pct(result.salesPct, 1)}`;
+    const salesGrowth = `${t('s2.beSales')}: ${pct(result.salesPct, 1)}`;
+    return result.salesPct <= 0.0001 ? `${salesGrowth} · ${t('s2.beAlreadyMet')}` : salesGrowth;
   };
 
   return `

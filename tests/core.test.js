@@ -342,3 +342,12 @@ test('financed cash-flow break-even includes the monthly payment in its target',
   assert.equal(m.breakEven.cashFlow.achievable, true);
   assert.ok(Math.abs(m.breakEven.cashFlow.profit - (p.baseline.actualProfit + m.finance.payment)) < 1e-5);
 });
+
+test('loaded sample case reports zero break-even sales growth when zero-growth HAHA profit already exceeds current profit', () => {
+  const p = context.createSampleProject();
+  const m = context.compute(p);
+  assert.equal(m.old.profit, 500);
+  assert.ok(m.haha.zeroGrowthProfit >= m.old.profit);
+  assert.equal(m.breakEven.operating.achievable, true);
+  assert.equal(m.breakEven.operating.salesPct, 0);
+});
