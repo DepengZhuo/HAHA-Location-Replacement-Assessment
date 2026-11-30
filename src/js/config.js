@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -34,7 +34,7 @@ const URGENCY_HIGH_LINE = 50;
 function createBlankProject(locationName) {
   return {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    schemaVersion: 2,
+    schemaVersion: 3,
     scoringVersion: 2,
     updatedAt: new Date().toISOString(),
     meta: {
@@ -56,6 +56,7 @@ function createBlankProject(locationName) {
       monthlySales: '',
       monthlyOrders: '',
       ordersEstimated: false,
+      estimatedAov: 2.5,
       profitMode: 'actual', // 'actual' | 'margin' | 'detail'
       actualProfit: '',
       estMarginPct: 28,
@@ -64,6 +65,7 @@ function createBlankProject(locationName) {
       cardFee: 5.95,
       readerFee: 9.95,
       platform: 0,
+      maintenance: 0,
       other: 0
     },
     site: {
@@ -91,12 +93,15 @@ function createBlankProject(locationName) {
       pos: 10,
       aiPerOrder: 0.05,
       maintenance: 15,
-      other: 0
+      other: 0,
+      extraCosts: []
     },
     invest: {
       modelId: 'pro542',
       modelManual: false,
+      finalPrice: '',
       freight: true,
+      freightAmount: FREIGHT_FEE,
       install: 0,
       removal: 0,
       tradeIn: 0,

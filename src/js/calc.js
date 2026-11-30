@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -74,6 +74,7 @@ function compute(p) {
   const b = p.baseline;
   const oldSales = Math.max(0, num(b.monthlySales));
   const oldMonthlyOrders = Math.max(0, num(b.monthlyOrders));
+  const oldEstimatedAov = Math.max(0.01, num(b.estimatedAov) || 2.5);
   const oldOrdersEstimated = !!b.ordersEstimated;
   const oldDailyOrders = oldMonthlyOrders / 30;
   const oldAov = oldMonthlyOrders > 0 ? oldSales / oldMonthlyOrders : 0;
@@ -92,6 +93,7 @@ function compute(p) {
     processing: oldSales * clamp(num(b.cashlessShare), 0, 100) / 100 * clamp(num(b.cardFee), 0, 100) / 100,
     reader: Math.max(0, num(b.readerFee)),
     platform: Math.max(0, num(b.platform)),
+    maintenance: Math.max(0, num(b.maintenance)),
     other: Math.max(0, num(b.other))
   };
 
@@ -101,7 +103,7 @@ function compute(p) {
     oldProfit = num(b.actualProfit);
     oldCost = oldSales - oldProfit;
   } else if (b.profitMode === 'detail') {
-    oldCost = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader + oldDetail.platform + oldDetail.other;
+    oldCost = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader + oldDetail.platform + oldDetail.maintenance + oldDetail.other;
     oldProfit = oldSales - oldCost;
   } else {
     oldProfit = oldSales * clamp(num(b.estMarginPct), 0, 100) / 100;
@@ -159,7 +161,9 @@ function compute(p) {
   const hahaSiteFee = hahaShareCost + hahaRent;
   const hahaProcessing = hahaSales * procRate / 100;
   const hahaShrinkage = hahaSales * shrinkRate / 100;
-  const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other));
+  const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
+  const extraCostTotal = extraCosts.reduce((sum, item) => sum + Math.max(0, num(item && item.amount)), 0);
+  const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
   const hahaAi = hahaMonthlyOrders * aiPerOrder;
 
   const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaFixed + hahaAi;
@@ -183,8 +187,12 @@ function compute(p) {
   const recFrozen = p.machine.type === 'frozen';
   const recLowVolume = recFrozen && basisDailyOrders < 15;
 
-  const equipment = activeModel.msrp;
-  const freight = p.invest.freight ? FREIGHT_FEE : 0;
+  const equipmentMsrp = activeModel.msrp;
+  const finalPriceModelMatches = !p.invest.finalPriceModelId || p.invest.finalPriceModelId === effectiveModelId;
+  const equipment = p.invest.finalPrice !== '' && p.invest.finalPrice !== null && p.invest.finalPrice !== undefined && finalPriceModelMatches
+    ? Math.max(0, num(p.invest.finalPrice)) : equipmentMsrp;
+  const freightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined ? FREIGHT_FEE : Math.max(0, num(p.invest.freightAmount));
+  const freight = p.invest.freight ? freightAmount : 0;
   const install = Math.max(0, num(p.invest.install));
   const removal = Math.max(0, num(p.invest.removal));
   const tradeIn = Math.max(0, num(p.invest.tradeIn));
@@ -215,6 +223,39 @@ function compute(p) {
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
+  /* Break-even growth: proportionally scale only the growth assumptions selected by the user. */
+  function evaluateGrowthScale(scale) {
+    const beOrderPct = clamp(orderRaw * scale, 0, 40);
+    const beAovPct = clamp(bPct * scale, 0, 25);
+    const beOrders = oldMonthlyOrders * (1 + beOrderPct / 100);
+    const beAov = oldAov * (1 + beAovPct / 100);
+    const beSales = beOrders * beAov;
+    const beProfit = beSales * (1 - varRateSum) - fixedTotal - (beOrders * aiPerOrder);
+    return { orderPct: beOrderPct, aovPct: beAovPct, orders: beOrders, aov: beAov, sales: beSales, profit: beProfit, salesPct: oldSales > 0 ? (beSales / oldSales - 1) * 100 : 0 };
+  }
+  function findBreakEven(targetProfit) {
+    if (!(oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0)) return { achievable: false, reason: 'noData' };
+    const start = evaluateGrowthScale(0);
+    if (start.profit >= targetProfit) return Object.assign({ achievable: true, scale: 0 }, start);
+    let high = 1;
+    let highResult = evaluateGrowthScale(high);
+    for (let i = 0; i < 30 && highResult.profit < targetProfit; i++) {
+      high *= 2;
+      highResult = evaluateGrowthScale(high);
+    }
+    const capResult = evaluateGrowthScale(1e12);
+    if (capResult.profit < targetProfit) return { achievable: false, reason: 'growthCaps' };
+    let low = 0;
+    for (let i = 0; i < 70; i++) {
+      const mid = (low + high) / 2;
+      if (evaluateGrowthScale(mid).profit >= targetProfit) high = mid;
+      else low = mid;
+    }
+    return Object.assign({ achievable: true, scale: high }, evaluateGrowthScale(high));
+  }
+  const breakEvenOperating = findBreakEven(oldProfit);
+  const breakEvenCashFlow = financed ? findBreakEven(oldProfit + payment) : null;
+
   /* 8. Stress Test (100% / 80% / 60% of projected sales) */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = hahaSales * scale;
@@ -236,7 +277,7 @@ function compute(p) {
   const relGain = oldProfit > 0 ? delta / oldProfit : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (payback <= 24 && relGain >= 0.2 && (!financed || coverage >= 1.5)) verdict = 'strong';
+    if (payback <= 24 && relGain >= 0.2 && (!financed || (coverage >= 1.5 && vsOldCash >= 0))) verdict = 'strong';
     else if (payback <= 36 && (!financed || coverage >= 1.2)) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
   }
@@ -264,16 +305,16 @@ function compute(p) {
     rationale,
     siteTerms,
     hahaTerms,
-    old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, siteFee: oldSiteFee, profit: oldProfit, cost: oldCost, margin: oldMargin, detail: oldDetail, ordersEstimated: oldOrdersEstimated },
+    old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, estimatedAov: oldEstimatedAov, siteFee: oldSiteFee, profit: oldProfit, cost: oldCost, margin: oldMargin, detail: oldDetail, ordersEstimated: oldOrdersEstimated },
     growth: { orderRaw, orderPct, orderScale, aovPct, orderCapped, aovCapped, appliedPct, varietyRev, stockRev, paymentRev, basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
-    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
-    invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, freight, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
+    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
+    invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
     finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, selfFunding },
+    breakEven: { operating: breakEvenOperating, cashFlow: breakEvenCashFlow },
     stress,
     verdict,
     viable,
     warnings,
-    siteEarnings: { monthly: hahaSiteFee, annual: hahaSiteFee * 12 }
   };
 }
 
@@ -339,7 +380,9 @@ function validateStep2(p) {
   const missing = [];
 
   if (!(num(b.monthlySales) > 0)) missing.push('monthlySales');
-  if (!(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
+  if (b.ordersEstimated) {
+    if (!(num(b.estimatedAov) > 0)) missing.push('estimatedAov');
+  } else if (!(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
   if (!['actual', 'margin', 'detail'].includes(b.profitMode)) missing.push('profitMode');
   if (b.profitMode === 'actual' && (b.actualProfit === '' || b.actualProfit === null || b.actualProfit === undefined)) missing.push('actualProfit');
   if (b.profitMode === 'margin' && !(num(b.estMarginPct) >= 0 && num(b.estMarginPct) <= 100)) missing.push('estMarginPct');

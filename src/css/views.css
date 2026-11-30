@@ -788,3 +788,72 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   line-height: 1.5;
 }
 .step-footer .button { flex-shrink: 0; min-width: 230px; }
+
+
+/* ================= CALCULATION NOTES / DYNAMIC COSTS (v2.5) ================= */
+.calc-logic {
+  margin-top: 11px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+.calc-logic summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 800;
+  list-style-position: inside;
+}
+.calc-logic[open] summary { color: var(--black); }
+.calc-logic > div {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.extra-costs-wrap {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.extra-costs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.extra-cost-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.extra-cost-row .button { margin-bottom: 1px; }
+.break-even-panel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.break-even-panel .panel-head { margin-bottom: 10px; }
+.break-even-panel .panel-head h4 { margin: 0; font-size: 14px; font-weight: 800; }
+.break-even-panel .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; }
+.break-even-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.be-item { min-width: 0; padding: 12px; background: var(--soft); border-radius: 9px; }
+.be-item > strong { display: block; margin-bottom: 9px; font-size: 12.5px; }
+.be-item > span { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.be-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.be-metrics > div { min-width: 0; }
+.be-metrics span { display: block; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
+.be-metrics b { display: block; margin-top: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .extra-cost-row { grid-template-columns: 1fr 1fr; }
+  .extra-cost-row .button { grid-column: 1 / -1; justify-self: start; }
+  .break-even-grid { grid-template-columns: 1fr; }
+}

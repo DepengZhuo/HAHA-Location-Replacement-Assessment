@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -7,6 +7,7 @@ function renderStep1(p) {
   const venues = ['office', 'office_premium', 'factory', 'gym', 'hospital', 'hotel', 'school', 'apartment', 'transit', 'construction', 'retail'];
   const mtypes = ['snack', 'beverage', 'combo', 'frozen', 'other'];
   const pays = ['coin', 'bill', 'card', 'mobile'];
+  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${esc(t(key))}</div></details>`;
   const diagQs = [
     { k: 'q1', dim: 'offense', t: 's1.q1t', q: 's1.q1', opts: ['s1.q1a', 's1.q1b', 's1.q1c'] },
     { k: 'q2', dim: 'offense', t: 's1.q2t', q: 's1.q2', opts: ['s1.q2a', 's1.q2b', 's1.q2c'], hint: 's1.q2Hint' },
@@ -92,6 +93,7 @@ function renderStep1(p) {
             </div>
             <span class="field-hint">${esc(t('s1.mPayHint'))}</span>
           </div>
+          ${calcLogic('s1.logicHardware')}
         </div>
 
         <!-- 6 Commercial Diagnostic Questions (0–60 pts) -->
@@ -123,6 +125,7 @@ function renderStep1(p) {
               `;
             }).join('')}
           </div>
+          ${calcLogic('s1.logicDiagnostics')}
         </div>
 
         <div class="step-footer" data-step-footer="step1">
@@ -145,6 +148,7 @@ function renderStep1(p) {
             <div class="criteria-tier-row"><strong>50–74</strong><span>${esc(t('s1.tierModel'))}</span></div>
             <div class="criteria-tier-row"><strong>0–49</strong><span>${esc(t('s1.tierLow'))}</span></div>
           </div>
+          <details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${esc(t('s1.logicTotal'))}</div></details>
         </div>
       </aside>
     </div>

@@ -138,3 +138,207 @@ test('resetting growth assumptions restores tentative 50% recommendations', () =
     assert.equal(p.uplift[key].custom, false);
   }
 });
+
+test('old-machine maintenance cost is included only in itemized profit mode', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.baseline.profitMode = 'detail';
+  p.baseline.cogsRate = 0;
+  p.baseline.cashlessShare = 0;
+  p.baseline.cardFee = 0;
+  p.baseline.readerFee = 0;
+  p.baseline.platform = 0;
+  p.baseline.other = 0;
+  p.baseline.maintenance = 125;
+  let m = context.compute(p);
+  assert.equal(m.old.cost, 125);
+  assert.equal(m.old.profit, 2875);
+
+  p.baseline.profitMode = 'actual';
+  p.baseline.actualProfit = 600;
+  m = context.compute(p);
+  assert.equal(m.old.profit, 600, 'actual profit must not be reduced a second time');
+});
+
+test('additional HAHA monthly costs reduce profit dollar-for-dollar', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.haha.cogsRate = 0;
+  p.haha.processing = 0;
+  p.haha.shrinkage = 0;
+  p.haha.saas = 0;
+  p.haha.sim = 0;
+  p.haha.pos = 0;
+  p.haha.maintenance = 0;
+  p.haha.other = 0;
+  p.haha.aiPerOrder = 0;
+  const before = context.compute(p);
+  p.haha.extraCosts = [{ name: 'Insurance', amount: 25 }, { name: 'Electricity', amount: 35 }];
+  const after = context.compute(p);
+  assert.equal(after.haha.extraCostTotal, 60);
+  assert.equal(before.haha.profit - after.haha.profit, 60);
+});
+
+test('editable equipment price and freight amount drive net investment', () => {
+  const p = validProject();
+  p.invest.modelManual = true;
+  p.invest.modelId = 'pro542';
+  p.invest.finalPrice = 4000;
+  p.invest.finalPriceModelId = 'pro542';
+  p.invest.freight = true;
+  p.invest.freightAmount = 500;
+  p.invest.install = 100;
+  p.invest.removal = 20;
+  p.invest.tradeIn = 300;
+  let m = context.compute(p);
+  assert.equal(m.invest.equipment, 4000);
+  assert.equal(m.invest.freight, 500);
+  assert.equal(m.invest.total, 4320);
+
+  p.invest.freightAmount = 0;
+  m = context.compute(p);
+  assert.equal(m.invest.freight, 0, 'explicit zero freight must be respected');
+  assert.equal(m.invest.total, 3820);
+});
+
+test('financed cash flow below old profit prevents Strong verdict', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.baseline.profitMode = 'actual';
+  p.baseline.actualProfit = 2000;
+  p.uplift.variety.pct = 0;
+  p.uplift.basket.pct = 0;
+  p.uplift.stock.pct = 0;
+  p.uplift.payment.pct = 0;
+  p.haha.cogsRate = 0;
+  p.haha.processing = 0;
+  p.haha.shrinkage = 0;
+  p.haha.saas = 0;
+  p.haha.sim = 0;
+  p.haha.pos = 0;
+  p.haha.maintenance = 0;
+  p.haha.other = 0;
+  p.haha.aiPerOrder = 0;
+  p.invest.modelManual = true;
+  p.invest.modelId = 'pro542';
+  p.invest.finalPrice = 13200;
+  p.invest.finalPriceModelId = 'pro542';
+  p.invest.freight = false;
+  p.invest.install = 0;
+  p.invest.removal = 0;
+  p.invest.tradeIn = 0;
+  p.invest.finance = { enabled: true, downPct: 0, term: 12, apr: 0, docFee: 0 };
+  const m = context.compute(p);
+  assert.ok(m.invest.payback <= 24);
+  assert.ok(m.finance.coverage >= 1.5);
+  assert.ok(m.finance.vsOldCash < 0);
+  assert.equal(m.verdict, 'positive');
+  assert.ok(m.warnings.some(w => w.code === 'cashBelowOld'));
+});
+
+test('break-even growth returns a minimum growth level or a clear capped-unavailable state', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.baseline.profitMode = 'actual';
+  p.baseline.actualProfit = 3500;
+  p.uplift.variety.pct = 20;
+  p.uplift.basket.pct = 10;
+  p.uplift.stock.pct = 0;
+  p.uplift.payment.pct = 0;
+  p.haha.cogsRate = 0;
+  p.haha.processing = 0;
+  p.haha.shrinkage = 0;
+  p.haha.saas = 0;
+  p.haha.sim = 0;
+  p.haha.pos = 0;
+  p.haha.maintenance = 0;
+  p.haha.other = 0;
+  p.haha.aiPerOrder = 0;
+  const m = context.compute(p);
+  assert.equal(m.breakEven.operating.achievable, true);
+  assert.ok(Math.abs(m.breakEven.operating.profit - p.baseline.actualProfit) < 1e-6);
+  assert.ok(m.breakEven.operating.orderPct <= 40);
+  assert.ok(m.breakEven.operating.aovPct <= 25);
+
+  p.uplift.variety.pct = 0;
+  p.uplift.basket.pct = 0;
+  p.baseline.actualProfit = 4000;
+  const capped = context.compute(p);
+  assert.equal(capped.breakEven.operating.achievable, false);
+  assert.equal(capped.breakEven.operating.reason, 'growthCaps');
+});
+
+test('estimated-order projects can validate without manually entered order count', () => {
+  const p = validProject();
+  p.baseline.monthlyOrders = 0;
+  p.baseline.ordersEstimated = true;
+  p.baseline.estimatedAov = 3.25;
+  assert.equal(context.validateStep2(p).ok, true);
+});
+
+
+test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
+  const storage = new Map();
+  const storeContext = {
+    console, Math, Date, isFinite, Number, String, parseFloat,
+    todayStr: () => '2026-11-30',
+    num: value => { const n = Number.parseFloat(value); return Number.isFinite(n) ? n : 0; },
+    window: { localStorage: {
+      setItem: (key, value) => storage.set(key, String(value)),
+      getItem: key => storage.has(key) ? storage.get(key) : null,
+      removeItem: key => storage.delete(key)
+    } }
+  };
+  vm.createContext(storeContext);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/js/config.js'), 'utf8'), storeContext);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/js/utils.js'), 'utf8'), storeContext);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/js/store.js'), 'utf8'), storeContext);
+
+  const migrated = storeContext.normalizeProject({
+    id: 'legacy-project',
+    schemaVersion: 2,
+    meta: { locationName: 'Legacy Location' },
+    baseline: { monthlySales: 1200, monthlyOrders: 400, profitMode: 'detail', other: 75 },
+    haha: { maintenance: 15, other: 0 },
+    invest: { freight: true, finance: { enabled: false } }
+  });
+
+  assert.equal(migrated.schemaVersion, 3);
+  assert.equal(migrated.baseline.estimatedAov, 2.5);
+  assert.equal(migrated.baseline.maintenance, 0);
+  assert.equal(migrated.baseline.other, 75);
+  assert.equal(migrated.haha.maintenance, 15);
+  assert.equal(migrated.haha.other, 0);
+  assert.equal(migrated.haha.extraCosts.length, 0);
+  assert.equal(migrated.invest.finalPrice, '');
+  assert.equal(migrated.invest.freightAmount, 250);
+});
+
+test('financed cash-flow break-even includes the monthly payment in its target', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.baseline.profitMode = 'actual';
+  p.baseline.actualProfit = 400;
+  p.uplift.variety.pct = 20;
+  p.uplift.basket.pct = 10;
+  p.uplift.stock.pct = 0;
+  p.uplift.payment.pct = 0;
+  p.haha.cogsRate = 90;
+  p.haha.processing = 0;
+  p.haha.shrinkage = 0;
+  p.haha.saas = 0;
+  p.haha.sim = 0;
+  p.haha.pos = 0;
+  p.haha.maintenance = 0;
+  p.haha.other = 0;
+  p.haha.aiPerOrder = 0;
+  p.invest.modelManual = true;
+  p.invest.modelId = 'pro542';
+  p.invest.finalPrice = 600;
+  p.invest.finalPriceModelId = 'pro542';
+  p.invest.freight = false;
+  p.invest.finance = { enabled: true, downPct: 0, term: 12, apr: 0, docFee: 0 };
+  const m = context.compute(p);
+  assert.equal(m.breakEven.cashFlow.achievable, true);
+  assert.ok(Math.abs(m.breakEven.cashFlow.profit - (p.baseline.actualProfit + m.finance.payment)) < 1e-5);
+});

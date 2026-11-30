@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -97,15 +97,23 @@ function syncOutputs() {
       zeroText: t('s2.zeroText', {
         v: money(m.haha.zeroGrowthProfit, 0),
         gap: signedMoney(m.haha.zeroGrowthProfit - m.old.profit, 0)
-      }),
-      propMo: money(m.siteEarnings.monthly, 0),
-      propYr: money(m.siteEarnings.annual, 0)
+      })
     };
 
     $$('[data-out]').forEach(el => {
       const k = el.dataset.out;
       if (out[k] !== undefined) el.textContent = out[k];
     });
+
+    // Keep estimated orders visibly synchronized with Sales and Estimated AOV.
+    if (p.baseline.ordersEstimated) {
+      const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+      if (ordersInput) ordersInput.value = m.old.monthlyOrders;
+    }
+    const finalPriceInput = $('[data-bind="invest.finalPrice"]');
+    if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
+    const freightInput = $('[data-bind="invest.freightAmount"]');
+    if (freightInput && document.activeElement !== freightInput) freightInput.value = m.invest.freightAmount;
 
     /* Mutually exclusive visibility flags */
     const flags = {
@@ -186,6 +194,21 @@ function syncOutputs() {
           </tbody>
         </table>
       `;
+    }
+
+    /* Break-even growth results */
+    const beHost = $('[data-out-html="breakEvenHost"]');
+    if (beHost) {
+      const beLine = (title, result) => {
+        if (!result) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t('s2.beNotApplicable'))}</span></div>`;
+        if (!result.achievable) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable'))}</span></div>`;
+        return `<div class="be-item"><strong>${esc(title)}</strong><div class="be-metrics">
+          <div><span>${esc(t('s2.beOrder'))}</span><b>${pct(result.orderPct, 1)}</b></div>
+          <div><span>${esc(t('s2.beAov'))}</span><b>${pct(result.aovPct, 1)}</b></div>
+          <div><span>${esc(t('s2.beSales'))}</span><b>${pct(result.salesPct, 1)}</b></div>
+        </div></div>`;
+      };
+      beHost.innerHTML = `<div class="break-even-grid">${beLine(t('s2.beOperating'), m.breakEven.operating)}${m.finance.enabled ? beLine(t('s2.beCashFlow'), m.breakEven.cashFlow) : ''}</div>`;
     }
 
     /* 36-Month SVG Chart */

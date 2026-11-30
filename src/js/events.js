@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -64,7 +64,11 @@ document.addEventListener('click', e => {
     else if (/^\d+(\.\d+)?$/.test(val)) val = Number(val);
 
     setPath(p, path, val);
-    if (path === 'invest.modelId') p.invest.modelManual = true;
+    if (path === 'invest.modelId') {
+      p.invest.modelManual = true;
+      p.invest.finalPrice = '';
+      p.invest.finalPriceModelId = '';
+    }
 
     const chipGrp = setBtn.closest('[data-chip-group]');
     if (chipGrp) $$('button', chipGrp).forEach(b => b.classList.toggle('on', b === setBtn));
@@ -162,8 +166,9 @@ document.addEventListener('click', e => {
     const p = getActiveProject();
     if (p) {
       const sales = num(p.baseline.monthlySales);
+      const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
       if (sales > 0) {
-        const est = Math.round(sales / 2.5);
+        const est = Math.round(sales / estimatedAov);
         p.baseline.monthlyOrders = est;
         p.baseline.ordersEstimated = true;
         const inp = $('[data-bind="baseline.monthlyOrders"]');
@@ -176,6 +181,8 @@ document.addEventListener('click', e => {
     const p = getActiveProject();
     if (p) {
       p.invest.modelManual = false;
+      p.invest.finalPrice = '';
+      p.invest.finalPriceModelId = '';
       saveState();
       syncOutputs();
     }
@@ -191,6 +198,24 @@ document.addEventListener('click', e => {
       });
       saveState();
       syncOutputs();
+    }
+  } else if (a === 'addExtraCost') {
+    const p = getActiveProject();
+    if (p) {
+      if (!Array.isArray(p.haha.extraCosts)) p.haha.extraCosts = [];
+      p.haha.extraCosts.push({ name: '', amount: 0 });
+      p.updatedAt = new Date().toISOString();
+      saveState();
+      mountView();
+    }
+  } else if (a === 'removeExtraCost') {
+    const p = getActiveProject();
+    const index = Number(act.dataset.index);
+    if (p && Array.isArray(p.haha.extraCosts) && Number.isInteger(index) && index >= 0 && index < p.haha.extraCosts.length) {
+      p.haha.extraCosts.splice(index, 1);
+      p.updatedAt = new Date().toISOString();
+      saveState();
+      mountView();
     }
   } else if (a === 'toggleCost') {
     app.costExpanded = !app.costExpanded;
@@ -242,10 +267,27 @@ document.addEventListener('input', e => {
 
   const path = el.dataset.bind;
   const val = el.type === 'checkbox' ? el.checked : el.value;
+  const previousAutoModel = p.invest.modelManual ? null : compute(p).invest.effectiveModelId;
   setPath(p, path, val);
   if (path === 'baseline.monthlyOrders') p.baseline.ordersEstimated = false;
+  if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
+  if (p.baseline.ordersEstimated && (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov')) {
+    const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+    p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
+    const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+    if (ordersInput) ordersInput.value = p.baseline.monthlyOrders;
+  }
   if (/^uplift\.[a-z]+\.pct$/.test(path)) {
     p.uplift[path.split('.')[1]].custom = true;
+  }
+
+  // Clear a model-specific deal price when automatic recommendation changes.
+  if (previousAutoModel && !p.invest.modelManual && ['baseline.monthlyOrders', 'baseline.monthlySales', 'baseline.estimatedAov'].includes(path)) {
+    const nextAutoModel = compute(p).invest.effectiveModelId;
+    if (nextAutoModel !== previousAutoModel) {
+      p.invest.finalPrice = '';
+      p.invest.finalPriceModelId = '';
+    }
   }
 
   // If monthly sales crosses the $1,200 quadrant boundary, refresh all

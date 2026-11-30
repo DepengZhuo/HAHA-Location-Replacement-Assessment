@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -24,6 +24,11 @@ function reportDocumentHtml(p, m) {
 
   const cashLabel = f.enabled ? t('s2.cashSigning') : t('r2.netInv');
   const cashValue = f.enabled ? money(m.finance.cashDueAtSigning, 0) : money(m.invest.total, 0);
+  const reportBreakEven = result => {
+    if (!result) return t('s2.beNotApplicable');
+    if (!result.achievable) return t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable');
+    return `${t('s2.beOrder')}: ${pct(result.orderPct, 1)} · ${t('s2.beAov')}: ${pct(result.aovPct, 1)} · ${t('s2.beSales')}: ${pct(result.salesPct, 1)}`;
+  };
 
   return `
     <div class="proposal-paper">
@@ -47,7 +52,7 @@ function reportDocumentHtml(p, m) {
           <strong style="font-size:15px">${esc(headline)}</strong>
         </div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">
-          ${esc(m.invest.model.name)} (${money(m.invest.model.msrp, 0)}) · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>
+          ${esc(m.invest.model.name)} · ${esc(t('rep.msrp'))}: ${money(m.invest.equipmentMsrp, 0)} · ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>
         </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${signedMoney(m.invest.delta, 0)}${t('rep.perMonth')}</strong></div>
@@ -114,14 +119,16 @@ function reportDocumentHtml(p, m) {
         <h3>${esc(t('s3.sec3'))}</h3>
         <div class="rep-two">
           <table class="table">
-            <tr><td>${esc(m.invest.model.name)} ${esc(t('rep.msrp'))}</td><td class="r">${money(m.invest.equipment, 0)}</td></tr>
-            <tr><td>${esc(t('rep.freightInstallRemoval'))}</td><td class="r">${money(m.invest.freight + m.invest.install + m.invest.removal, 0)}</td></tr>
+            <tr><td>${esc(t('rep.msrp'))} · ${esc(m.invest.model.name)}</td><td class="r">${money(m.invest.equipmentMsrp, 0)}</td></tr>
+            <tr><td>${esc(t('rep.finalPrice'))}</td><td class="r">${money(m.invest.equipment, 0)}</td></tr>
+            <tr><td>${esc(t('rep.freight'))}</td><td class="r">${money(m.invest.freight, 0)}</td></tr>
+            <tr><td>${esc(t('rep.install'))}</td><td class="r">${money(m.invest.install, 0)}</td></tr>
+            <tr><td>${esc(t('rep.removal'))}</td><td class="r">${money(m.invest.removal, 0)}</td></tr>
             <tr><td>${esc(t('s2.tradeIn'))}</td><td class="r">-${money(m.invest.tradeIn, 0)}</td></tr>
             <tr class="total"><td>${esc(t('r2.netInv'))}</td><td class="r">${money(m.invest.total, 0)}</td></tr>
             <tr><td>${esc(t('s2.payMethod'))}</td><td class="r">${f.enabled ? esc(t('rep.financeLine', { months: m.finance.months, apr: nf(m.finance.apr, 1), payment: money(m.finance.payment, 2), coverage: isFinite(m.finance.coverage) ? nf(m.finance.coverage, 2) : '—' })) : esc(t('s2.cash'))}</td></tr>
             ${f.enabled ? `<tr><td>${esc(t('rep.financeCost'))}</td><td class="r">${money(m.finance.financingCost36, 0)}</td></tr>` : ''}
             <tr><td>${esc(t('rep.machineOnly'))}</td><td class="r">${esc(monthsFmt(m.invest.standalonePayback))}</td></tr>
-            <tr><td>${esc(t('s2.propTitle'))}</td><td class="r">${money(m.siteEarnings.monthly, 0)}${t('rep.perMonth')} (${money(m.siteEarnings.annual, 0)}${t('rep.perYear')})</td></tr>
           </table>
           <table class="table">
             <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(t('rep.profit'))}</th><th class="r">${esc(t('rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
@@ -131,6 +138,8 @@ function reportDocumentHtml(p, m) {
           </table>
         </div>
         ${f.enabled ? `<div class="rep-note">${esc(t('rep.financeCostNote', { cost: money(m.finance.financingCost36, 0) }))}</div>` : ''}
+        <div class="rep-note"><strong>${esc(t('s2.beOperating'))}:</strong> ${esc(reportBreakEven(m.breakEven.operating))}</div>
+        ${f.enabled ? `<div class="rep-note"><strong>${esc(t('s2.beCashFlow'))}:</strong> ${esc(reportBreakEven(m.breakEven.cashFlow))}</div>` : ''}
       </div>
 
       <!-- 04 · Next Steps & Assessment Notes (NO Sign-Off lines) -->

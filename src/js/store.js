@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.4
+   HAHA Location Replacement Assessment v2.5
    ===================================================================== */
 'use strict';
 
@@ -59,7 +59,7 @@ function normalizeProject(raw) {
 
   p.id = (typeof raw.id === 'string' && raw.id) ? raw.id : base.id;
   p.updatedAt = raw.updatedAt || new Date().toISOString();
-  p.schemaVersion = 2;
+  p.schemaVersion = 3;
 
   p.meta = Object.assign({}, base.meta, raw.meta);
   p.meta.locationName = typeof p.meta.locationName === 'string' ? p.meta.locationName : '';
@@ -84,6 +84,8 @@ function normalizeProject(raw) {
   });
 
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
+  p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+  p.baseline.maintenance = Math.max(0, num(p.baseline.maintenance));
   p.site = Object.assign({}, base.site, raw.site);
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
@@ -91,7 +93,14 @@ function normalizeProject(raw) {
     if (!['yes', 'partial', 'no', ''].includes(p.uplift[k].accept)) p.uplift[k].accept = base.uplift[k].accept;
   });
   p.haha = Object.assign({}, base.haha, raw.haha);
+  p.haha.extraCosts = Array.isArray(p.haha.extraCosts) ? p.haha.extraCosts.map(item => ({
+    name: String(item && item.name || ''),
+    amount: Math.max(0, num(item && item.amount))
+  })) : [];
   p.invest = Object.assign({}, base.invest, raw.invest);
+  p.invest.finalPrice = p.invest.finalPrice === '' || p.invest.finalPrice === null || p.invest.finalPrice === undefined ? '' : Math.max(0, num(p.invest.finalPrice));
+  p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';
+  p.invest.freightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined ? FREIGHT_FEE : Math.max(0, num(p.invest.freightAmount));
   p.invest.finance = Object.assign({}, base.invest.finance, raw.invest && raw.invest.finance);
   return p;
 }
@@ -133,8 +142,8 @@ function getActiveProject() {
 
 function backupProjectPayload(p) {
   return {
-    schemaVersion: 2,
-    appVersion: '2.4',
+    schemaVersion: 3,
+    appVersion: '2.5',
     exportedAt: new Date().toISOString(),
     project: p
   };
@@ -142,8 +151,8 @@ function backupProjectPayload(p) {
 
 function exportAllPayload() {
   return {
-    schemaVersion: 2,
-    appVersion: '2.4',
+    schemaVersion: 3,
+    appVersion: '2.5',
     exportedAt: new Date().toISOString(),
     projects: app.projects
   };

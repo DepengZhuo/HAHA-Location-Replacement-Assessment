@@ -1,6 +1,6 @@
 # HAHA 点位替换评估工具
 
-**版本：2.4｜运营商点位替换评估**
+**版本：2.5｜运营商点位替换评估**
 
 本工具面向北美无人零售运营商及 HAHA 销售团队，用于评估现有点位是否适合更换设备，对比现有设备与 HAHA 方案的经营表现，并测算投资、融资、回本周期及压力情景。
 
@@ -9,6 +9,17 @@
 > **重要说明：** 本 README 中的增长建议值采用原项目的四象限推荐机制。它们是用于讨论和测算的规划起点，不是行业统计基准，也不是销售承诺。使用前应与运营商核实并调整。
 
 ---
+
+
+## v2.5 更新说明
+
+- 旧设备成本明细增加月均维修 / 维护费用；该费用只在 Itemized Old Costs 模式中扣除。使用 Actual Monthly Net Profit 时，维修费用应已包含在实际净利润口径内，不会再次扣除。
+- HAHA 保留现有 Maintenance Reserve 与 Other / Restocking 费用字段；另支持通过 **+ Add Cost** 添加任意名称的月度固定成本，例如保险、电费等。
+- 机型推荐后可编辑最终成交价；运费仍默认勾选且默认为 $250，但金额可编辑。
+- Estimated Orders 改为使用可编辑的 Estimated AOV 计算；当月销售额或估算客单价变化时，估算订单数同步更新。手动输入订单数会切换为实际订单模式。
+- Verdict 在融资情况下增加现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；其他等级会显示现金流风险提示。
+- 新增 Operating Break-even Growth；启用融资时同时展示 Cash-flow Break-even Growth。计算仅按当前已选增长假设同比例放大，并仍遵守订单增长 40%、客单价增长 25% 的上限。
+- 每个评估模块增加可展开的 Calculation Logic，说明关键输入和公式；不改变原有视觉主题与整体布局。
 
 ## 1. 如何运行项目
 
@@ -155,10 +166,10 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 如果运营商不知道月订单数，工具可以按以下公式估算：
 
 ```text
-估算月订单数 = 月销售额 ÷ $2.50
+估算月订单数 = ROUND(月销售额 ÷ 估算客单价)
 ```
 
-该估算基于假设客单价为 $2.50，仅供初步测算。报告会标记订单数据为估算值；有条件时应替换为后台实际订单数据。
+估算客单价默认为 $2.50，但用户可以编辑。修改月销售额或估算客单价时，估算订单数会自动更新。手动录入月订单数后，工具切换为实际订单模式。报告会标记估算订单数据；有条件时应替换为后台真实订单数据。
 
 ### 现有设备利润的三种录入方式
 
@@ -188,14 +199,14 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 支付手续费 = 月销售额 × 无现金支付占比 × 刷卡费率
 
 现有设备总成本 = 商品成本 + 场地费 + 支付手续费
-               + 读卡器费用 + 平台费用 + 其他运营成本
+               + 读卡器费用 + 平台费用 + 其他 / 补货成本 + 月均维修费用
 
 现有设备月净利润 = 月销售额 − 现有设备总成本
 ```
 
 无现金支付占比是用于计算支付手续费的参数，不是单独的一项成本。
 
-“其他运营成本”应包含尚未在其他字段列出的费用，例如补货人工、维修、交通和其他运营开支。不要重复计算场地费或刷卡手续费。
+“其他 / 补货成本”应包含尚未单独列出的补货人工、交通和其他运营开支。如果维修 / 维护费用已填写在独立字段中，应从其他成本中扣除，避免重复计算。不要重复计算场地费或刷卡手续费。
 
 如果填写的实际净利润高于月销售额，工具会提示确认数据是否使用了相同的统计周期和会计口径，不会擅自修改用户输入。
 
@@ -473,7 +484,11 @@ APR 为 0% 时：
 
 三年净收益中计入的融资成本，为前 36 个月内实际支付的利息加文件手续费。
 
-## 4.9 压力测试
+## 4.9 盈亏平衡增长率
+
+工具按同一个比例系数放大当前已选的增长假设，寻找使 HAHA 月净利润达到现有设备月净利润的最小增长水平。结果展示所需订单增长、客单价增长和销售额增长。启用融资后，现金流盈亏平衡还要求 HAHA 月净利润扣除月供后不低于现有设备月净利润。计算仍遵守订单增长 40%、客单价增长 25% 的上限；无法在上限内达到目标时，显示无法实现。
+
+## 4.10 压力测试
 
 压力测试按预测销售额和预测订单量的 100%、80%、60% 三种情景进行测算。
 
@@ -502,7 +517,7 @@ APR 为 0% 时：
 
 压力测试表同时展示 HAHA 月净利润及其相对于现有设备的利润差。利润差为负数，意味着该压力情景下的经营表现低于保留现有设备。
 
-## 4.10 最终结论规则
+## 4.11 最终结论规则
 
 最终结论综合考虑数据完整性、月利润增量、增量回本周期、相对收益，以及启用融资时的月供覆盖倍数。
 
@@ -765,10 +780,10 @@ AOV is average sales dollars per order. It is not average items per order.
 If the operator does not know monthly order count, the app can estimate it using:
 
 ```text
-Estimated monthly orders = Monthly sales ÷ $2.50
+Estimated monthly orders = round(Monthly sales ÷ Estimated AOV)
 ```
 
-This is only an estimate based on a $2.50 assumed AOV. The report marks estimated order data. Replace it with actual backend order data when available.
+Estimated AOV defaults to $2.50 but is editable. Estimated orders update whenever Monthly Sales or Estimated AOV changes. Manually entering Monthly Orders switches the project to actual-order mode. The report flags estimated order data; replace it with actual backend order data when available.
 
 ### Current-machine profit methods
 
@@ -797,13 +812,14 @@ COGS = Current sales × COGS %
 Site fee = Current sales × Revenue-share % + Fixed rent
 Card processing = Current sales × Cashless share % × Card fee %
 Current costs = COGS + Site fee + Card processing
-              + Reader fee + Platform fee + Other operating costs
+              + Reader fee + Platform fee + Other / Restocking
+              + Average monthly Maintenance / Repair
 Current net profit = Current sales − Current costs
 ```
 
 The cashless share is a driver used to calculate card processing; it is not a separate cost.
 
-The Other operating costs field should include relevant costs not already listed, such as restocking labor, repairs, travel, and other operating expenses. Do not double-count site fees or card fees.
+The Other / Restocking field should include restocking labor, travel, and other costs not separately listed. If Maintenance / Repair is entered in its own field, remove it from Other / Restocking to avoid double-counting. Do not double-count site fees or card fees.
 
 If entered actual net profit exceeds monthly sales, the app displays a warning to confirm that the figures use the same period and accounting basis. It does not silently change the user's input.
 
@@ -823,7 +839,7 @@ Only the active agreement components are included.
 
 By default, the HAHA scenario uses the same site agreement as the current machine. If the user enables the agreement override, the HAHA scenario uses the separately entered HAHA share and/or rent.
 
-## 4.3 Growth assumptions — zero by default
+## 4.3 Growth assumptions
 
 The app contains four optional growth drivers:
 
@@ -834,9 +850,14 @@ The app contains four optional growth drivers:
 | Reduced stockouts | Order growth | Better availability may recover missed orders |
 | Payment experience | Order growth | Easier payment may reduce abandoned purchases |
 
-**Default assumption for all four drivers is 0%.** The user must enter a percentage explicitly. The acceptance selector records whether an assumption is agreed, tentative, or not agreed; selecting a status does not automatically generate a growth percentage.
+The reference values depend on the current monthly-sales band and Step 01 score quadrant. For each driver:
 
-If the user manually enters a percentage, the report labels that percentage as **Custom**.
+- **Agreed:** applies 100% of the quadrant reference value.
+- **Tentative:** applies 50% of the quadrant reference value (the default starting point).
+- **Not Agreed:** applies 0%.
+- **Custom:** a manually edited percentage is used as entered.
+
+These percentages are planning assumptions, not guaranteed growth. The report identifies the accepted status and applied percentage.
 
 ### Growth caps
 
@@ -919,7 +940,7 @@ HAHA site share = Projected sales × HAHA revenue-share %
 HAHA site fee = HAHA site share + HAHA fixed rent
 HAHA processing = Projected sales × Processing fee %
 HAHA shrinkage = Projected sales × Shrinkage / spoilage %
-HAHA fixed costs = SaaS + SIM + POS + Maintenance + Other
+HAHA fixed costs = SaaS + SIM + POS + Maintenance + Other / Restocking + Additional Monthly Costs
 HAHA AI fee = Projected monthly orders × AI fee per order
 
 HAHA total costs = COGS + Site fee + Processing + Shrinkage
@@ -945,14 +966,15 @@ The default model parameters in a new project are:
 
 These are editable planning inputs, not universal costs or guarantees. Confirm the applicable commercial terms and actual operating costs before presenting a customer proposal. The Other operating costs field should not remain at zero unless the operator has confirmed that no additional costs apply.
 
-The default model does not include advertising revenue.
+Additional Monthly Costs can be added or removed as named monthly fixed amounts (for example, insurance or electricity). The default model does not include advertising revenue.
 
 ## 4.6 Investment
 
 ```text
-Equipment cost = Selected model MSRP
-Freight = $250 if the freight option is enabled; otherwise $0
-Net investment = Equipment + Freight + Installation + Removal − Trade-in
+MSRP = Selected model reference price
+Equipment cost = Editable Final Equipment Price (defaults to selected model MSRP)
+Freight = Editable freight amount (defaults to $250) if enabled; otherwise $0
+Net investment = Final Equipment Price + Freight + Installation + Removal − Trade-in
 ```
 
 The app prevents net investment from falling below zero.
@@ -1037,7 +1059,11 @@ The self-funding indicator is shown only when all conditions are true:
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the documentation fee.
 
-## 4.9 Stress test
+## 4.9 Break-even growth
+
+The app applies one proportional scale factor to the growth assumptions currently selected by the user and finds the minimum level at which HAHA monthly net profit reaches current-machine monthly net profit. It displays the required order growth, AOV growth, and total sales growth. When financing is enabled, cash-flow break-even also requires HAHA profit after the monthly payment to meet current-machine profit. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within the caps, the app reports that it is not achievable.
+
+## 4.10 Stress test
 
 The stress test models 100%, 80%, and 60% of projected sales and projected orders.
 
@@ -1062,17 +1088,17 @@ Variable cost rate includes:
 - Payment processing
 - Shrinkage / spoilage
 
-Fixed costs include monthly fixed operating costs and fixed site rent.
+Fixed costs include monthly fixed operating costs, all user-added additional monthly costs, and fixed site rent.
 
 The stress table shows both HAHA monthly net profit and the difference versus keeping the current machine. A negative difference means the stress scenario performs worse than the current-machine profit baseline.
 
-## 4.10 Final verdict rules
+## 4.11 Final verdict rules
 
-The verdict considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment coverage.
+The verdict considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment coverage and cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply but show a cash-flow warning.
 
 | Verdict | Conditions |
 |---|---|
-| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and if financed, payment coverage ≥ 1.5× |
+| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and if financed, payment coverage ≥ 1.5× plus cash after payment must be at least current-machine monthly profit |
 | Positive | Data available; incremental profit > 0; incremental payback ≤ 36 months; and if financed, payment coverage ≥ 1.2× |
 | Conditional | Data available; incremental profit > 0; incremental payback ≤ 48 months, but the stronger criteria are not met |
 | Defer | Other cases, including no positive incremental profit |
@@ -1112,7 +1138,7 @@ The report can be printed or saved as PDF through the browser print dialog, or d
 
 1. A 30-day month is used to convert monthly orders to daily orders.
 2. Current orders and current sales are treated as the operating baseline.
-3. Growth percentages are zero by default and should only be entered after discussion with the operator.
+3. New projects start with Tentative growth recommendations at 50% of the quadrant reference values; users should confirm or adjust each assumption with the operator before presenting results.
 4. Growth assumptions are planning scenarios, not sales commitments.
 5. No advertising revenue is included.
 6. The model does not automatically include taxes, inventory working capital, depreciation, or resale value unless represented in a user-entered field.
