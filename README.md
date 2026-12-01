@@ -25,7 +25,15 @@
 
 ### 直接运行已构建文件
 
-使用现代浏览器打开项目根目录下的 `index.html`。该文件已内嵌 CSS 和 JavaScript，也可以直接部署到 GitHub Pages。
+推荐通过稳定的本地 HTTP 地址运行，避免浏览器对 `file://` 页面的存储行为差异。PowerShell 进入项目根目录后运行：
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+然后打开 `http://127.0.0.1:8765/`。关闭运行服务器的终端即可停止。该地址只监听本机，不对局域网开放。
+
+根目录下的 `index.html` 仍可直接打开或部署到 GitHub Pages；但直接打开 `file://` 时，浏览器对本地存储的行为没有统一保证。日常使用建议固定使用同一个 HTTPS 地址或上述 localhost 地址，并定期导出 JSON 备份。
 
 ### 修改源码后重新构建
 
@@ -46,6 +54,7 @@ node --test tests/core.test.js
 ### 数据保存与隐私
 
 - 项目保存在当前浏览器的 `localStorage` 中。
+- 本地文件地址、localhost 和 HTTPS 网站属于不同的存储来源，项目不会自动在它们之间迁移。
 - 工具不会自动把项目数据上传到服务器。
 - 清除浏览器数据、更换浏览器或更换设备，不会自动同步项目。
 - 使用 **Backup / Export（备份/导出）** 下载 JSON 文件；使用 **Import（导入）** 恢复项目。

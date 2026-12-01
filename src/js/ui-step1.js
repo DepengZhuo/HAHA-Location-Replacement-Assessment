@@ -36,7 +36,7 @@ function renderStep1(p) {
           <div class="form-grid">
             <div class="field">
               <label>${esc(t('s1.locName'))}</label>
-              <input type="text" data-bind="meta.locationName" data-kind="text" value="${esc(p.meta.locationName)}" placeholder="${esc(t('s1.locNamePh'))}">
+              <input type="text" data-bind="meta.locationName" data-kind="text" value="${esc(p.meta.locationName)}">
             </div>
             <div class="field">
               <label>${esc(t('s1.venue'))}</label>
@@ -50,7 +50,7 @@ function renderStep1(p) {
             </div>
             <div class="field">
               <label>${esc(t('s1.state'))}</label>
-              <input type="text" data-bind="meta.state" data-kind="text" value="${esc(p.meta.state)}" placeholder="TX">
+              <input type="text" data-bind="meta.state" data-kind="text" value="${esc(p.meta.state)}">
             </div>
           </div>
         </div>
@@ -70,7 +70,7 @@ function renderStep1(p) {
           <div class="form-grid-3" style="margin-bottom:14px">
             <div class="field">
               <label>${esc(t('s1.mAge'))} *</label>
-              <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}" placeholder="0">
+              <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}">
               <span class="field-hint">${esc(t('s1.mAgeHint'))}</span>
             </div>
             <div class="field">

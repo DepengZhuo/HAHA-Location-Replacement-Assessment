@@ -48,12 +48,12 @@ function renderStep2(p) {
               <label>${esc(t('s2.mSales'))}</label>
               <div class="input-wrap">
                 <span class="prefix">$</span>
-                <input type="number" class="has-prefix" min="0" step="50" data-bind="baseline.monthlySales" value="${esc(b.monthlySales)}" placeholder="1800">
+                <input type="number" class="has-prefix" min="0" step="50" data-bind="baseline.monthlySales" value="${esc(b.monthlySales)}">
               </div>
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}</label>
-              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
+              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
             </div>
             <div class="field">
               <label data-show="ordersEstimated">${esc(t('s2.estimatedAov'))}</label>
@@ -90,7 +90,7 @@ function renderStep2(p) {
               <label>${esc(t('s2.actualProfit'))}</label>
               <div class="input-wrap">
                 <span class="prefix">$</span>
-                <input type="number" class="has-prefix" step="10" data-bind="baseline.actualProfit" value="${esc(b.actualProfit)}" placeholder="500">
+                <input type="number" class="has-prefix" step="10" data-bind="baseline.actualProfit" value="${esc(b.actualProfit)}">
               </div>
             </div>
           </div>

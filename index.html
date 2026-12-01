@@ -3746,7 +3746,7 @@ function openNewProjectModal() {
     <form id="newProjForm" novalidate>
       <div class="field">
         <label for="newProjNameInput">${esc(t('modal.locLabel'))}</label>
-        <input type="text" id="newProjNameInput" placeholder="${esc(t('modal.locPh'))}" autocomplete="off">
+        <input type="text" id="newProjNameInput" autocomplete="off">
         <div class="error-text hidden" id="newProjError">${esc(t('modal.locErr'))}</div>
       </div>
       <div class="modal-actions">
@@ -3993,7 +3993,7 @@ function renderStep1(p) {
           <div class="form-grid">
             <div class="field">
               <label>${esc(t('s1.locName'))}</label>
-              <input type="text" data-bind="meta.locationName" data-kind="text" value="${esc(p.meta.locationName)}" placeholder="${esc(t('s1.locNamePh'))}">
+              <input type="text" data-bind="meta.locationName" data-kind="text" value="${esc(p.meta.locationName)}">
             </div>
             <div class="field">
               <label>${esc(t('s1.venue'))}</label>
@@ -4007,7 +4007,7 @@ function renderStep1(p) {
             </div>
             <div class="field">
               <label>${esc(t('s1.state'))}</label>
-              <input type="text" data-bind="meta.state" data-kind="text" value="${esc(p.meta.state)}" placeholder="TX">
+              <input type="text" data-bind="meta.state" data-kind="text" value="${esc(p.meta.state)}">
             </div>
           </div>
         </div>
@@ -4027,7 +4027,7 @@ function renderStep1(p) {
           <div class="form-grid-3" style="margin-bottom:14px">
             <div class="field">
               <label>${esc(t('s1.mAge'))} *</label>
-              <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}" placeholder="0">
+              <input type="number" min="0" step="1" data-bind="machine.age" value="${esc(p.machine.age)}">
               <span class="field-hint">${esc(t('s1.mAgeHint'))}</span>
             </div>
             <div class="field">
@@ -4164,12 +4164,12 @@ function renderStep2(p) {
               <label>${esc(t('s2.mSales'))}</label>
               <div class="input-wrap">
                 <span class="prefix">$</span>
-                <input type="number" class="has-prefix" min="0" step="50" data-bind="baseline.monthlySales" value="${esc(b.monthlySales)}" placeholder="1800">
+                <input type="number" class="has-prefix" min="0" step="50" data-bind="baseline.monthlySales" value="${esc(b.monthlySales)}">
               </div>
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}</label>
-              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
+              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
             </div>
             <div class="field">
               <label data-show="ordersEstimated">${esc(t('s2.estimatedAov'))}</label>
@@ -4206,7 +4206,7 @@ function renderStep2(p) {
               <label>${esc(t('s2.actualProfit'))}</label>
               <div class="input-wrap">
                 <span class="prefix">$</span>
-                <input type="number" class="has-prefix" step="10" data-bind="baseline.actualProfit" value="${esc(b.actualProfit)}" placeholder="500">
+                <input type="number" class="has-prefix" step="10" data-bind="baseline.actualProfit" value="${esc(b.actualProfit)}">
               </div>
             </div>
           </div>

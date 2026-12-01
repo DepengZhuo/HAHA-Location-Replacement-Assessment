@@ -103,7 +103,7 @@ function openNewProjectModal() {
     <form id="newProjForm" novalidate>
       <div class="field">
         <label for="newProjNameInput">${esc(t('modal.locLabel'))}</label>
-        <input type="text" id="newProjNameInput" placeholder="${esc(t('modal.locPh'))}" autocomplete="off">
+        <input type="text" id="newProjNameInput" autocomplete="off">
         <div class="error-text hidden" id="newProjError">${esc(t('modal.locErr'))}</div>
       </div>
       <div class="modal-actions">
