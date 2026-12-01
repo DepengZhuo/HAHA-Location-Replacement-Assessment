@@ -56,7 +56,8 @@ function renderStep2(p) {
               <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
             </div>
             <div class="field">
-              <label>${esc(t('s2.estimatedAov'))}</label>
+              <label data-show="ordersEstimated">${esc(t('s2.estimatedAov'))}</label>
+              <label data-show="ordersActual">${esc(t('s2.actualAov'))}</label>
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
             </div>
           </div>

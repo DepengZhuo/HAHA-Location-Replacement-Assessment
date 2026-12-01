@@ -254,9 +254,22 @@ document.addEventListener('input', e => {
   const val = el.type === 'checkbox' ? el.checked : el.value;
   const previousAutoModel = p.invest.modelManual ? null : compute(p).invest.effectiveModelId;
   setPath(p, path, val);
-  if (path === 'baseline.monthlyOrders') p.baseline.ordersEstimated = false;
+  if (path === 'baseline.monthlyOrders') {
+    p.baseline.ordersEstimated = false;
+    const sales = Math.max(0, num(p.baseline.monthlySales));
+    const orders = Math.max(0, num(p.baseline.monthlyOrders));
+    if (sales > 0 && orders > 0) p.baseline.estimatedAov = sales / orders;
+  }
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
-  if (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov') {
+  if (path === 'baseline.monthlySales' && p.baseline.ordersEstimated) {
+    p.baseline.ordersEstimated = true;
+    const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+    p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
+    const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+    if (ordersInput) ordersInput.value = p.baseline.monthlyOrders;
+  } else if (path === 'baseline.monthlySales' && num(p.baseline.monthlyOrders) > 0) {
+    p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.monthlySales) / num(p.baseline.monthlyOrders));
+  } else if (path === 'baseline.estimatedAov') {
     p.baseline.ordersEstimated = true;
     const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;

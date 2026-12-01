@@ -2134,6 +2134,7 @@ const STR = {
     's2.ordersUsingEstimate': 'Orders are estimated from monthly sales ÷ AOV.',
     's2.ordersUsingActual': 'Using entered orders. Change sales or AOV to recalculate.',
     's2.estimatedAov': 'Estimated AOV ($)',
+    's2.actualAov': 'Actual AOV ($)',
     's2.dDaily': 'Daily Orders (÷30)',
     's2.dAov': 'Avg Order Value (Sales ÷ Orders)',
     's2.dMargin': 'Current Net Margin',
@@ -2587,6 +2588,7 @@ const STR = {
     's2.ordersUsingEstimate': '月订单数按月销售额 ÷ 客单价自动估算。',
     's2.ordersUsingActual': '当前使用手动输入的订单数；修改销售额或客单价后会重新估算。',
     's2.estimatedAov': '估算客单价 ($)',
+    's2.actualAov': '实际客单价 ($)',
     's2.dDaily': '日均订单数 (÷30)',
     's2.dAov': '平均客单价 (月销售额 ÷ 月订单数)',
     's2.dMargin': '当前净利率',
@@ -4170,7 +4172,8 @@ function renderStep2(p) {
               <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
             </div>
             <div class="field">
-              <label>${esc(t('s2.estimatedAov'))}</label>
+              <label data-show="ordersEstimated">${esc(t('s2.estimatedAov'))}</label>
+              <label data-show="ordersActual">${esc(t('s2.actualAov'))}</label>
               <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
             </div>
           </div>
@@ -4825,6 +4828,8 @@ function syncOutputs() {
       const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
       if (ordersInput) ordersInput.value = m.old.monthlyOrders;
     }
+    const aovInput = $('[data-bind="baseline.estimatedAov"]');
+    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.estimatedAov;
     const finalPriceInput = $('[data-bind="invest.finalPrice"]');
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
@@ -5267,9 +5272,22 @@ document.addEventListener('input', e => {
   const val = el.type === 'checkbox' ? el.checked : el.value;
   const previousAutoModel = p.invest.modelManual ? null : compute(p).invest.effectiveModelId;
   setPath(p, path, val);
-  if (path === 'baseline.monthlyOrders') p.baseline.ordersEstimated = false;
+  if (path === 'baseline.monthlyOrders') {
+    p.baseline.ordersEstimated = false;
+    const sales = Math.max(0, num(p.baseline.monthlySales));
+    const orders = Math.max(0, num(p.baseline.monthlyOrders));
+    if (sales > 0 && orders > 0) p.baseline.estimatedAov = sales / orders;
+  }
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
-  if (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov') {
+  if (path === 'baseline.monthlySales' && p.baseline.ordersEstimated) {
+    p.baseline.ordersEstimated = true;
+    const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+    p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
+    const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+    if (ordersInput) ordersInput.value = p.baseline.monthlyOrders;
+  } else if (path === 'baseline.monthlySales' && num(p.baseline.monthlyOrders) > 0) {
+    p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.monthlySales) / num(p.baseline.monthlyOrders));
+  } else if (path === 'baseline.estimatedAov') {
     p.baseline.ordersEstimated = true;
     const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;

@@ -110,6 +110,8 @@ function syncOutputs() {
       const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
       if (ordersInput) ordersInput.value = m.old.monthlyOrders;
     }
+    const aovInput = $('[data-bind="baseline.estimatedAov"]');
+    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.estimatedAov;
     const finalPriceInput = $('[data-bind="invest.finalPrice"]');
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
