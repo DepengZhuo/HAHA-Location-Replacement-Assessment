@@ -130,7 +130,8 @@ function syncOutputs() {
       finDisabled: !p.invest.finance.enabled,
       selfFunding: m.finance.selfFunding,
       hiddenRepairRisk: m.hiddenRepairRisk,
-      ordersEstimated: !!p.baseline.ordersEstimated
+      ordersEstimated: !!p.baseline.ordersEstimated,
+      ordersActual: !p.baseline.ordersEstimated
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;

@@ -305,6 +305,7 @@ test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
 
   assert.equal(migrated.schemaVersion, 3);
   assert.equal(migrated.baseline.estimatedAov, 2.5);
+  assert.equal(migrated.baseline.ordersEstimated, false, 'legacy actual orders remain actual');
   assert.equal(migrated.baseline.maintenance, 0);
   assert.equal(migrated.baseline.other, 75);
   assert.equal(migrated.haha.maintenance, 15);
@@ -312,6 +313,14 @@ test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
   assert.equal(migrated.haha.extraCosts.length, 0);
   assert.equal(migrated.invest.finalPrice, '');
   assert.equal(migrated.invest.freightAmount, 250);
+
+  const noOrderBaseline = storeContext.normalizeProject({
+    id: 'blank-orders-project',
+    meta: { locationName: 'Estimated Location' },
+    baseline: { monthlySales: 1200, monthlyOrders: '', estimatedAov: 3 }
+  });
+  assert.equal(noOrderBaseline.baseline.ordersEstimated, true);
+  assert.equal(noOrderBaseline.baseline.monthlyOrders, 400);
 });
 
 test('financed cash-flow break-even includes the monthly payment in its target', () => {

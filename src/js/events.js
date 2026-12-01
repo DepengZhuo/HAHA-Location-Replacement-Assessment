@@ -162,22 +162,7 @@ document.addEventListener('click', e => {
   } else if (a === 'goStep1') { goToStep('step1'); }
   else if (a === 'goStep2') { goToStep('step2'); }
   else if (a === 'goStep3') { goToStep('step3'); }
-  else if (a === 'estOrders') {
-    const p = getActiveProject();
-    if (p) {
-      const sales = num(p.baseline.monthlySales);
-      const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
-      if (sales > 0) {
-        const est = Math.round(sales / estimatedAov);
-        p.baseline.monthlyOrders = est;
-        p.baseline.ordersEstimated = true;
-        const inp = $('[data-bind="baseline.monthlyOrders"]');
-        if (inp) inp.value = est;
-        saveState();
-        syncOutputs();
-      }
-    }
-  } else if (a === 'autoModel') {
+  else if (a === 'autoModel') {
     const p = getActiveProject();
     if (p) {
       p.invest.modelManual = false;
@@ -271,7 +256,8 @@ document.addEventListener('input', e => {
   setPath(p, path, val);
   if (path === 'baseline.monthlyOrders') p.baseline.ordersEstimated = false;
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
-  if (p.baseline.ordersEstimated && (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov')) {
+  if (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov') {
+    p.baseline.ordersEstimated = true;
     const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');

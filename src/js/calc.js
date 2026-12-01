@@ -256,10 +256,10 @@ function compute(p) {
   const breakEvenOperating = findBreakEven(oldProfit);
   const breakEvenCashFlow = financed ? findBreakEven(oldProfit + payment) : null;
 
-  /* 8. Stress Test (100% / 80% / 60% of projected sales) */
+  /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
-    const sSales = hahaSales * scale;
-    const sOrders = hahaMonthlyOrders * scale;
+    const sSales = oldSales + (hahaSales - oldSales) * scale;
+    const sOrders = oldMonthlyOrders + (hahaMonthlyOrders - oldMonthlyOrders) * scale;
     const sProfit = sSales - (sSales * varRateSum) - fixedTotal - (sOrders * aiPerOrder);
     const sDelta = sProfit - oldProfit;
     return {

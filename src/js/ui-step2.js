@@ -16,7 +16,7 @@ function renderStep2(p) {
   const displayFreightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
-  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${esc(t(key))}</div></details>`;
+  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety', capFlag: 'orderCapped' },
@@ -43,7 +43,7 @@ function renderStep2(p) {
             <span class="step-tag">A</span>
           </div>
 
-          <div class="form-grid">
+          <div class="form-grid baseline-input-grid">
             <div class="field">
               <label>${esc(t('s2.mSales'))}</label>
               <div class="input-wrap">
@@ -53,14 +53,16 @@ function renderStep2(p) {
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}</label>
-              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720">
-              <button type="button" class="button button-outline button-small" style="margin-top:4px;align-self:flex-start" data-action="estOrders">${esc(t('s2.estOrders'))}</button>
-              <span class="field-hint hidden" data-show="ordersEstimated">${esc(t('s2.estOrdersNote'))}</span>
-              <div class="field hidden" data-show="ordersEstimated" style="margin-top:8px">
-                <label>${esc(t('s2.estimatedAov'))}</label>
-                <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
-              </div>
+              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
             </div>
+            <div class="field">
+              <label>${esc(t('s2.estimatedAov'))}</label>
+              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
+            </div>
+          </div>
+          <div class="order-estimate-control">
+            <span class="order-mode" data-show="ordersEstimated">${esc(t('s2.ordersUsingEstimate'))}</span>
+            <span class="order-mode" data-show="ordersActual">${esc(t('s2.ordersUsingActual'))}</span>
           </div>
 
           <div class="derived-bar">
@@ -233,9 +235,8 @@ function renderStep2(p) {
 
           <div class="form-grid-4 investment-cost-grid" style="align-items:start">
             <div class="field freight-field">
-              <label>${esc(t('s2.freightCost'))}</label>
+              <label class="freight-label"><input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''} aria-label="${esc(t('s2.freight'))}"><span>${esc(t('s2.freightCost'))}</span></label>
               <div class="freight-inline">
-                <label class="freight-toggle"><input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''}> <span>${esc(t('s2.freight'))}</span></label>
                 <div class="input-wrap freight-amount"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="invest.freightAmount" value="${esc(displayFreightAmount)}" aria-label="${esc(t('s2.freightCost'))}"></div>
               </div>
             </div>
@@ -362,7 +363,10 @@ function renderStep2(p) {
             </div>
           </div>
 
-          <div class="table-wrap" data-out-html="cmpTable"></div>
+          <div class="financial-tables-grid">
+            <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
+            <section class="financial-table-section"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
+          </div>
           ${calcLogic('s2.logicReturns')}
 
           <div style="margin-top:22px">
@@ -385,12 +389,6 @@ function renderStep2(p) {
             <div class="txt"><strong>${esc(t('s2.hiddenRiskTitle'))}</strong><br>${esc(t('s2.hiddenRiskText'))}</div>
           </div>
 
-          <div class="form-grid" style="margin-top:18px">
-            <div>
-              <strong style="font-size:13.5px;display:block;margin-bottom:8px">${esc(t('s2.stressTitle'))}</strong>
-              <div class="table-wrap" data-out-html="stressTable"></div>
-            </div>
-          </div>
           ${calcLogic('s2.logicZeroStress')}
 
           <div class="break-even-panel">

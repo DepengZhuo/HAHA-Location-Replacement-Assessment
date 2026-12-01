@@ -118,7 +118,7 @@ function reportDocumentHtml(p, m) {
       <!-- 03 · Investment, Financing & Stress Test -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec3'))}</h3>
-        <div class="rep-two">
+        <div class="rep-two rep-investment-tables">
           <table class="table">
             <tr><td>${esc(t('rep.msrp'))} · ${esc(m.invest.model.name)}</td><td class="r">${money(m.invest.equipmentMsrp, 0)}</td></tr>
             <tr><td>${esc(t('rep.finalPrice'))}</td><td class="r">${money(m.invest.equipment, 0)}</td></tr>

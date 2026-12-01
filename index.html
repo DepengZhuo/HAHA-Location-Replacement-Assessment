@@ -1496,6 +1496,156 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 }
 
 </style>
+<style data-src="css/polish.css">
+/* HAHA product UI refinement: quieter surfaces, stronger hierarchy, clearer states. */
+:root {
+  --black: #171717;
+  --ink: #202020;
+  --muted: #626262;
+  --muted-2: #858585;
+  --line: #e7e7e7;
+  --line-2: #d5d5d5;
+  --soft: #f7f7f7;
+  --bg: #f5f5f5;
+  --surface: #fff;
+  --radius: 12px;
+}
+
+body { font-size: 14px; letter-spacing: -.01em; }
+.sidebar { width: 256px; padding: 26px 18px 18px; background: #151515; }
+.main-area { margin-left: 256px; }
+.brand { min-height: 42px; }
+.sidebar-label { margin-top: 30px; font-size: 10px; letter-spacing: 1.25px; }
+.main-nav { gap: 4px; }
+.nav-item { border-radius: 8px; padding: 10px 12px; }
+.nav-item.active { box-shadow: inset 3px 0 #171717; }
+.topbar { height: 62px; padding-inline: clamp(20px, 3vw, 42px); }
+.page-content { max-width: 1500px; padding: 32px clamp(20px, 3vw, 42px) 72px; }
+
+.page-heading { margin-bottom: 26px; }
+.page-heading h1 { font-size: clamp(25px, 2vw, 30px); letter-spacing: -.8px; }
+.page-heading p { color: #626262; max-width: 760px; }
+.eyebrow { color: #777; letter-spacing: 1.25px; }
+
+.panel, .stat-card, .criteria-guide-card, .project-card, .step-footer {
+  border-color: #e6e6e6;
+  box-shadow: 0 1px 2px rgba(0,0,0,.025), 0 5px 16px rgba(0,0,0,.025);
+}
+.panel { padding: 24px; border-radius: 12px; margin-bottom: 16px; }
+.panel-head { margin-bottom: 18px; }
+.panel-head h3 { font-size: 16px; letter-spacing: -.2px; }
+.panel-head p { color: #737373; }
+.field { gap: 6px; }
+.field > label { font-size: 12px; color: #333; }
+.field-hint { font-size: 11px; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  min-height: 40px; padding: 9px 11px; border-color: #dcdcdc; border-radius: 8px;
+  background: #fff; font-size: 13px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #777; box-shadow: 0 0 0 3px rgba(0,0,0,.07); outline: 0;
+}
+button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(0,0,0,.24); outline-offset: 2px; }
+.button { min-height: 38px; border-radius: 8px; font-weight: 700; }
+.button-dark { background: #171717; }
+.button-dark:hover:not(:disabled) { background: #333; transform: translateY(-1px); }
+.button-outline:hover:not(:disabled), .chip:hover, .model-card:hover, .quick-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.chip, .choice-btn, .model-card, .uplift-card, .criterion { border-radius: 9px; }
+.criterion { padding: 17px; }
+.criterion-q { color: #505050; }
+.choices-3 { gap: 7px; }
+.choice-btn { min-height: 40px; }
+.rail-panel { border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.11); }
+.rail-label { letter-spacing: 1.2px; }
+.stats-grid { gap: 12px; }
+.stat-card { padding: 20px; border-radius: 11px; }
+.stat-card span { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.stat-card strong { font-size: clamp(24px, 2vw, 29px); letter-spacing: -.6px; }
+.dashboard-grid { gap: 16px; }
+.hero-strip { border-radius: 12px; padding: clamp(24px, 3vw, 36px); margin-bottom: 22px; }
+.hero-strip h2 { letter-spacing: -.8px; }
+.visual-frame { border-radius: 9px; }
+.kpi-box, .be-item, .derived-bar { border-radius: 9px; }
+.kpi-box { padding: 15px; }
+.kpi-box span { font-size: 10px; letter-spacing: .65px; }
+.table th { font-size: 10px; color: #666; border-bottom-width: 1px; }
+.table td { padding: 11px 9px; }
+.table tbody tr:hover td { background-color: #fafafa; }
+.table tr.primary td { background: #f0f0f0; }
+.chart-explain { background: #fafafa; }
+.verdict-box { border-radius: 11px; padding: 20px; }
+.project-card { border-radius: 11px; padding: 20px; }
+.project-card:hover { border-color: #aaa; transform: translateY(-1px); box-shadow: 0 5px 18px rgba(0,0,0,.06); }
+.proposal-paper { max-width: 960px; padding: 46px 50px; border-radius: 6px; box-shadow: 0 12px 36px rgba(0,0,0,.08); }
+.rep-header { border-bottom-width: 1px; padding-bottom: 16px; margin-bottom: 22px; }
+.rep-logo { font-size: 17px; letter-spacing: 1.5px; }
+.rep-title { font-size: 29px; letter-spacing: -.8px; }
+.rep-meta-bar { gap: 12px 22px; padding: 12px 15px; border-radius: 6px; }
+.rep-stat { min-height: 82px; padding: 15px; border-radius: 6px; background: #191919; }
+.rep-stat strong { font-size: 21px; }
+.rep-sec { margin-top: 26px; }
+.rep-sec h3 { padding-bottom: 8px; letter-spacing: .55px; }
+.rep-subh { margin-top: 16px; }
+.rep-note, .rep-list { font-size: 12px; }
+.rep-foot-bar { margin-top: 28px; padding-top: 14px; }
+.toast { border-radius: 8px; }
+.baseline-input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.baseline-input-grid .field:first-child { grid-column: 1 / -1; }
+.order-estimate-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.order-mode { font-size: 11px; color: #777; }
+.order-mode[data-show="ordersEstimated"]::before { content: "✓"; margin-right: 6px; color: #444; font-weight: 800; }
+.freight-field { gap: 6px; }
+.freight-label { display: flex; align-items: center; gap: 8px; min-height: 21px; font-size: 12px !important; }
+.freight-label input { margin: 0; }
+.freight-inline { grid-template-columns: minmax(0, 1fr); min-height: 40px; }
+.investment-cost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.financial-table-section { min-width: 0; }
+.financial-table-section h4 { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #454545; }
+.financial-table-section .table { table-layout: auto; }
+.financial-table-section .table th, .financial-table-section .table td { padding: 9px 6px; font-size: 11px; }
+.financial-table-section .table th { font-size: 9px; letter-spacing: .35px; }
+.rep-investment-tables { grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; }
+.rep-investment-tables > table { min-width: 0; }
+.rep-investment-tables > table:last-child { table-layout: fixed; }
+.rep-investment-tables > table:last-child th, .rep-investment-tables > table:last-child td { padding: 8px 5px; font-size: 10.5px; }
+.rep-investment-tables > table:last-child th:first-child, .rep-investment-tables > table:last-child td:first-child { width: 22%; }
+.calc-logic { margin-top: 12px; padding-top: 10px; border-top: 1px solid #ededed; }
+.calc-logic summary { list-style: none; display: flex; align-items: center; gap: 8px; color: #6f6f6f; font-size: 11px; }
+.calc-logic summary::-webkit-details-marker { display: none; }
+.calc-logic summary::after { content: "▾"; order: 1; color: #444; font-size: 13px; line-height: 1; transition: transform .15s ease; }
+.calc-logic[open] summary::after { transform: rotate(180deg); }
+.calc-logic > div { display: grid; gap: 7px; margin-top: 10px; padding: 12px 14px; border: 1px solid #eaeaea; background: #fafafa; }
+.calc-logic > div p { margin: 0; padding-left: 11px; border-left: 2px solid #cfcfcf; color: #575757; font-size: 11.5px; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 256px; }
+  .main-area { margin-left: 0; }
+  .financial-tables-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+  .financial-table-section .table th, .financial-table-section .table td { padding-inline: 4px; font-size: 10px; }
+  .rep-investment-tables { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .page-content { padding: 22px 14px 48px; }
+  .panel { padding: 18px 16px; }
+  .hero-strip { padding: 22px 20px; }
+  .stats-grid { gap: 9px; }
+  .stat-card { padding: 14px; }
+  .stat-card strong { font-size: 23px; }
+  .choice-btn { padding: 9px 5px; font-size: 11px; }
+  .proposal-paper { padding: 26px 20px; }
+  .rep-title { font-size: 23px; }
+  .baseline-input-grid { grid-template-columns: minmax(0, 1fr); }
+  .financial-tables-grid { grid-template-columns: minmax(0, 1fr); }
+  .financial-table-section .table th, .financial-table-section .table td { padding-inline: 7px; font-size: 11px; }
+  .order-estimate-control { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -1569,7 +1719,7 @@ function createBlankProject(locationName) {
     baseline: {
       monthlySales: '',
       monthlyOrders: '',
-      ordersEstimated: false,
+      ordersEstimated: true,
       estimatedAov: 2.5,
       profitMode: 'actual', // 'actual' | 'margin' | 'detail'
       actualProfit: '',
@@ -1649,6 +1799,7 @@ function createSampleProject() {
   p.diag = { q1: 10, q2: 10, q3: 5, q4: 10, q5: 10, q6: 10 };
   p.baseline.monthlySales = 1800;
   p.baseline.monthlyOrders = 720;
+  p.baseline.ordersEstimated = false;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 500;
   p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
@@ -1708,6 +1859,13 @@ const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function formatCalcLogic(text) {
+  const source = String(text == null ? '' : text).trim();
+  const parts = /[。；]/.test(source)
+    ? source.split(/(?<=[。；])/)
+    : source.split(/;\s*|(?<=[.!?])\s+(?=[A-Z0-9])/);
+  return parts.map(part => part.trim()).filter(Boolean).map(part => `<p>${esc(part)}</p>`).join('');
 }
 function nf(v, d) {
   const n = Number(v);
@@ -1972,8 +2130,9 @@ const STR = {
     's2.secAd': 'Single-source sales baseline (30-day backend basis) with zero conflicting inputs.',
     's2.mSales': 'Monthly Sales ($)',
     's2.mOrders': 'Monthly Orders',
-    's2.estOrders': 'Estimate Orders using AOV',
-    's2.estOrdersNote': 'Estimated orders recalculate when Monthly Sales or Estimated AOV changes. Enter actual orders to switch back to actual data.',
+    's2.comparisonTitle': 'Operating Comparison',
+    's2.ordersUsingEstimate': 'Orders are estimated from monthly sales ÷ AOV.',
+    's2.ordersUsingActual': 'Using entered orders. Change sales or AOV to recalculate.',
     's2.estimatedAov': 'Estimated AOV ($)',
     's2.dDaily': 'Daily Orders (÷30)',
     's2.dAov': 'Avg Order Value (Sales ÷ Orders)',
@@ -2093,7 +2252,7 @@ const STR = {
     's2.cashPaybackShort': 'cash',
     's2.zeroTitle': 'Zero-Growth Downside Check',
     's2.zeroText': 'Even with 0% sales growth (today’s sales under HAHA operating costs), monthly net profit is {v} ({gap} vs. today).',
-    's2.stressTitle': 'Stress Test (Sales Realization)',
+    's2.stressTitle': 'Stress Test (Growth Realization)',
         's2.hiddenRiskTitle': 'Hidden Maintenance Risk of Keeping Aging Hardware',
     's2.hiddenRiskText': 'The current machine is at least 7 years old or in poor condition. Aging equipment may increase repair, downtime, and operating interruption risk. Actual impact depends on its condition and maintenance history.',
 
@@ -2115,7 +2274,7 @@ const STR = {
     's2.beNoData': 'Enter monthly sales and orders to calculate break-even growth.',
     's2.beNotApplicable': 'Not applicable without financing.',
     's2.logicTitle': 'Calculation Logic',
-    's2.logicBaseline': 'The model uses a 30-day month. Daily Orders = Monthly Orders ÷ 30. AOV = Monthly Sales ÷ Monthly Orders. Estimated Orders = Monthly Sales ÷ Estimated AOV (rounded); the estimate updates when sales or Estimated AOV changes. Manually entering orders switches to actual-order mode.',
+    's2.logicBaseline': 'The model uses a 30-day month. Daily Orders = Monthly Orders ÷ 30. AOV = Monthly Sales ÷ Monthly Orders. Estimated Orders = Monthly Sales ÷ Estimated AOV (rounded); changing sales or Estimated AOV recalculates orders. Manually entering orders temporarily uses actual-order mode; the next sales or AOV change resumes estimation.',
     's2.logicProfit': 'Actual mode uses the entered monthly net profit. Margin mode = Monthly Sales × Estimated Net Margin. Itemized mode = Monthly Sales − (COGS + Card Processing + Reader Fee + Platform Fee + Other / Restocking + Maintenance / Repair + Site Fee). The separate Maintenance / Repair input is only used in Itemized mode; it is not deducted again in Actual or Margin mode.',
     's2.logicSite': 'Site Fee = Monthly Sales × Revenue Share % + Fixed Rent. Only the active agreement components are included. The HAHA-specific site terms apply only when the override is enabled.',
     's2.logicGrowth': 'The quadrant sets reference growth values based on current monthly sales and the Step 01 score. Agreed applies 100% of the reference, Tentative applies 50%, and Not Agreed applies 0%; a manually edited percentage is treated as Custom. Order Growth = min(40%, Product Variety + Fewer Stockouts + Payment Experience). AOV Growth = min(25%, Basket Size). HAHA Orders = Current Orders × (1 + Order Growth). HAHA AOV = Current AOV × (1 + AOV Growth). Projected Sales = HAHA Orders × HAHA AOV. If the order cap is reached, the three order drivers are scaled proportionally.',
@@ -2125,7 +2284,7 @@ const STR = {
     's2.logicCosts': 'HAHA Monthly Net Profit = Projected Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. COGS = Projected Sales × COGS %. Processing = Projected Sales × HAHA processing rate. Shrinkage = Projected Sales × Shrinkage %. AI Fee = Projected Orders × AI fee per order. Fixed costs include fixed site rent, SaaS, SIM, POS, Maintenance Reserve, Other / Restocking, and each additional monthly cost entered above.',
     's2.logicReturns': 'Monthly Profit Gain = HAHA Monthly Net Profit − Current Machine Monthly Net Profit. Annual Profit Gain = Monthly Profit Gain × 12. Incremental Payback = Net Investment ÷ Monthly Profit Gain. Machine-only Payback = Net Investment ÷ HAHA Monthly Net Profit. Three-Year Net Gain = 36 × Monthly Profit Gain − Net Investment − Financing Costs incurred within the first 36 months. Three-Year ROI = Three-Year Net Gain ÷ Net Investment × 100%.',
     's2.logicBreakEven': 'The model applies one proportional scale factor to the growth assumptions currently selected by the user, then finds the minimum total sales growth needed for HAHA monthly net profit to reach the current machine profit. With financing, the cash-flow target also includes the monthly payment. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within those caps, the result is shown as not achievable.',
-    's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. Stress scenarios apply 100%, 80%, or 60% to projected sales and orders, keep AOV unchanged, then subtract the same variable-cost rates, fixed monthly costs, and per-order AI fee.',
+    's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each stress scenario, Sales = Current Sales + (Projected Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Projected Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to projected growth above the current baseline, not to total projected sales. Scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
     's2.logicVerdict': 'Strong requires positive monthly profit gain, incremental payback of 24 months or less, and relative gain of at least 20%. When financed, Strong also requires payment coverage of at least 1.5× and cash after payment to be no lower than current-machine profit. Positive requires payback of 36 months or less (and 1.2× payment coverage when financed). Conditional requires payback of 48 months or less. Other cases are Defer. A cash shortfall versus the current machine is shown as a warning for Positive or Conditional.',
 
     'r2.title': 'LIVE FINANCIAL SNAPSHOT',
@@ -2154,7 +2313,7 @@ const STR = {
     'vReason.gain': 'Adds {delta}/mo ({annual}/yr) in net profit — payback vs. keeping the current machine in {inc}.',
     'vReason.3yr': 'Generates {net3} in cumulative net extra profit over 36 months after recovering the {inv} net investment and financing cost.',
     'vReason.fin': 'Monthly financing payment ({pmt}/mo) is covered {cov}× by HAHA net profit; vs. today, monthly cash changes by {vsOld}.',
-    'vReason.downside': 'At 60% of projected sales (stress test), monthly net profit remains {down}.',
+    'vReason.downside': 'At 60% realization of projected growth (stress test), monthly net profit is {down}.',
     'vReason.neg': 'Under current assumptions, monthly profit does not yet exceed the existing machine.',
 
     'next.strong1': 'Confirm the top two client-agreed growth assumptions and review preferred SKU assortment (fresh food, cold drinks, snacks).',
@@ -2232,10 +2391,10 @@ const STR = {
     'rep.financeLine': '{months}m @ {apr}% ({payment}/mo · {coverage}×)',
     'rep.financeCost': 'Financing cost (first 36 mo)',
     'rep.machineOnly': 'Machine-only payback',
-    'rep.estimatedOrders': 'Monthly orders are estimated using the selected Estimated AOV. Replace the estimate with backend order data when available.',
+    'rep.estimatedOrders': 'Monthly orders are estimated using the editable Estimated AOV. Replace the estimate with backend order data when available.',
     'rep.capNote': 'Order uplift is capped at 40% and AOV at 25%. The table shows the effective percentages after pro-rata scaling.',
     'rep.downsideTitle': 'Downside check',
-    'rep.downsideText': 'At 0% sales growth, monthly net profit is {zero}; at 60% of the projection, {stress}.',
+    'rep.downsideText': 'At 0% sales growth, monthly net profit is {zero}; at 60% realization of projected growth, {stress}.',
     'rep.delayText': 'Each month of delay leaves about {delta} of profit on the table; 6 months ≈ {six}.',
     'rep.financeCostNote': 'The 3-year net gain includes {cost} of financing cost over the first 36 months.'
   },
@@ -2424,8 +2583,9 @@ const STR = {
     's2.secAd': '唯一销售口径（后台默认按 30 天算日均单量），杜绝前后数据冲突。',
     's2.mSales': '月销售额 ($)',
     's2.mOrders': '月度订单数',
-    's2.estOrders': '按估算客单价计算订单数',
-    's2.estOrdersNote': '修改月销售额或估算客单价时，估算订单数会自动更新。手动录入真实订单数后，将切换为实际订单模式。',
+    's2.comparisonTitle': '经营对比',
+    's2.ordersUsingEstimate': '月订单数按月销售额 ÷ 客单价自动估算。',
+    's2.ordersUsingActual': '当前使用手动输入的订单数；修改销售额或客单价后会重新估算。',
     's2.estimatedAov': '估算客单价 ($)',
     's2.dDaily': '日均订单数 (÷30)',
     's2.dAov': '平均客单价 (月销售额 ÷ 月订单数)',
@@ -2545,7 +2705,7 @@ const STR = {
     's2.cashPaybackShort': '现金',
     's2.zeroTitle': '零增长下行检验',
     's2.zeroText': '哪怕销售额零增长（按今天销量 + HAHA 成本），月净利润仍有 {v}（相对今天 {gap}）。',
-    's2.stressTitle': '压力测试（预测达成率）',
+    's2.stressTitle': '压力测试（增长实现率）',
         's2.hiddenRiskTitle': '保留老旧设备的隐性维修风险提示',
     's2.hiddenRiskText': '当前设备机龄 ≥7 年或状况较差。老旧设备可能增加维修、停机和运营中断风险，实际影响取决于设备状况与维修记录。',
 
@@ -2567,7 +2727,7 @@ const STR = {
     's2.beNoData': '请先填写月销售额和月订单数，再计算盈亏平衡增长。',
     's2.beNotApplicable': '未启用融资，不适用。',
     's2.logicTitle': '计算逻辑',
-    's2.logicBaseline': '模型按 30 天/月计算。日均订单 = 月订单数 ÷ 30；客单价 = 月销售额 ÷ 月订单数。估算订单数 = 月销售额 ÷ 估算客单价（四舍五入）。修改月销售额或估算客单价后，估算订单数自动更新；手动录入订单数则切换为实际订单模式。',
+    's2.logicBaseline': '模型按 30 天/月计算。日均订单 = 月订单数 ÷ 30；客单价 = 月销售额 ÷ 月订单数。估算订单数 = 月销售额 ÷ 估算客单价（四舍五入）。修改月销售额或估算客单价后，订单数会自动重算；手动录入订单数会暂时使用实际订单，之后修改销售额或客单价会恢复估算。',
     's2.logicProfit': '实际利润模式：直接使用录入的月净利润。净利率模式：月销售额 × 预估净利率。成本明细模式：月销售额 −（商品成本 + 刷卡手续费 + 读卡器月费 + 平台费 + 其他 / 补货成本 + 维修 / 维护费用 + 场地费）。单独的维修费用只参与成本明细模式，不会在实际利润或净利率模式下重复扣除。',
     's2.logicSite': '场地费 = 月销售额 × 销售分成比例 + 固定月租。只计算当前启用的合同组成部分；仅在开启换机后合同覆盖时，才使用 HAHA 单独设置的场地条款。',
     's2.logicGrowth': '系统根据当前月销售额和第一步评分所在象限，给出四项增长因素的参考值。已认可按参考值 100% 计入；待验证按 50% 计入；不认可按 0% 计入；手动修改百分比则视为自定义。订单增长率 = min(40%, 商品种类 + 减少缺货 + 支付体验改善)。客单价增长率 = min(25%, 多件购买)。HAHA 订单数 = 旧设备订单数 × (1 + 订单增长率)；HAHA 客单价 = 旧设备客单价 × (1 + 客单价增长率)；预测销售额 = HAHA 订单数 × HAHA 客单价。若订单增长触顶，三个订单增长因素会按比例缩放。',
@@ -2577,7 +2737,7 @@ const STR = {
     's2.logicCosts': 'HAHA 月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。商品成本 = 预测销售额 × 商品成本率；支付手续费 = 预测销售额 × HAHA 支付费率；货损 = 预测销售额 × 货损率；AI 识别费 = 预测订单数 × 单笔识别费。固定月成本包括固定场地租金、SaaS、SIM、POS、维修准备金、其他 / 补货运营成本，以及用户额外添加的所有月度成本。',
     's2.logicReturns': '月利润增量 = HAHA 月净利润 − 旧设备月净利润；年利润增量 = 月利润增量 × 12。增量回本周期 = 净投资额 ÷ 月利润增量；仅设备回本 = 净投资额 ÷ HAHA 月净利润。三年净收益 = 36 × 月利润增量 − 净投资额 − 前 36 个月内发生的融资成本；三年 ROI = 三年净收益 ÷ 净投资额 × 100%。',
     's2.logicBreakEven': '模型会对用户当前选定的增长假设使用同一个放大系数，寻找使 HAHA 月净利润达到旧设备月净利润所需的最低销售额增长。启用融资时，现金流平衡目标还会计入每月月供。订单增长 40% 和客单价增长 25% 的上限仍然适用；若在上限内无法达到目标，会明确显示无法实现。',
-    's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售没有增长。压力测试分别按预测销售额和订单数的 100%、80%、60% 测算，客单价保持不变，再扣除相同的变动成本率、固定月成本和单笔 AI 识别费。',
+    's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售没有增长。压力测试以当前销售额和订单数为基线，按预计增量的 100%、80%、60% 测算；各情景客单价由销售额 ÷ 订单数得出，再扣除相同的变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': 'Strong 需要月利润增量为正、增量回本周期不超过 24 个月、相对利润增长至少 20%。启用融资时，还要求月供覆盖倍数至少 1.5 倍，且扣除月供后的现金不低于旧设备月利润。Positive 要求回本周期不超过 36 个月（融资时月供覆盖至少 1.2 倍）；Conditional 要求回本周期不超过 48 个月；其他情况为 Defer。若 Positive 或 Conditional 的融资后现金低于旧设备利润，会额外显示风险提示。',
 
     'r2.title': '实时财务摘要',
@@ -2606,7 +2766,7 @@ const STR = {
     'vReason.gain': '每月净多赚 {delta}（每年 {annual}）— 对比保留旧机 {inc} 回本。',
     'vReason.3yr': '扣除 {inv} 净投资与融资成本后，36 个月累计净多赚 {net3}。',
     'vReason.fin': '每月分期月供 {pmt}/月，HAHA 月净利覆盖 {cov} 倍；相对今天，每月净现金流变化 {vsOld}。',
-    'vReason.downside': '在仅实现 60% 预测的下行压力测试中，月净利润仍为 {down}。',
+    'vReason.downside': '在仅实现 60% 预计增长的压力情景中，月净利润为 {down}。',
     'vReason.neg': '当前假设下尚未产生高于现有机器的月利润增量。',
 
     'next.strong1': '与运营商确认最大的两项增长假设，并规划升级后的高毛利选品组合（鲜食/冷饮/零食）。',
@@ -2684,10 +2844,10 @@ const STR = {
     'rep.financeLine': '{months} 期 @ {apr}%（{payment}/月 · 覆盖 {coverage}×）',
     'rep.financeCost': '融资成本（前 36 个月）',
     'rep.machineOnly': '仅设备回本',
-    'rep.estimatedOrders': '月订单数按当前设置的估算客单价计算；获得后台真实订单数据后，建议替换估算值。',
+    'rep.estimatedOrders': '月订单数按可编辑的估算客单价计算；获得后台真实订单数据后，建议替换估算值。',
     'rep.capNote': '订单总增幅封顶 40%、客单价封顶 25%；表中显示的是按比例缩放后的实际计入比例。',
     'rep.downsideTitle': '下行检验',
-    'rep.downsideText': '即使销售额零增长，月净利润仍有 {zero}；若只做到预测的 60%，月净利润为 {stress}。',
+    'rep.downsideText': '销售额零增长时，月净利润为 {zero}；实现 60% 预计增长时，月净利润为 {stress}。',
     'rep.delayText': '每延迟一个月，约少赚 {delta}；延迟 6 个月约少赚 {six}。',
     'rep.financeCostNote': '3 年净多赚已扣除前 36 个月的融资成本 {cost}。'
   }
@@ -2789,6 +2949,17 @@ function normalizeProject(raw) {
 
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
   p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+  // Projects without an entered order count start in estimate mode. Preserve
+  // actual order data and the user's explicit mode whenever a value exists.
+  const hasEnteredOrders = p.baseline.monthlyOrders !== '' && p.baseline.monthlyOrders !== null && p.baseline.monthlyOrders !== undefined;
+  p.baseline.ordersEstimated = !hasEnteredOrders || (
+    !!raw.baseline && typeof raw.baseline.ordersEstimated === 'boolean'
+      ? raw.baseline.ordersEstimated
+      : false
+  );
+  if (p.baseline.ordersEstimated && num(p.baseline.monthlyOrders) <= 0 && num(p.baseline.monthlySales) > 0) {
+    p.baseline.monthlyOrders = Math.round(num(p.baseline.monthlySales) / p.baseline.estimatedAov);
+  }
   p.baseline.maintenance = Math.max(0, num(p.baseline.maintenance));
   p.site = Object.assign({}, base.site, raw.site);
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
@@ -3172,10 +3343,10 @@ function compute(p) {
   const breakEvenOperating = findBreakEven(oldProfit);
   const breakEvenCashFlow = financed ? findBreakEven(oldProfit + payment) : null;
 
-  /* 8. Stress Test (100% / 80% / 60% of projected sales) */
+  /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
-    const sSales = hahaSales * scale;
-    const sOrders = hahaMonthlyOrders * scale;
+    const sSales = oldSales + (hahaSales - oldSales) * scale;
+    const sOrders = oldMonthlyOrders + (hahaMonthlyOrders - oldMonthlyOrders) * scale;
     const sProfit = sSales - (sSales * varRateSum) - fixedTotal - (sOrders * aiPerOrder);
     const sDelta = sProfit - oldProfit;
     return {
@@ -3791,7 +3962,7 @@ function renderStep1(p) {
   const venues = ['office', 'office_premium', 'factory', 'gym', 'hospital', 'hotel', 'school', 'apartment', 'transit', 'construction', 'retail'];
   const mtypes = ['snack', 'beverage', 'combo', 'frozen', 'other'];
   const pays = ['coin', 'bill', 'card', 'mobile'];
-  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${esc(t(key))}</div></details>`;
+  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
   const diagQs = [
     { k: 'q1', dim: 'offense', t: 's1.q1t', q: 's1.q1', opts: ['s1.q1a', 's1.q1b', 's1.q1c'] },
     { k: 'q2', dim: 'offense', t: 's1.q2t', q: 's1.q2', opts: ['s1.q2a', 's1.q2b', 's1.q2c'], hint: 's1.q2Hint' },
@@ -3932,7 +4103,7 @@ function renderStep1(p) {
             <div class="criteria-tier-row"><strong>50–74</strong><span>${esc(t('s1.tierModel'))}</span></div>
             <div class="criteria-tier-row"><strong>0–49</strong><span>${esc(t('s1.tierLow'))}</span></div>
           </div>
-          <details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${esc(t('s1.logicTotal'))}</div></details>
+          <details class="calc-logic"><summary>${esc(t('s1.logicTitle'))}</summary><div>${formatCalcLogic(t('s1.logicTotal'))}</div></details>
         </div>
       </aside>
     </div>
@@ -3959,7 +4130,7 @@ function renderStep2(p) {
   const displayFreightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
-  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${esc(t(key))}</div></details>`;
+  const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety', capFlag: 'orderCapped' },
@@ -3986,7 +4157,7 @@ function renderStep2(p) {
             <span class="step-tag">A</span>
           </div>
 
-          <div class="form-grid">
+          <div class="form-grid baseline-input-grid">
             <div class="field">
               <label>${esc(t('s2.mSales'))}</label>
               <div class="input-wrap">
@@ -3996,14 +4167,16 @@ function renderStep2(p) {
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}</label>
-              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720">
-              <button type="button" class="button button-outline button-small" style="margin-top:4px;align-self:flex-start" data-action="estOrders">${esc(t('s2.estOrders'))}</button>
-              <span class="field-hint hidden" data-show="ordersEstimated">${esc(t('s2.estOrdersNote'))}</span>
-              <div class="field hidden" data-show="ordersEstimated" style="margin-top:8px">
-                <label>${esc(t('s2.estimatedAov'))}</label>
-                <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
-              </div>
+              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}" placeholder="720" aria-describedby="orderModeHint">
             </div>
+            <div class="field">
+              <label>${esc(t('s2.estimatedAov'))}</label>
+              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
+            </div>
+          </div>
+          <div class="order-estimate-control">
+            <span class="order-mode" data-show="ordersEstimated">${esc(t('s2.ordersUsingEstimate'))}</span>
+            <span class="order-mode" data-show="ordersActual">${esc(t('s2.ordersUsingActual'))}</span>
           </div>
 
           <div class="derived-bar">
@@ -4176,9 +4349,8 @@ function renderStep2(p) {
 
           <div class="form-grid-4 investment-cost-grid" style="align-items:start">
             <div class="field freight-field">
-              <label>${esc(t('s2.freightCost'))}</label>
+              <label class="freight-label"><input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''} aria-label="${esc(t('s2.freight'))}"><span>${esc(t('s2.freightCost'))}</span></label>
               <div class="freight-inline">
-                <label class="freight-toggle"><input type="checkbox" data-bind="invest.freight" ${p.invest.freight ? 'checked' : ''}> <span>${esc(t('s2.freight'))}</span></label>
                 <div class="input-wrap freight-amount"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="invest.freightAmount" value="${esc(displayFreightAmount)}" aria-label="${esc(t('s2.freightCost'))}"></div>
               </div>
             </div>
@@ -4305,7 +4477,10 @@ function renderStep2(p) {
             </div>
           </div>
 
-          <div class="table-wrap" data-out-html="cmpTable"></div>
+          <div class="financial-tables-grid">
+            <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
+            <section class="financial-table-section"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
+          </div>
           ${calcLogic('s2.logicReturns')}
 
           <div style="margin-top:22px">
@@ -4328,12 +4503,6 @@ function renderStep2(p) {
             <div class="txt"><strong>${esc(t('s2.hiddenRiskTitle'))}</strong><br>${esc(t('s2.hiddenRiskText'))}</div>
           </div>
 
-          <div class="form-grid" style="margin-top:18px">
-            <div>
-              <strong style="font-size:13.5px;display:block;margin-bottom:8px">${esc(t('s2.stressTitle'))}</strong>
-              <div class="table-wrap" data-out-html="stressTable"></div>
-            </div>
-          </div>
           ${calcLogic('s2.logicZeroStress')}
 
           <div class="break-even-panel">
@@ -4483,7 +4652,7 @@ function reportDocumentHtml(p, m) {
       <!-- 03 · Investment, Financing & Stress Test -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec3'))}</h3>
-        <div class="rep-two">
+        <div class="rep-two rep-investment-tables">
           <table class="table">
             <tr><td>${esc(t('rep.msrp'))} · ${esc(m.invest.model.name)}</td><td class="r">${money(m.invest.equipmentMsrp, 0)}</td></tr>
             <tr><td>${esc(t('rep.finalPrice'))}</td><td class="r">${money(m.invest.equipment, 0)}</td></tr>
@@ -4676,7 +4845,8 @@ function syncOutputs() {
       finDisabled: !p.invest.finance.enabled,
       selfFunding: m.finance.selfFunding,
       hiddenRepairRisk: m.hiddenRepairRisk,
-      ordersEstimated: !!p.baseline.ordersEstimated
+      ordersEstimated: !!p.baseline.ordersEstimated,
+      ordersActual: !p.baseline.ordersEstimated
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;
@@ -5005,22 +5175,7 @@ document.addEventListener('click', e => {
   } else if (a === 'goStep1') { goToStep('step1'); }
   else if (a === 'goStep2') { goToStep('step2'); }
   else if (a === 'goStep3') { goToStep('step3'); }
-  else if (a === 'estOrders') {
-    const p = getActiveProject();
-    if (p) {
-      const sales = num(p.baseline.monthlySales);
-      const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
-      if (sales > 0) {
-        const est = Math.round(sales / estimatedAov);
-        p.baseline.monthlyOrders = est;
-        p.baseline.ordersEstimated = true;
-        const inp = $('[data-bind="baseline.monthlyOrders"]');
-        if (inp) inp.value = est;
-        saveState();
-        syncOutputs();
-      }
-    }
-  } else if (a === 'autoModel') {
+  else if (a === 'autoModel') {
     const p = getActiveProject();
     if (p) {
       p.invest.modelManual = false;
@@ -5114,7 +5269,8 @@ document.addEventListener('input', e => {
   setPath(p, path, val);
   if (path === 'baseline.monthlyOrders') p.baseline.ordersEstimated = false;
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
-  if (p.baseline.ordersEstimated && (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov')) {
+  if (path === 'baseline.monthlySales' || path === 'baseline.estimatedAov') {
+    p.baseline.ordersEstimated = true;
     const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');

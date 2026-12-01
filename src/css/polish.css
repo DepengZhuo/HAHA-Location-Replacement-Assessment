@@ -1,0 +1,147 @@
+/* HAHA product UI refinement: quieter surfaces, stronger hierarchy, clearer states. */
+:root {
+  --black: #171717;
+  --ink: #202020;
+  --muted: #626262;
+  --muted-2: #858585;
+  --line: #e7e7e7;
+  --line-2: #d5d5d5;
+  --soft: #f7f7f7;
+  --bg: #f5f5f5;
+  --surface: #fff;
+  --radius: 12px;
+}
+
+body { font-size: 14px; letter-spacing: -.01em; }
+.sidebar { width: 256px; padding: 26px 18px 18px; background: #151515; }
+.main-area { margin-left: 256px; }
+.brand { min-height: 42px; }
+.sidebar-label { margin-top: 30px; font-size: 10px; letter-spacing: 1.25px; }
+.main-nav { gap: 4px; }
+.nav-item { border-radius: 8px; padding: 10px 12px; }
+.nav-item.active { box-shadow: inset 3px 0 #171717; }
+.topbar { height: 62px; padding-inline: clamp(20px, 3vw, 42px); }
+.page-content { max-width: 1500px; padding: 32px clamp(20px, 3vw, 42px) 72px; }
+
+.page-heading { margin-bottom: 26px; }
+.page-heading h1 { font-size: clamp(25px, 2vw, 30px); letter-spacing: -.8px; }
+.page-heading p { color: #626262; max-width: 760px; }
+.eyebrow { color: #777; letter-spacing: 1.25px; }
+
+.panel, .stat-card, .criteria-guide-card, .project-card, .step-footer {
+  border-color: #e6e6e6;
+  box-shadow: 0 1px 2px rgba(0,0,0,.025), 0 5px 16px rgba(0,0,0,.025);
+}
+.panel { padding: 24px; border-radius: 12px; margin-bottom: 16px; }
+.panel-head { margin-bottom: 18px; }
+.panel-head h3 { font-size: 16px; letter-spacing: -.2px; }
+.panel-head p { color: #737373; }
+.field { gap: 6px; }
+.field > label { font-size: 12px; color: #333; }
+.field-hint { font-size: 11px; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  min-height: 40px; padding: 9px 11px; border-color: #dcdcdc; border-radius: 8px;
+  background: #fff; font-size: 13px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #777; box-shadow: 0 0 0 3px rgba(0,0,0,.07); outline: 0;
+}
+button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(0,0,0,.24); outline-offset: 2px; }
+.button { min-height: 38px; border-radius: 8px; font-weight: 700; }
+.button-dark { background: #171717; }
+.button-dark:hover:not(:disabled) { background: #333; transform: translateY(-1px); }
+.button-outline:hover:not(:disabled), .chip:hover, .model-card:hover, .quick-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.chip, .choice-btn, .model-card, .uplift-card, .criterion { border-radius: 9px; }
+.criterion { padding: 17px; }
+.criterion-q { color: #505050; }
+.choices-3 { gap: 7px; }
+.choice-btn { min-height: 40px; }
+.rail-panel { border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.11); }
+.rail-label { letter-spacing: 1.2px; }
+.stats-grid { gap: 12px; }
+.stat-card { padding: 20px; border-radius: 11px; }
+.stat-card span { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.stat-card strong { font-size: clamp(24px, 2vw, 29px); letter-spacing: -.6px; }
+.dashboard-grid { gap: 16px; }
+.hero-strip { border-radius: 12px; padding: clamp(24px, 3vw, 36px); margin-bottom: 22px; }
+.hero-strip h2 { letter-spacing: -.8px; }
+.visual-frame { border-radius: 9px; }
+.kpi-box, .be-item, .derived-bar { border-radius: 9px; }
+.kpi-box { padding: 15px; }
+.kpi-box span { font-size: 10px; letter-spacing: .65px; }
+.table th { font-size: 10px; color: #666; border-bottom-width: 1px; }
+.table td { padding: 11px 9px; }
+.table tbody tr:hover td { background-color: #fafafa; }
+.table tr.primary td { background: #f0f0f0; }
+.chart-explain { background: #fafafa; }
+.verdict-box { border-radius: 11px; padding: 20px; }
+.project-card { border-radius: 11px; padding: 20px; }
+.project-card:hover { border-color: #aaa; transform: translateY(-1px); box-shadow: 0 5px 18px rgba(0,0,0,.06); }
+.proposal-paper { max-width: 960px; padding: 46px 50px; border-radius: 6px; box-shadow: 0 12px 36px rgba(0,0,0,.08); }
+.rep-header { border-bottom-width: 1px; padding-bottom: 16px; margin-bottom: 22px; }
+.rep-logo { font-size: 17px; letter-spacing: 1.5px; }
+.rep-title { font-size: 29px; letter-spacing: -.8px; }
+.rep-meta-bar { gap: 12px 22px; padding: 12px 15px; border-radius: 6px; }
+.rep-stat { min-height: 82px; padding: 15px; border-radius: 6px; background: #191919; }
+.rep-stat strong { font-size: 21px; }
+.rep-sec { margin-top: 26px; }
+.rep-sec h3 { padding-bottom: 8px; letter-spacing: .55px; }
+.rep-subh { margin-top: 16px; }
+.rep-note, .rep-list { font-size: 12px; }
+.rep-foot-bar { margin-top: 28px; padding-top: 14px; }
+.toast { border-radius: 8px; }
+.baseline-input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.baseline-input-grid .field:first-child { grid-column: 1 / -1; }
+.order-estimate-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.order-mode { font-size: 11px; color: #777; }
+.order-mode[data-show="ordersEstimated"]::before { content: "✓"; margin-right: 6px; color: #444; font-weight: 800; }
+.freight-field { gap: 6px; }
+.freight-label { display: flex; align-items: center; gap: 8px; min-height: 21px; font-size: 12px !important; }
+.freight-label input { margin: 0; }
+.freight-inline { grid-template-columns: minmax(0, 1fr); min-height: 40px; }
+.investment-cost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.financial-table-section { min-width: 0; }
+.financial-table-section h4 { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #454545; }
+.financial-table-section .table { table-layout: auto; }
+.financial-table-section .table th, .financial-table-section .table td { padding: 9px 6px; font-size: 11px; }
+.financial-table-section .table th { font-size: 9px; letter-spacing: .35px; }
+.rep-investment-tables { grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; }
+.rep-investment-tables > table { min-width: 0; }
+.rep-investment-tables > table:last-child { table-layout: fixed; }
+.rep-investment-tables > table:last-child th, .rep-investment-tables > table:last-child td { padding: 8px 5px; font-size: 10.5px; }
+.rep-investment-tables > table:last-child th:first-child, .rep-investment-tables > table:last-child td:first-child { width: 22%; }
+.calc-logic { margin-top: 12px; padding-top: 10px; border-top: 1px solid #ededed; }
+.calc-logic summary { list-style: none; display: flex; align-items: center; gap: 8px; color: #6f6f6f; font-size: 11px; }
+.calc-logic summary::-webkit-details-marker { display: none; }
+.calc-logic summary::after { content: "▾"; order: 1; color: #444; font-size: 13px; line-height: 1; transition: transform .15s ease; }
+.calc-logic[open] summary::after { transform: rotate(180deg); }
+.calc-logic > div { display: grid; gap: 7px; margin-top: 10px; padding: 12px 14px; border: 1px solid #eaeaea; background: #fafafa; }
+.calc-logic > div p { margin: 0; padding-left: 11px; border-left: 2px solid #cfcfcf; color: #575757; font-size: 11.5px; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 256px; }
+  .main-area { margin-left: 0; }
+  .financial-tables-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+  .financial-table-section .table th, .financial-table-section .table td { padding-inline: 4px; font-size: 10px; }
+  .rep-investment-tables { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .page-content { padding: 22px 14px 48px; }
+  .panel { padding: 18px 16px; }
+  .hero-strip { padding: 22px 20px; }
+  .stats-grid { gap: 9px; }
+  .stat-card { padding: 14px; }
+  .stat-card strong { font-size: 23px; }
+  .choice-btn { padding: 9px 5px; font-size: 11px; }
+  .proposal-paper { padding: 26px 20px; }
+  .rep-title { font-size: 23px; }
+  .baseline-input-grid { grid-template-columns: minmax(0, 1fr); }
+  .financial-tables-grid { grid-template-columns: minmax(0, 1fr); }
+  .financial-table-section .table th, .financial-table-section .table td { padding-inline: 7px; font-size: 11px; }
+  .order-estimate-control { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

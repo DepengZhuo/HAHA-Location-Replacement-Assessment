@@ -85,6 +85,17 @@ function normalizeProject(raw) {
 
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
   p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+  // Projects without an entered order count start in estimate mode. Preserve
+  // actual order data and the user's explicit mode whenever a value exists.
+  const hasEnteredOrders = p.baseline.monthlyOrders !== '' && p.baseline.monthlyOrders !== null && p.baseline.monthlyOrders !== undefined;
+  p.baseline.ordersEstimated = !hasEnteredOrders || (
+    !!raw.baseline && typeof raw.baseline.ordersEstimated === 'boolean'
+      ? raw.baseline.ordersEstimated
+      : false
+  );
+  if (p.baseline.ordersEstimated && num(p.baseline.monthlyOrders) <= 0 && num(p.baseline.monthlySales) > 0) {
+    p.baseline.monthlyOrders = Math.round(num(p.baseline.monthlySales) / p.baseline.estimatedAov);
+  }
   p.baseline.maintenance = Math.max(0, num(p.baseline.maintenance));
   p.site = Object.assign({}, base.site, raw.site);
   p.uplift = Object.assign({}, base.uplift, raw.uplift);

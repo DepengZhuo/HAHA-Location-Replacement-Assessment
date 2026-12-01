@@ -9,6 +9,13 @@ const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+function formatCalcLogic(text) {
+  const source = String(text == null ? '' : text).trim();
+  const parts = /[。；]/.test(source)
+    ? source.split(/(?<=[。；])/)
+    : source.split(/;\s*|(?<=[.!?])\s+(?=[A-Z0-9])/);
+  return parts.map(part => part.trim()).filter(Boolean).map(part => `<p>${esc(part)}</p>`).join('');
+}
 function nf(v, d) {
   const n = Number(v);
   const digits = d == null ? 0 : d;

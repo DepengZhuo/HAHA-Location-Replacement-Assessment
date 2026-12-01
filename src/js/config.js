@@ -55,7 +55,7 @@ function createBlankProject(locationName) {
     baseline: {
       monthlySales: '',
       monthlyOrders: '',
-      ordersEstimated: false,
+      ordersEstimated: true,
       estimatedAov: 2.5,
       profitMode: 'actual', // 'actual' | 'margin' | 'detail'
       actualProfit: '',
@@ -135,6 +135,7 @@ function createSampleProject() {
   p.diag = { q1: 10, q2: 10, q3: 5, q4: 10, q5: 10, q6: 10 };
   p.baseline.monthlySales = 1800;
   p.baseline.monthlyOrders = 720;
+  p.baseline.ordersEstimated = false;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 500;
   p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
