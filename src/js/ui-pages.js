@@ -102,11 +102,15 @@ function projectCardsHtml() {
   return `<div class="projects-grid">${filtered.map(p => {
     const m = compute(p);
     const badgeCls = m.viable ? 'strong' : m.verdict === 'defer' ? 'defer' : '';
+    const isCurrentProject = p.id === app.activeId;
     return `
-      <div class="project-card" data-action="openProj" data-id="${p.id}">
+      <div class="project-card ${isCurrentProject ? 'is-current' : ''}" data-action="openProj" data-id="${p.id}">
         <div class="project-card-top">
           <span class="project-type">${esc(t('venue.' + p.meta.venue))}</span>
-          <span class="project-badge ${badgeCls}">${esc(t('verdict.' + m.verdict))}</span>
+          <div class="project-card-badges">
+            ${isCurrentProject ? `<span class="current-project-badge">${esc(t('common.currentProject'))}</span>` : ''}
+            <span class="project-badge ${badgeCls}">${esc(t('verdict.' + m.verdict))}</span>
+          </div>
         </div>
         <h3>${esc(p.meta.locationName || t('top.untitled'))}</h3>
         <p>${esc([p.meta.city, p.meta.state].filter(Boolean).join(', ') || '—')} · ${esc(m.invest.model.name)}</p>

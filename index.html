@@ -1134,7 +1134,11 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 }
 .project-card:hover { border-color: #111; }
 .project-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.project-card-badges { display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; }
 .project-type { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--soft); color: #333; }
+.current-project-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; line-height: 1.2; font-weight: 800; padding: 4px 7px; border-radius: 6px; border: 1px solid #d7d7d2; background: #f5f5f3; color: #222; white-space: nowrap; }
+.current-project-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #111; flex: 0 0 auto; }
+.project-card.is-current { border-color: #b8b8b3; }
 .project-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #111; color: #fff; }
 .project-badge.strong { background: var(--green); color: #fff; }
 .project-badge.defer { background: #e8e8e5; color: #444; }
@@ -1970,6 +1974,7 @@ const STR = {
     'modal.createBtn': 'Create & Start Assessment',
 
     'common.open': 'Open',
+    'common.currentProject': 'Current Project',
     'common.delete': 'Delete',
     'common.cancel': 'Cancel',
     'common.confirm': 'Confirm',
@@ -2424,6 +2429,7 @@ const STR = {
     'modal.createBtn': '创建并开始评估',
 
     'common.open': '打开',
+    'common.currentProject': '当前项目',
     'common.delete': '删除',
     'common.cancel': '取消',
     'common.confirm': '确认',
@@ -3924,11 +3930,15 @@ function projectCardsHtml() {
   return `<div class="projects-grid">${filtered.map(p => {
     const m = compute(p);
     const badgeCls = m.viable ? 'strong' : m.verdict === 'defer' ? 'defer' : '';
+    const isCurrentProject = p.id === app.activeId;
     return `
-      <div class="project-card" data-action="openProj" data-id="${p.id}">
+      <div class="project-card ${isCurrentProject ? 'is-current' : ''}" data-action="openProj" data-id="${p.id}">
         <div class="project-card-top">
           <span class="project-type">${esc(t('venue.' + p.meta.venue))}</span>
-          <span class="project-badge ${badgeCls}">${esc(t('verdict.' + m.verdict))}</span>
+          <div class="project-card-badges">
+            ${isCurrentProject ? `<span class="current-project-badge">${esc(t('common.currentProject'))}</span>` : ''}
+            <span class="project-badge ${badgeCls}">${esc(t('verdict.' + m.verdict))}</span>
+          </div>
         </div>
         <h3>${esc(p.meta.locationName || t('top.untitled'))}</h3>
         <p>${esc([p.meta.city, p.meta.state].filter(Boolean).join(', ') || '—')} · ${esc(m.invest.model.name)}</p>

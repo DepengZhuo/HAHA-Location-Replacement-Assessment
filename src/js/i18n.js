@@ -28,6 +28,7 @@ const STR = {
     'modal.createBtn': 'Create & Start Assessment',
 
     'common.open': 'Open',
+    'common.currentProject': 'Current Project',
     'common.delete': 'Delete',
     'common.cancel': 'Cancel',
     'common.confirm': 'Confirm',
@@ -482,6 +483,7 @@ const STR = {
     'modal.createBtn': '创建并开始评估',
 
     'common.open': '打开',
+    'common.currentProject': '当前项目',
     'common.delete': '删除',
     'common.cancel': '取消',
     'common.confirm': '确认',
