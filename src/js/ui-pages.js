@@ -106,11 +106,11 @@ function projectCardsHtml() {
     return `
       <div class="project-card ${isCurrentProject ? 'is-current' : ''}" data-action="openProj" data-id="${p.id}">
         <div class="project-card-top">
-          <span class="project-type">${esc(t('venue.' + p.meta.venue))}</span>
-          <div class="project-card-badges">
-            ${isCurrentProject ? `<span class="current-project-badge">${esc(t('common.currentProject'))}</span>` : ''}
+          <div class="project-card-meta">
+            <span class="project-type">${esc(t('venue.' + p.meta.venue))}</span>
             <span class="project-badge ${badgeCls}">${esc(t('verdict.' + m.verdict))}</span>
           </div>
+          ${isCurrentProject ? `<span class="current-project-badge">${esc(t('common.currentProject'))}</span>` : ''}
         </div>
         <h3>${esc(p.meta.locationName || t('top.untitled'))}</h3>
         <p>${esc([p.meta.city, p.meta.state].filter(Boolean).join(', ') || '—')} · ${esc(m.invest.model.name)}</p>
