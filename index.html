@@ -2891,6 +2891,8 @@ const safeStorage = {
       const val = window.localStorage.getItem(key);
       return val !== null ? val : (_memStore.has(key) ? _memStore.get(key) : null);
     } catch (e) {
+      storageStatus.available = false;
+      storageStatus.lastError = e && e.message ? e.message : 'localStorage read failed';
       return _memStore.has(key) ? _memStore.get(key) : null;
     }
   },
@@ -2899,6 +2901,11 @@ const safeStorage = {
     _memStore.set(key, s);
     try {
       window.localStorage.setItem(key, s);
+      if (window.localStorage.getItem(key) !== s) {
+        throw new Error('localStorage write could not be verified');
+      }
+      storageStatus.available = true;
+      storageStatus.lastError = '';
       return true;
     } catch (e) {
       storageStatus.available = false;
@@ -2908,7 +2915,14 @@ const safeStorage = {
   },
   remove(key) {
     _memStore.delete(key);
-    try { window.localStorage.removeItem(key); } catch (e) {}
+    try {
+      window.localStorage.removeItem(key);
+      return true;
+    } catch (e) {
+      storageStatus.available = false;
+      storageStatus.lastError = e && e.message ? e.message : 'localStorage remove failed';
+      return false;
+    }
   }
 };
 
@@ -2990,7 +3004,10 @@ function loadSavedProjects() {
     if (Array.isArray(parsed)) return parsed.map(normalizeProject).filter(Boolean);
     if (parsed && Array.isArray(parsed.projects)) return parsed.projects.map(normalizeProject).filter(Boolean);
     if (parsed && parsed.project) return [normalizeProject(parsed.project)].filter(Boolean);
-  } catch (e) {}
+  } catch (e) {
+    storageStatus.available = false;
+    storageStatus.lastError = e && e.message ? e.message : 'saved project data could not be read';
+  }
   return [];
 }
 
@@ -3005,12 +3022,12 @@ const app = {
 };
 
 function saveState() {
-  const ok = safeStorage.set(STORAGE_KEY, JSON.stringify(app.projects));
-  if (app.activeId) safeStorage.set(ACTIVE_KEY, app.activeId);
-  else safeStorage.remove(ACTIVE_KEY);
-  safeStorage.set(LANG_KEY, app.lang);
-  app.storageError = !ok || !storageStatus.available;
-  return ok;
+  const projectsOk = safeStorage.set(STORAGE_KEY, JSON.stringify(app.projects));
+  const activeOk = app.activeId ? safeStorage.set(ACTIVE_KEY, app.activeId) : safeStorage.remove(ACTIVE_KEY);
+  const langOk = safeStorage.set(LANG_KEY, app.lang);
+  app.storageError = !projectsOk || !activeOk || !langOk || !storageStatus.available;
+  if (typeof renderStorageWarning === 'function') renderStorageWarning();
+  return !app.storageError;
 }
 
 function getActiveProject() {
