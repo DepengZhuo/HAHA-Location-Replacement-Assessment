@@ -360,3 +360,29 @@ test('loaded sample case reports zero break-even sales growth when zero-growth H
   assert.equal(m.breakEven.operating.achievable, true);
   assert.equal(m.breakEven.operating.salesPct, 0);
 });
+
+test('startup restores saved projects after calculation helpers load', () => {
+  const savedProjects = new Map([
+    ['haha_replace_v22_projects', JSON.stringify([{
+      id: 'saved-project',
+      meta: { locationName: 'Saved Location' },
+      baseline: { monthlySales: 1000, monthlyOrders: 400, estimatedAov: 2.5 }
+    }])]
+  ]);
+  const startupContext = {
+    console, Math, Date, isFinite, Number, String, parseFloat,
+    window: { localStorage: {
+      setItem: (key, value) => savedProjects.set(key, String(value)),
+      getItem: key => savedProjects.has(key) ? savedProjects.get(key) : null,
+      removeItem: key => savedProjects.delete(key)
+    } }
+  };
+  vm.createContext(startupContext);
+  for (const file of ['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, `../src/js/${file}`), 'utf8'), startupContext);
+  }
+
+  assert.equal(vm.runInContext('app.projects.length', startupContext), 1);
+  assert.equal(vm.runInContext('app.projects[0].meta.locationName', startupContext), 'Saved Location');
+  assert.equal(vm.runInContext('app.storageError', startupContext), false);
+});
