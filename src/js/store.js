@@ -117,13 +117,14 @@ function normalizeProject(raw) {
     if (aovSource === 'orders' && orders > 0) {
       aov = round2(sales / orders);
     } else if (aov > 0) {
-      orders = Math.round(sales / aov);
+      // Keep the exact quotient so AOV growth compounds correctly.
+      orders = sales / aov;
     } else if (orders > 0) {
       aov = round2(sales / orders);
       aovSource = 'orders';
     } else {
       aov = 1.57;
-      orders = Math.round(sales / aov);
+      orders = sales / aov;
       aovSource = 'aov';
     }
   }
@@ -136,15 +137,16 @@ function normalizeProject(raw) {
   p.site = Object.assign({}, base.site, raw.site);
   if (!['share', 'rent', 'combo', 'none'].includes(p.site.deal)) p.site.deal = base.site.deal;
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
-  p.uplift.basketAov = Object.assign({}, base.uplift.basketAov, raw.uplift && raw.uplift.basketAov);
-  p.uplift.basketAovCustom = Object.assign({}, base.uplift.basketAovCustom, raw.uplift && raw.uplift.basketAovCustom);
-  // Not Included always mirrors the computed current AOV; it is not an input.
-  p.uplift.basketAovCustom.notIncluded = false;
-  p.uplift.basketAov.notIncluded = p.baseline.actualAov;
+  // Fixed AOV benchmarks are retired; the percentage is the only basket input.
+  delete p.uplift.basketAov;
+  delete p.uplift.basketAovCustom;
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
     p.uplift[k] = Object.assign({}, base.uplift[k], raw.uplift && raw.uplift[k]);
     if (!['yes', 'partial', 'no', ''].includes(p.uplift[k].accept)) p.uplift[k].accept = base.uplift[k].accept;
   });
+  // The old basket percentage was implicitly 0. Let the matrix-version refresh
+  // move it to the new 12% default instead of preserving that legacy value.
+  if (Number(p.uplift._matrixVersion) < UPLIFT_MATRIX_VERSION) p.uplift.basket.custom = false;
   p.haha = Object.assign({}, base.haha, raw.haha);
   p.haha.extraCosts = Array.isArray(p.haha.extraCosts) ? p.haha.extraCosts.map(item => ({
     name: String(item && item.name || ''),

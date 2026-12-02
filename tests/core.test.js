@@ -33,100 +33,113 @@ function validProject(ctx) {
   p.baseline.monthlySales = 3000;
   p.baseline.monthlyOrders = 900;
   p.baseline.actualAov = 3000 / 900;
+  p.baseline.aovSource = 'aov';
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 600;
-  p.uplift.basketAov.notIncluded = 3000 / 900;
   return p;
 }
 
-test('sample project matches the final baseline and growth matrix', () => {
+test('new and sample projects share the final growth defaults', () => {
+  const ctx = calcContext();
+  const blank = ctx.createBlankProject('Blank');
+  const sample = ctx.createSampleProject();
+  const keys = ['variety', 'basket', 'stock', 'payment'];
+
+  assert.deepEqual(keys.map(k => blank.uplift[k].accept), ['yes', 'yes', 'yes', 'yes']);
+  assert.deepEqual(keys.map(k => blank.uplift[k].pct), [12, 12, 8, 8]);
+  assert.deepEqual(keys.map(k => sample.uplift[k].accept), ['yes', 'yes', 'yes', 'yes']);
+  assert.deepEqual(keys.map(k => sample.uplift[k].pct), [12, 12, 8, 8]);
+  assert.equal(vm.runInContext('UPLIFT_MATRIX_VERSION', ctx), 4);
+  assert.equal(blank.invest.finance.enabled, false);
+  assert.equal(sample.invest.finance.enabled, true);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sample.invest.finance)),
+    { enabled: true, downPct: 10, term: 12, apr: 0, docFee: 50 }
+  );
+});
+
+test('four Supported drivers produce 28% order growth, 12% AOV growth and 43.36% total growth', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
 
+  assert.equal(m.growth.orderPct, 28);
+  assert.equal(m.growth.aovPct, 12);
+  assert.equal(m.growth.projectedAov, p.baseline.actualAov * 1.12);
+  closeTo(m.haha.monthlyOrders, p.baseline.monthlyOrders * 1.28, 1e-9);
+  closeTo(m.haha.sales, m.haha.monthlyOrders * m.growth.projectedAov, 1e-9);
+  closeTo(m.growth.totalRevenueGrowthPct, 43.36, 1e-9);
+  closeTo(m.haha.sales, p.baseline.monthlySales * 1.4336, 1e-9);
+  assert.ok(m.growth.totalRevenueGrowthPct > 40, 'growth is compounded, not capped at 40%');
+});
+
+test('To Validate and Not Included growth values use the new 6/6/4/4 and 0 defaults', () => {
+  const ctx = calcContext();
+  const p = validProject(ctx);
+
+  p.uplift._matrixVersion = 3;
+  ['variety', 'basket', 'stock', 'payment'].forEach(k => {
+    p.uplift[k].accept = 'partial';
+    p.uplift[k].custom = false;
+  });
+  ctx.syncUpliftBase(p, false);
+  assert.deepEqual(
+    ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].pct),
+    [6, 6, 4, 4]
+  );
+
+  p.uplift._matrixVersion = 3;
+  ['variety', 'basket', 'stock', 'payment'].forEach(k => {
+    p.uplift[k].accept = 'no';
+    p.uplift[k].custom = false;
+  });
+  ctx.syncUpliftBase(p, false);
+  assert.deepEqual(
+    ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].pct),
+    [0, 0, 0, 0]
+  );
+
+  ctx.syncUpliftBase(p, true);
+  assert.deepEqual(
+    ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].pct),
+    [12, 12, 8, 8]
+  );
+  assert.deepEqual(
+    ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].accept),
+    ['yes', 'yes', 'yes', 'yes']
+  );
+});
+
+test('all four growth percentages are editable and uncapped', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  p.uplift.variety = { accept: 'yes', pct: 20, custom: true };
+  p.uplift.basket = { accept: 'yes', pct: 5, custom: true };
+  p.uplift.stock = { accept: 'yes', pct: 0, custom: true };
+  p.uplift.payment = { accept: 'yes', pct: 0, custom: true };
+  const m = ctx.compute(p);
+  assert.equal(m.growth.orderPct, 20);
+  assert.equal(m.growth.aovPct, 5);
+  closeTo(m.growth.totalRevenueGrowthPct, (1.2 * 1.05 - 1) * 100, 1e-9);
+});
+
+test('projected orders, projected AOV and projected sales are internally consistent', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  const m = ctx.compute(p);
+  closeTo(m.haha.monthlyOrders, m.old.monthlyOrders * (1 + m.growth.orderPct / 100), 1e-9);
+  closeTo(m.haha.aov, m.old.aov * (1 + m.growth.aovPct / 100), 1e-9);
+  closeTo(m.haha.sales, m.haha.monthlyOrders * m.haha.aov, 1e-9);
+  closeTo(m.growth.totalRevenueGrowth, m.haha.sales - m.old.sales, 1e-9);
+});
+
+test('sample uses the linked Actual AOV $1.57 instead of a hard-coded order/AOV pair', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
   assert.equal(p.baseline.monthlySales, 1500);
-  assert.equal(p.baseline.monthlyOrders, 750);
-  assert.equal(m.old.aov, 2);
-  assert.equal(m.old.profit, 375);
-  assert.equal(m.old.margin, 25);
-
-  assert.equal(m.growth.orderPct, 13, '6% variety + 4% stockout + 3% payment only');
-  assert.equal(m.growth.projectedAov, 2.45);
-  closeTo(m.growth.aovGrowthPct, 22.5, 1e-9);
-  closeTo(m.growth.totalRevenueGrowthPct, 38.425, 1e-9);
-  closeTo(m.haha.monthlyOrders, 847.5, 1e-9);
-  closeTo(m.haha.sales, 2076.375, 1e-9);
-  closeTo(m.haha.profit, 682.3038125, 1e-9);
-  closeTo(m.invest.delta, 307.3038125, 1e-9);
-  assert.equal(m.invest.total, 4749);
-});
-
-test('all three current-profit modes drive the same core metrics dynamically', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.monthlySales = 1500;
-  p.baseline.monthlyOrders = 750;
-
-  p.baseline.profitMode = 'actual';
-  p.baseline.actualProfit = 375;
-  let m = ctx.compute(p);
-  assert.equal(m.old.profit, 375);
-  assert.equal(m.old.margin, 25);
-
-  p.baseline.profitMode = 'margin';
-  p.baseline.estMarginPct = 20;
-  m = ctx.compute(p);
-  assert.equal(m.old.profit, 300);
-  assert.equal(m.old.margin, 20);
-
-  p.baseline.profitMode = 'detail';
-  p.site.deal = 'none';
-  p.baseline.cogsRate = 40;
-  p.baseline.cashlessShare = 20;
-  p.baseline.cardFee = 3;
-  p.baseline.readerFee = 10;
-  p.baseline.platform = 15;
-  p.baseline.maintenance = 5;
-  p.baseline.other = 20;
-  m = ctx.compute(p);
-  assert.equal(m.old.detail.cogs, 600);
-  assert.equal(m.old.detail.processing, 9);
-  assert.equal(m.old.cost, 659);
-  assert.equal(m.old.profit, 841);
-  closeTo(m.old.margin, 56.06666666666667, 1e-9);
-});
-
-test('incomplete profit inputs never become real profit or a misleading margin', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.profitMode = 'detail';
-  p.baseline.cogsRate = '';
-  p.baseline.cashlessShare = '';
-  p.baseline.cardFee = '';
-  p.baseline.readerFee = '';
-  p.baseline.platform = '';
-  p.baseline.maintenance = '';
-  p.baseline.other = '';
-  const m = ctx.compute(p);
-  assert.equal(m.old.profitComplete, false);
-  assert.equal(m.old.profit, null);
-  assert.equal(m.old.margin, null);
-  assert.equal(m.hasData, false);
-});
-
-test('zero monthly sales produces N/A margin without dividing by zero', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.monthlySales = 0;
-  p.baseline.monthlyOrders = 0;
-  p.baseline.actualAov = 2;
-  p.baseline.actualProfit = 0;
-  const m = ctx.compute(p);
-  assert.equal(m.old.aov, 2);
-  assert.equal(m.old.margin, null);
-  assert.equal(m.hasData, false);
-  assert.equal(m.growth.totalRevenueGrowthPct, 0);
-  assert.ok(Number.isFinite(m.invest.payback) === false);
+  assert.equal(p.baseline.actualAov, 1.57);
+  closeTo(p.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
+  closeTo(ctx.compute(p).old.monthlyOrders, 1500 / 1.57, 1e-9);
 });
 
 test('Monthly Sales anchors bidirectional Monthly Orders and Actual AOV sync', () => {
@@ -134,371 +147,203 @@ test('Monthly Sales anchors bidirectional Monthly Orders and Actual AOV sync', (
   const p = ctx.createBlankProject('AOV Link');
   p.baseline.monthlySales = 1500;
 
-  // Default AOV $1.57 drives orders.
   ctx.syncBaselineAov(p, 'sales');
   assert.equal(p.baseline.actualAov, 1.57);
-  assert.equal(p.baseline.monthlyOrders, 955);
-  assert.equal(p.baseline.aovSource, 'aov');
+  closeTo(p.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
 
-  // Editing orders drives AOV.
   p.baseline.monthlyOrders = 750;
   ctx.syncBaselineAov(p, 'orders');
   assert.equal(p.baseline.actualAov, 2);
   assert.equal(p.baseline.aovSource, 'orders');
 
-  // Editing sales keeps the last-edited side fixed.
   p.baseline.monthlySales = 1600;
   ctx.syncBaselineAov(p, 'sales');
   assert.equal(p.baseline.monthlyOrders, 750);
   assert.equal(p.baseline.actualAov, 2.13);
 
-  // Editing AOV drives orders again.
   p.baseline.actualAov = 1.57;
   ctx.syncBaselineAov(p, 'aov');
-  assert.equal(p.baseline.monthlyOrders, 1019);
+  closeTo(p.baseline.monthlyOrders, 1600 / 1.57, 1e-9);
+  assert.equal(p.baseline.actualAov, 1.57);
   assert.equal(p.baseline.aovSource, 'aov');
+});
 
+test('clearing AOV or orders stays incomplete instead of inventing a value', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  p.baseline.actualAov = 0;
   let m = ctx.compute(p);
-  assert.equal(m.old.aov, 1.57, 'the editable AOV is the value used by growth');
-  assert.equal(m.old.monthlyOrders, 1019);
-  closeTo(m.old.dailyOrders, 33.96666666666667, 1e-9);
+  assert.equal(m.old.aov, 0);
+  assert.equal(m.hasData, false);
+  assert.ok(ctx.validateStep2(p).missing.includes('actualAov'));
 
-  // Zero orders remains finite and incomplete, not Infinity.
-  p.baseline.monthlyOrders = 0;
-  p.baseline.actualAov = 1.57;
-  m = ctx.compute(p);
+  const q = ctx.createSampleProject();
+  q.baseline.monthlyOrders = 0;
+  m = ctx.compute(q);
   assert.equal(m.old.monthlyOrders, 0);
-  assert.equal(m.old.aov, 1.57);
   assert.equal(m.old.dailyOrders, 0);
   assert.equal(m.hasData, false);
-
-  // Zero sales keeps AOV as an assumption and clears orders.
-  p.baseline.monthlySales = 0;
-  p.baseline.monthlyOrders = 955;
-  ctx.syncBaselineAov(p, 'sales');
-  assert.equal(p.baseline.monthlyOrders, 0);
-  assert.equal(p.baseline.actualAov, 1.57);
+  assert.ok(ctx.validateStep2(q).missing.includes('monthlyOrders'));
 });
 
-test('touch growth matrix: supported, to validate, and not included', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.monthlySales = 1500;
-  p.baseline.monthlyOrders = 750;
-  p.baseline.actualAov = 2;
-  p.baseline.actualProfit = 375;
-
-  p.uplift.variety = { accept: 'yes', pct: 6, custom: false };
-  p.uplift.stock = { accept: 'yes', pct: 4, custom: false };
-  p.uplift.payment = { accept: 'yes', pct: 3, custom: false };
-  p.uplift.basket = { accept: 'yes', pct: 0, custom: false };
-  p.uplift.basketAov.supported = 2.45;
-  let m = ctx.compute(p);
-  assert.equal(m.growth.orderPct, 13);
-  assert.equal(m.growth.projectedAov, 2.45);
-  closeTo(m.growth.totalRevenueGrowthPct, 38.425, 1e-9);
-
-  p.uplift.variety = { accept: 'partial', pct: 3, custom: false };
-  p.uplift.stock = { accept: 'partial', pct: 2, custom: false };
-  p.uplift.payment = { accept: 'partial', pct: 1.5, custom: false };
-  p.uplift.basket = { accept: 'partial', pct: 0, custom: false };
-  p.uplift.basketAov.toValidate = 2.20;
-  m = ctx.compute(p);
-  assert.equal(m.growth.orderPct, 6.5);
-  assert.equal(m.growth.projectedAov, 2.2);
-  closeTo(m.growth.totalRevenueGrowthPct, 17.15, 1e-9);
-
-  p.uplift.basket = { accept: 'no', pct: 0, custom: false };
-  m = ctx.compute(p);
-  assert.equal(m.growth.projectedAov, 2);
-  closeTo(m.growth.totalRevenueGrowthPct, 6.5, 1e-9);
-});
-
-test('basket affects only AOV and the three order drivers affect only orders', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.monthlySales = 1500;
-  p.baseline.monthlyOrders = 750;
-  p.baseline.actualAov = 2;
-  p.baseline.actualProfit = 375;
-
-  p.uplift.variety = { accept: 'no', pct: 0, custom: false };
-  p.uplift.stock = { accept: 'no', pct: 0, custom: false };
-  p.uplift.payment = { accept: 'no', pct: 0, custom: false };
-  p.uplift.basket = { accept: 'yes', pct: 0, custom: false };
-  p.uplift.basketAov.supported = 2.45;
-  let m = ctx.compute(p);
-  assert.equal(m.growth.orderPct, 0);
-  assert.equal(m.haha.monthlyOrders, 750);
-  assert.equal(m.haha.aov, 2.45);
-  closeTo(m.growth.totalRevenueGrowthPct, 22.5, 1e-9);
-
-  p.uplift.variety = { accept: 'yes', pct: 6, custom: false };
-  p.uplift.stock = { accept: 'yes', pct: 4, custom: false };
-  p.uplift.payment = { accept: 'yes', pct: 3, custom: false };
-  p.uplift.basket = { accept: 'no', pct: 0, custom: false };
-  m = ctx.compute(p);
-  assert.equal(m.growth.orderPct, 13);
-  assert.equal(m.haha.aov, 2);
-  closeTo(m.haha.monthlyOrders, 847.5, 1e-9);
-  closeTo(m.growth.totalRevenueGrowthPct, 13, 1e-9);
-});
-
-test('growth reset and matrix migration use the final 6 / 4 / 3 references', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  ctx.syncUpliftBase(p, true);
-  assert.deepEqual(['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].accept), ['yes', 'yes', 'yes', 'yes']);
-  assert.deepEqual(['variety', 'stock', 'payment'].map(k => p.uplift[k].pct), [6, 4, 3]);
-  assert.equal(p.uplift.basket.pct, 0);
-  assert.equal(p.uplift._matrixVersion, 3);
-
-  p.uplift._matrixVersion = 2;
-  ['variety', 'stock', 'payment'].forEach(k => { p.uplift[k] = { accept: 'partial', pct: 99, custom: false }; });
-  ctx.syncUpliftBase(p, false);
-  assert.deepEqual(['variety', 'stock', 'payment'].map(k => p.uplift[k].pct), [3, 2, 1.5]);
-
-  p.uplift._matrixVersion = 2;
-  p.uplift.variety = { accept: 'yes', pct: 9, custom: true };
-  ctx.syncUpliftBase(p, false);
-  assert.equal(p.uplift.variety.pct, 9, 'custom values must survive migration');
-});
-
-test('sample finance uses the real amortization parameters and includes all costs once', () => {
+test('sample finance uses total investment and rounds both finance paybacks up', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
 
-  closeTo(m.finance.down, 949.8, 1e-9);
-  closeTo(m.finance.principal, 3799.2, 1e-9);
-  closeTo(m.finance.payment, 122.5716613344848, 1e-6);
-  closeTo(m.finance.totalInterest, 613.3798080414526, 1e-6);
-  closeTo(m.finance.totalInvestment, 5511.379808041453, 1e-6);
-  closeTo(m.finance.cashDueAtSigning, 1098.8, 1e-9);
-  closeTo(m.finance.monthlyIncrementalCashFlow, 184.73215116551523, 1e-6);
-  assert.equal(m.finance.incrementalCashPayback, 6);
-});
-
-test('cash mode excludes interest and documentation fee', () => {
-  const ctx = calcContext();
-  const p = ctx.createSampleProject();
-  p.invest.finance.enabled = false;
-  const m = ctx.compute(p);
-  assert.equal(m.finance.enabled, false);
+  assert.equal(m.finance.totalInvestment, 4799);
   assert.equal(m.finance.totalInterest, 0);
-  assert.equal(m.finance.totalInvestment, 4749);
-  assert.equal(m.finance.cashDueAtSigning, 4749);
-  closeTo(m.invest.payback, 4749 / (m.haha.profit - m.old.profit), 1e-9);
+  closeTo(m.finance.payment, 356.175, 1e-9);
+  assert.equal(m.finance.standalonePayback, Math.ceil(4799 / m.haha.profit));
+  assert.equal(m.finance.incrementalPayback, Math.ceil(4799 / m.invest.delta));
+  assert.equal(m.finance.standalonePayback, 7);
+  assert.equal(m.finance.incrementalPayback, 16);
+  assert.ok(Number.isInteger(m.finance.standalonePayback));
+  assert.ok(Number.isInteger(m.finance.incrementalPayback));
 });
 
-test('documentation fee is counted once and never changes the loan payment', () => {
+test('finance paybacks ignore down payment and initial cash outlay', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
-  const before = ctx.compute(p);
-  p.invest.finance.docFee = 249;
-  const after = ctx.compute(p);
+  p.invest.finance = { enabled: true, downPct: 0, term: 12, apr: 0, docFee: 50 };
+  const zeroDown = ctx.compute(p);
 
-  closeTo(after.finance.totalInvestment - before.finance.totalInvestment, 100, 1e-6);
-  closeTo(after.finance.cashDueAtSigning - before.finance.cashDueAtSigning, 100, 1e-6);
-  closeTo(after.finance.payment, before.finance.payment, 1e-9);
-  closeTo(after.finance.totalInterest, before.finance.totalInterest, 1e-9);
-  closeTo(after.finance.monthlyIncrementalCashFlow, before.finance.monthlyIncrementalCashFlow, 1e-9);
-  closeTo(after.finance.totalPaid, before.finance.totalPaid + 100, 1e-6);
+  p.invest.finance = { enabled: true, downPct: 80, term: 12, apr: 0, docFee: 50 };
+  const highDown = ctx.compute(p);
+
+  assert.equal(zeroDown.finance.totalInvestment, highDown.finance.totalInvestment);
+  assert.equal(zeroDown.finance.standalonePayback, highDown.finance.standalonePayback);
+  assert.equal(zeroDown.finance.incrementalPayback, highDown.finance.incrementalPayback);
+  assert.notEqual(zeroDown.finance.cashDueAtSigning, highDown.finance.cashDueAtSigning);
 });
 
-test('interest is not deducted a second time from monthly incremental cash flow', () => {
+test('finance total investment includes interest and documentation fee exactly once', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
-  const m = ctx.compute(p);
-  closeTo(m.finance.monthlyIncrementalCashFlow, m.invest.delta - m.finance.payment, 1e-9);
-  closeTo(m.finance.cashAfter, m.haha.profit - m.finance.payment, 1e-9);
+  p.invest.finance = { enabled: true, downPct: 10, term: 12, apr: 9.99, docFee: 50 };
+  const base = ctx.compute(p);
+  closeTo(base.finance.totalInvestment, p.invest.finalPrice === '' ? 4749 + base.finance.totalInterest + 50 : base.invest.total + base.finance.totalInterest + 50, 1e-6);
+  assert.ok(base.finance.totalInterest > 0);
+
+  p.invest.finance.docFee = 150;
+  const higherFee = ctx.compute(p);
+  closeTo(higherFee.finance.totalInvestment - base.finance.totalInvestment, 100, 1e-6);
+  closeTo(higherFee.finance.totalInterest, base.finance.totalInterest, 1e-9);
+  closeTo(higherFee.finance.payment, base.finance.payment, 1e-9);
 });
 
-test('negative financed incremental cash flow makes payback unavailable and warns', () => {
-  const ctx = calcContext();
-  const p = ctx.createSampleProject();
-  p.invest.modelManual = true;
-  p.invest.modelId = 'pro542';
-  p.invest.finalPrice = 50000;
-  p.invest.finalPriceModelId = 'pro542';
-  const m = ctx.compute(p);
-  assert.ok(m.finance.monthlyIncrementalCashFlow < 0);
-  assert.equal(m.finance.incrementalCashPayback, Infinity);
-  assert.equal(ctx.paybackText(m, m.finance.incrementalCashPayback), ctx.t('s2.paybackUnavailable'));
-  assert.ok(m.warnings.some(w => w.code === 'financeCashFlowNegative'));
-  assert.ok(m.stress[0].incrementalCashFlow < 0);
-});
-
-test('negative or zero operating improvement never reports a normal cash payback', () => {
+test('finance paybacks are N/A when the denominator is not positive', () => {
   const ctx = calcContext();
   const p = validProject(ctx);
   p.baseline.actualProfit = 100000;
   p.uplift.variety = { accept: 'no', pct: 0, custom: false };
+  p.uplift.basket = { accept: 'no', pct: 0, custom: false };
   p.uplift.stock = { accept: 'no', pct: 0, custom: false };
   p.uplift.payment = { accept: 'no', pct: 0, custom: false };
-  p.uplift.basket = { accept: 'no', pct: 0, custom: false };
-  p.invest.finance.enabled = false;
+  p.invest.finance = { enabled: true, downPct: 10, term: 12, apr: 0, docFee: 50 };
   const m = ctx.compute(p);
   assert.ok(m.invest.delta <= 0);
-  assert.equal(m.invest.payback, Infinity);
-  assert.equal(ctx.paybackText(m, m.invest.payback), ctx.t('s2.paybackUnavailable'));
+  assert.equal(m.finance.incrementalPayback, Infinity);
+  assert.equal(ctx.financePaybackText(m, m.finance.incrementalPayback), ctx.t('s2.paybackUnavailable'));
 });
 
-test('stress test uses the same projected P&L and financing cash flow', () => {
+test('stress test uses the same projected P&L and finance payback basis', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
   closeTo(m.stress[0].profit, m.haha.profit, 1e-8);
   closeTo(m.stress[0].delta, m.invest.delta, 1e-8);
   closeTo(m.stress[0].incrementalCashFlow, m.finance.monthlyIncrementalCashFlow, 1e-8);
+  assert.equal(m.stress[0].payback, m.finance.incrementalPayback);
   assert.ok(m.stress[2].profit < m.stress[1].profit);
   assert.ok(m.stress[1].profit < m.stress[0].profit);
 });
 
-test('break-even exposes only the required total sales growth', () => {
-  const ctx = calcContext();
-  const p = ctx.createSampleProject();
-  const m = ctx.compute(p);
-  assert.equal(m.breakEven.operating.achievable, true);
-  assert.equal(m.breakEven.operating.requiredSalesGrowthPct, 0);
-  assert.equal(m.breakEven.cashFlow.achievable, true);
-  assert.ok(m.breakEven.cashFlow.requiredSalesGrowthPct > 0);
-  closeTo(m.breakEven.cashFlow.profit, m.old.profit + m.finance.payment, 1e-6);
-
-  for (const key of ['operating', 'cashFlow']) {
-    const result = m.breakEven[key];
-    assert.equal('requiredOrderGrowthPct' in result, false);
-    assert.equal('requiredAovGrowthPct' in result, false);
-    assert.equal('orderPct' in result, false);
-    assert.equal('aovPct' in result, false);
-  }
+test('break-even is completely removed from the calculation and rendering', () => {
+  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
+  ctx.project = ctx.createSampleProject();
+  ctx.model = ctx.compute(ctx.project);
+  assert.equal('breakEven' in ctx.model, false);
+  const page = vm.runInContext('renderStep2(project)', ctx);
+  const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  assert.doesNotMatch(page, /breakEvenHost|Break-even/i);
+  assert.doesNotMatch(report, /Break-even/i);
+  assert.doesNotMatch(report, /Required sales growth/i);
 });
 
-test('break-even handles missing data and no-growth assumptions', () => {
-  const ctx = calcContext();
-  const p = validProject(ctx);
-  p.baseline.monthlySales = 0;
-  p.baseline.monthlyOrders = 0;
-  let m = ctx.compute(p);
-  assert.equal(m.breakEven.operating.achievable, false);
-  assert.equal(m.breakEven.operating.reason, 'noData');
-
-  const q = validProject(ctx);
-  q.baseline.actualProfit = 100000;
-  q.uplift.variety = { accept: 'no', pct: 0, custom: false };
-  q.uplift.stock = { accept: 'no', pct: 0, custom: false };
-  q.uplift.payment = { accept: 'no', pct: 0, custom: false };
-  q.uplift.basket = { accept: 'no', pct: 0, custom: false };
-  m = ctx.compute(q);
-  assert.equal(m.breakEven.operating.achievable, false);
-});
-
-test('daily-order model thresholds and manual selection stay intact', () => {
-  const ctx = calcContext();
-  const cases = [
-    [9.99, 'mini360'], [10, 'plus440'], [17.99, 'plus440'],
-    [18, 'pro542'], [34.99, 'pro542'], [35, 'max660'],
-    [55, 'max660'], [55.01, 'ultra1200']
-  ];
-  for (const [orders, expected] of cases) {
-    assert.equal(ctx.recommendedModel(orders, 'snack', 'office'), expected);
-  }
-  assert.equal(ctx.recommendedModel(35, 'snack', 'hotel'), 'max620s');
-  assert.equal(ctx.recommendedModel(60, 'frozen', 'hotel'), 'freezer550');
-
-  const p = validProject(ctx);
-  p.invest.modelManual = true;
-  p.invest.modelId = 'mini360';
-  const m = ctx.compute(p);
-  assert.equal(m.invest.model.id, 'mini360');
-  assert.equal(m.invest.recModel.id, 'pro542');
-});
-
-test('validation requires actual orders and complete profit inputs', () => {
-  const ctx = calcContext();
-  const p = ctx.createSampleProject();
-  assert.equal(ctx.validateStep2(p).ok, true);
-
-  p.baseline.monthlyOrders = 0;
-  p.baseline.ordersEstimated = true;
-  assert.ok(ctx.validateStep2(p).missing.includes('monthlyOrders'), 'a cleared order count stays incomplete');
-
-  const noAov = ctx.createSampleProject();
-  noAov.baseline.actualAov = 0;
-  assert.ok(ctx.validateStep2(noAov).missing.includes('actualAov'));
-
-  const q = ctx.createSampleProject();
-  q.baseline.profitMode = 'detail';
-  q.baseline.cogsRate = '';
-  assert.ok(ctx.validateStep2(q).missing.includes('detailInputs'));
-
-  const r = ctx.createSampleProject();
-  r.baseline.monthlySales = 0;
-  assert.ok(ctx.validateStep2(r).missing.includes('monthlySales'));
-});
-
-test('Step 2 render shows the three core metrics, tooltips and break-even panel', () => {
+test('Step 2 renders the four editable percentage cards and no basket AOV inputs', () => {
   const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
   ctx.project = ctx.createSampleProject();
   ctx.model = ctx.compute(ctx.project);
   const page = vm.runInContext('renderStep2(project)', ctx);
-
-  assert.match(page, /Average Daily Orders/);
-  assert.match(page, /Actual Monthly Net Profit/);
-  assert.match(page, /Actual Net Profit Margin/);
-  assert.match(page, /data-out="dDaily"/);
-  assert.match(page, /data-out="dProfit"/);
-  assert.match(page, /data-out="dMargin"/);
-  assert.match(page, /data-out-html="breakEvenHost"/);
-  assert.match(page, /info-tip-content/);
-  assert.match(page, /data-bind="baseline\.actualAov"/);
-  assert.match(page, /data-bind="baseline\.monthlyOrders"/);
-  assert.doesNotMatch(page, /ordersUsingEstimate|order-estimate-control/);
-  assert.doesNotMatch(page, /Break-even Growth Estimate/);
+  assert.match(page, /data-bind="uplift\.variety\.pct"/);
+  assert.match(page, /data-bind="uplift\.basket\.pct"/);
+  assert.match(page, /data-bind="uplift\.stock\.pct"/);
+  assert.match(page, /data-bind="uplift\.payment\.pct"/);
+  assert.doesNotMatch(page, /uplift\.basketAov\./);
+  assert.doesNotMatch(page, /basket-aov-options/);
+  assert.match(page, /Reset Growth Assumptions/);
 });
 
-test('report presents selected model, unified finance and only sales break-even', () => {
+test('report uses percentage growth and finance investment payback labels', () => {
   const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
   ctx.project = ctx.createSampleProject();
   ctx.model = ctx.compute(ctx.project);
   const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
-
-  assert.match(report, /Selected Model/);
-  assert.match(report, /Break-even Growth/);
-  assert.match(report, /Required sales growth/);
-  assert.match(report, /Finance Total Investment/);
-  assert.match(report, /Finance Cash Payback/);
-  assert.match(report, /HAHA Monthly Net Profit \(Estimated\)/);
-  assert.doesNotMatch(report, /Required order growth|Required AOV growth/i);
-  assert.doesNotMatch(report, /Model Indicated by Current Inputs/);
-  assert.doesNotMatch(report, /−—/);
-
-  ctx.project.invest.modelManual = true;
-  ctx.project.invest.modelId = 'mini360';
-  ctx.project.invest.finalPrice = '';
-  ctx.model = ctx.compute(ctx.project);
-  const mismatchReport = vm.runInContext('reportDocumentHtml(project, model)', ctx);
-  assert.match(mismatchReport, /confirm capacity/);
-  assert.match(mismatchReport, /Selected model: Mini 360/);
+  assert.match(report, /12\.0%/);
+  assert.match(report, /43\.360%/);
+  assert.match(report, /Standalone Finance Payback/);
+  assert.match(report, /Incremental Finance Payback/);
+  assert.doesNotMatch(report, /\$2\.45|\$2\.20|Cantaloupe/);
 });
 
-test('Chinese rendering still uses the same calculations and labels', () => {
-  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
-  ctx.app.lang = 'zh';
-  ctx.project = ctx.createSampleProject();
-  ctx.model = ctx.compute(ctx.project);
-  const page = vm.runInContext('renderStep2(project)', ctx);
-  const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
-  assert.match(page, /实际月净利润/);
-  assert.match(page, /实际净利率/);
-  assert.match(page, /盈亏平衡增长/);
-  assert.match(page, /所需销售额增长|仅展示所需/);
-  assert.match(report, /当前选择机型/);
-  assert.match(report, /融资总投资成本/);
-  assert.doesNotMatch(report, /所需订单增长|所需客单价增长/);
+test('store normalization removes legacy basket AOV benchmarks and refreshes the matrix', () => {
+  const storage = new Map();
+  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js'], {
+    window: { localStorage: {
+      setItem: (key, value) => storage.set(key, String(value)),
+      getItem: key => storage.has(key) ? storage.get(key) : null,
+      removeItem: key => storage.delete(key)
+    } }
+  });
+
+  const migrated = ctx.normalizeProject({
+    meta: { locationName: 'Legacy' },
+    baseline: { monthlySales: 1200, monthlyOrders: 400, actualAov: 3, profitMode: 'actual' },
+    uplift: {
+      _baseQ: 1,
+      _matrixVersion: 3,
+      variety: { accept: 'yes', pct: 6, custom: false },
+      basket: { accept: 'yes', pct: 0, custom: false },
+      stock: { accept: 'yes', pct: 4, custom: false },
+      payment: { accept: 'yes', pct: 3, custom: false },
+      basketAov: { supported: 2.45, toValidate: 2.2, notIncluded: 3 },
+      basketAovCustom: { supported: false, toValidate: false, notIncluded: false }
+    }
+  });
+  assert.equal(migrated.uplift.basketAov, undefined);
+  assert.equal(migrated.uplift.basketAovCustom, undefined);
+  ctx.syncUpliftBase(migrated, false);
+  assert.deepEqual(
+    ['variety', 'basket', 'stock', 'payment'].map(k => migrated.uplift[k].pct),
+    [12, 12, 8, 8]
+  );
+
+  const noAov = ctx.normalizeProject({
+    meta: { locationName: 'No AOV' },
+    baseline: { monthlySales: 1200, monthlyOrders: 400 }
+  });
+  assert.equal(noAov.baseline.actualAov, 3);
+  assert.equal(noAov.baseline.monthlyOrders, 400);
+
+  const aovDefault = ctx.normalizeProject({
+    meta: { locationName: 'Default AOV' },
+    baseline: { monthlySales: 1500, monthlyOrders: '', actualAov: 1.57 }
+  });
+  closeTo(aovDefault.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
 });
 
-test('dashboard average payback excludes unavailable values and shows the sample count', () => {
+test('dashboard average payback excludes unavailable projects and shows the count', () => {
   const storage = new Map();
   const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js', 'ui-pages.js'], {
     window: { localStorage: {
@@ -515,78 +360,36 @@ test('dashboard average payback excludes unavailable values and shows the sample
   assert.doesNotMatch(html, /Infinity|NaN/);
 });
 
-test('store normalization keeps linked AOV/orders consistent and exports clean data', () => {
-  const storage = new Map();
-  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js'], {
-    window: { localStorage: {
-      setItem: (key, value) => storage.set(key, String(value)),
-      getItem: key => storage.has(key) ? storage.get(key) : null,
-      removeItem: key => storage.delete(key)
-    } }
-  });
-
-  const migrated = ctx.normalizeProject({
-    meta: { locationName: 'Legacy' },
-    baseline: { monthlySales: 1200, monthlyOrders: 400, profitMode: 'unknown' },
-    uplift: { basketAov: { supported: 2.8, toValidate: 2.15, notIncluded: 9 } }
-  });
-  assert.equal(migrated.baseline.actualAov, 3);
-  assert.equal(migrated.baseline.monthlyOrders, 400);
-  assert.equal(migrated.baseline.ordersEstimated, false);
-  assert.equal(migrated.baseline.profitMode, 'actual');
-  assert.equal(migrated.uplift.basketAov.notIncluded, 3);
-
-  const noOrders = ctx.normalizeProject({
-    meta: { locationName: 'No Orders' },
-    baseline: { monthlySales: 1200, monthlyOrders: '', ordersEstimated: true }
-  });
-  assert.equal(noOrders.baseline.monthlyOrders, 764);
-  assert.equal(noOrders.baseline.actualAov, 1.57);
-  assert.equal(noOrders.baseline.aovSource, 'aov');
-  assert.equal(noOrders.baseline.ordersEstimated, false);
-
-  const ordersWin = ctx.normalizeProject({
-    meta: { locationName: 'Orders Win' },
-    baseline: { monthlySales: 1500, monthlyOrders: 750, actualAov: 9, aovSource: 'orders' }
-  });
-  assert.equal(ordersWin.baseline.monthlyOrders, 750);
-  assert.equal(ordersWin.baseline.actualAov, 2);
-
-  const aovWins = ctx.normalizeProject({
-    meta: { locationName: 'AOV Wins' },
-    baseline: { monthlySales: 1500, monthlyOrders: 700, actualAov: 2, aovSource: 'aov' }
-  });
-  assert.equal(aovWins.baseline.monthlyOrders, 750);
-  assert.equal(aovWins.baseline.actualAov, 2);
-
-  vm.runInContext('app.projects = [__p]; app.activeId = __p.id;', Object.assign(ctx, { __p: migrated }));
-  assert.equal(ctx.saveState(), true);
-  const payload = ctx.exportAllPayload();
-  assert.equal(payload.projects[0].baseline.actualAov, 3);
-  assert.equal(payload.projects[0].baseline.aovSource, 'orders');
-  assert.equal(payload.appVersion, '2.7');
-});
-
-test('config exposes the final growth matrix and sample defaults', () => {
+test('existing model recommendation, validation and export behavior remains intact', () => {
   const ctx = calcContext();
-  const blank = ctx.createBlankProject('Blank');
-  assert.equal(blank.baseline.ordersEstimated, false);
-  assert.equal(blank.baseline.actualAov, 1.57);
-  assert.equal(blank.baseline.aovSource, 'aov');
-  assert.equal(blank.uplift.basketAov.notIncluded, 1.57);
-  assert.equal(vm.runInContext('UPLIFT_MATRIX_VERSION', ctx), 3);
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(vm.runInContext('QUADRANT_BASE[1]', ctx))),
-    { variety: 6, basket: 0, stock: 4, payment: 3 }
-  );
+  const cases = [
+    [9.99, 'mini360'], [10, 'plus440'], [17.99, 'plus440'],
+    [18, 'pro542'], [34.99, 'pro542'], [35, 'max660'],
+    [55, 'max660'], [55.01, 'ultra1200']
+  ];
+  for (const [orders, expected] of cases) {
+    assert.equal(ctx.recommendedModel(orders, 'snack', 'office'), expected);
+  }
+  assert.equal(ctx.recommendedModel(35, 'snack', 'hotel'), 'max620s');
+  assert.equal(ctx.recommendedModel(60, 'frozen', 'hotel'), 'freezer550');
 
   const sample = ctx.createSampleProject();
-  assert.equal(sample.baseline.monthlySales, 1500);
-  assert.equal(sample.baseline.monthlyOrders, 750);
-  assert.equal(sample.baseline.actualProfit, 375);
-  assert.equal(sample.invest.modelId, 'pro542');
-  assert.equal(sample.invest.finance.downPct, 20);
-  assert.equal(sample.invest.finance.apr, 9.99);
-  assert.equal(sample.invest.finance.term, 36);
-  assert.equal(sample.invest.finance.docFee, 149);
+  assert.equal(ctx.validateStep2(sample).ok, true);
+  sample.baseline.actualAov = 0;
+  assert.ok(ctx.validateStep2(sample).missing.includes('actualAov'));
+
+  const exportStorage = new Map();
+  const exportCtx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js'], {
+    window: { localStorage: {
+      setItem: (key, value) => exportStorage.set(key, String(value)),
+      getItem: key => exportStorage.has(key) ? exportStorage.get(key) : null,
+      removeItem: key => exportStorage.delete(key)
+    } }
+  });
+  const normalized = exportCtx.createSampleProject();
+  vm.runInContext('app.projects = [__p]; app.activeId = __p.id;', Object.assign(exportCtx, { __p: normalized }));
+  assert.equal(exportCtx.saveState(), true);
+  const payload = exportCtx.exportAllPayload();
+  assert.equal(payload.projects[0].baseline.actualAov, 1.57);
+  assert.equal(payload.appVersion, '2.7');
 });

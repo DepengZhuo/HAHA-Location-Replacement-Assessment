@@ -866,28 +866,9 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   border-top: 1px solid var(--line);
 }
 .extra-cost-row .button { margin-bottom: 1px; }
-.break-even-panel {
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-.break-even-panel .panel-head { margin-bottom: 10px; }
-.break-even-panel .panel-head h4 { margin: 0; font-size: 14px; font-weight: 800; }
-.break-even-panel .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; }
-.break-even-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.be-item { min-width: 0; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
-.be-item > strong { display: block; margin-bottom: 10px; font-size: 12.5px; }
-.be-item > span { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
-.be-sales-result { display: flex; align-items: center; justify-content: space-between; }
-.be-sales-result span { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; }
-.be-sales-result b { display: block; margin-top: 3px; font-size: 25px; line-height: 1.15; font-weight: 850; font-variant-numeric: tabular-nums; }
-.be-note { display: block; margin-top: 8px; color: var(--muted-2); font-size: 10.5px; line-height: 1.45; }
 @media (max-width: 760px) {
   .extra-cost-row { grid-template-columns: 1fr 1fr; }
   .extra-cost-row .button { grid-column: 1 / -1; justify-self: start; }
-  .break-even-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .investment-cost-grid { grid-template-columns: 1fr; }

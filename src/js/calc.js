@@ -30,7 +30,8 @@ function syncBaselineAov(p, source) {
 
   if (source === 'aov') {
     b.aovSource = 'aov';
-    b.monthlyOrders = sales > 0 && aov > 0 ? Math.round(sales / aov) : 0;
+    // Keep the exact quotient so the 12% AOV growth compounds correctly.
+    b.monthlyOrders = sales > 0 && aov > 0 ? sales / aov : 0;
   } else if (source === 'orders') {
     b.aovSource = 'orders';
     if (sales > 0 && orders > 0) b.actualAov = round2(sales / orders);
@@ -39,7 +40,7 @@ function syncBaselineAov(p, source) {
       b.actualAov = round2(sales / orders);
     } else if (aov > 0) {
       b.aovSource = 'aov';
-      b.monthlyOrders = sales > 0 ? Math.round(sales / aov) : 0;
+      b.monthlyOrders = sales > 0 ? sales / aov : 0;
     } else if (orders > 0 && sales > 0) {
       b.aovSource = 'orders';
       b.actualAov = round2(sales / orders);
@@ -47,30 +48,20 @@ function syncBaselineAov(p, source) {
       b.monthlyOrders = 0;
     }
   }
-
-  if (p.uplift && p.uplift.basketAov) {
-    p.uplift.basketAov.notIncluded = Math.max(0, num(b.actualAov));
-  }
-}
-
-function cashRecoveryMonths(initialCash, duringTermCash, termMonths, afterTermCash) {
-  const initial = Math.max(0, num(initialCash));
-  const term = Math.max(0, Math.round(num(termMonths)));
-  const during = num(duringTermCash);
-  const after = num(afterTermCash);
-  if (initial <= 0) return 0;
-  if (during > 0) {
-    const monthsDuringTerm = Math.ceil(initial / during - 1e-9);
-    if (monthsDuringTerm <= term) return monthsDuringTerm;
-  }
-  const remainingAfterTerm = Math.max(0, initial - during * term);
-  return after > 0 ? term + Math.ceil(remainingAfterTerm / after - 1e-9) : Infinity;
 }
 
 function paybackText(m, months) {
   if (!m.hasData) return '—';
   if (!Number.isFinite(months)) return t('s2.paybackUnavailable');
   if (m.finance.cashDueAtSigning <= 0) return t('s2.noUpfrontCash');
+  return monthsFmt(months);
+}
+
+/* Finance investment paybacks are not tied to signing cash, so they do not
+   use the "no upfront cash" branch. */
+function financePaybackText(m, months) {
+  if (!m.hasData) return '—';
+  if (!Number.isFinite(months)) return t('s2.paybackUnavailable');
   return monthsFmt(months);
 }
 
@@ -193,34 +184,35 @@ function compute(p) {
   const oldCost = profitComplete ? oldCostCalc : null;
   const oldMargin = profitComplete && oldSales > 0 ? (oldProfitCalc / oldSales) * 100 : null;
 
-  /* 4. Growth assumptions */
+  /* 4. Growth assumptions: three order drivers + one AOV driver. */
   const up = p.uplift;
   const vPct = Math.max(0, num(up.variety.pct));
+  const bPct = Math.max(0, num(up.basket.pct));
   const sPct = Math.max(0, num(up.stock.pct));
   const pPct = Math.max(0, num(up.payment.pct));
 
   const orderRaw = vPct + sPct + pPct;
   const orderPct = orderRaw;
-  const basketValues = up.basketAov || {};
-  const basketStatus = up.basket.accept === 'yes' ? 'supported' : up.basket.accept === 'partial' ? 'toValidate' : 'notIncluded';
-  const projectedAov = basketStatus === 'notIncluded' ? oldAov : Math.max(oldAov, Math.max(0, num(basketValues[basketStatus])));
+  const aovPct = bPct;
 
   const hahaMonthlyOrders = oldMonthlyOrders * (1 + orderPct / 100);
   const hahaDailyOrders = hahaMonthlyOrders / 30;
+  const projectedAov = oldAov * (1 + aovPct / 100);
   const hahaAov = projectedAov;
   const hahaSales = hahaMonthlyOrders * hahaAov;
 
+  // Order-driver impacts are valued at baseline AOV; the basket impact is the
+  // AOV effect on projected orders. Together they reconcile to total growth.
   const varietyRev = (vPct / 100) * oldSales;
   const stockRev   = (sPct / 100) * oldSales;
   const paymentRev = (pPct / 100) * oldSales;
-  const basketRev  = basketStatus === 'notIncluded' ? 0 : hahaMonthlyOrders * (hahaAov - oldAov);
+  const basketRev  = hahaMonthlyOrders * (hahaAov - oldAov);
   const totalRevenueGrowth = hahaSales - oldSales;
-  const aovGrowthPct = oldAov > 0 ? ((projectedAov / oldAov) - 1) * 100 : 0;
-  const totalRevenueGrowthPct = oldSales > 0 && oldAov > 0
-    ? ((1 + orderPct / 100) * (projectedAov / oldAov) - 1) * 100
-    : 0;
+  const aovGrowthPct = aovPct;
+  const totalRevenueGrowthPct = oldSales > 0 ? (hahaSales / oldSales - 1) * 100 : 0;
   const appliedPct = {
     variety: vPct,
+    basket: bPct,
     stock: sPct,
     payment: pPct
   };
@@ -305,76 +297,22 @@ function compute(p) {
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfitCalc;
   const monthlyIncrementalCashFlow = delta - (financed ? payment : 0);
-  const paybackTermMonths = financed ? finMonths : 0;
-  const standaloneCashPayback = !profitComplete || hahaProfit <= 0 ? Infinity : financed
-    ? cashRecoveryMonths(cashDueAtSigning, cashAfter, paybackTermMonths, hahaProfit)
-    : (hahaProfit > 0 ? investment / hahaProfit : Infinity);
-  const incrementalCashPayback = !profitComplete || delta <= 0 ? Infinity : financed
-    ? (monthlyIncrementalCashFlow > 0 ? cashRecoveryMonths(cashDueAtSigning, monthlyIncrementalCashFlow, paybackTermMonths, delta) : Infinity)
-    : cashPayback;
-  const payback = financed ? incrementalCashPayback : cashPayback;
+  // Finance investment paybacks use the full invested cost (equipment project
+  // cost + total interest + doc fee), not down payment or after-payment cash
+  // flow. Both are rounded up to a complete month.
+  const financeStandalonePayback = financed && profitComplete && hahaProfit > 0
+    ? Math.ceil(financeTotalInvestment / hahaProfit)
+    : Infinity;
+  const financeIncrementalPayback = financed && profitComplete && delta > 0
+    ? Math.ceil(financeTotalInvestment / delta)
+    : Infinity;
+  const payback = financed ? financeIncrementalPayback : cashPayback;
   const selfFunding = financed && payment > 0 && hahaProfit >= payment && delta > 0 && vsOldCash >= 0;
   const financingCost36 = financed ? interestPaidWithin(principal, apr, finMonths, 36) + docFee : 0;
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
-  /* 8. Break-even growth: scale the currently selected order and basket
-     assumptions until HAHA profit reaches the target. Only the resulting
-     required sales growth is exposed; required order/AOV growth are not
-     separate outputs in the final presentation. */
-  function breakEvenFor(targetProfit) {
-    if (!profitComplete || !(oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0)) {
-      return { achievable: false, reason: 'noData' };
-    }
-    const target = Number(targetProfit);
-    if (!Number.isFinite(target)) return { achievable: false, reason: 'noData' };
-
-    const orderRate = orderPct / 100;
-    const aovDelta = projectedAov - oldAov;
-    const atScale = scale => {
-      const orders = oldMonthlyOrders * (1 + orderRate * scale);
-      const aov = oldAov + aovDelta * scale;
-      const sales = orders * aov;
-      const profit = sales * (1 - varRateSum) - fixedTotal - orders * aiPerOrder;
-      return {
-        sales,
-        profit,
-        salesGrowthPct: oldSales > 0 ? (sales / oldSales - 1) * 100 : 0
-      };
-    };
-
-    const start = atScale(0);
-    if (start.profit >= target) {
-      return { achievable: true, requiredSalesGrowthPct: 0, sales: start.sales, profit: start.profit };
-    }
-    if (orderRate <= 0 && aovDelta <= 0) return { achievable: false, reason: 'noGrowth' };
-
-    let high = 1;
-    let highResult = atScale(high);
-    let guard = 0;
-    while (highResult.profit < target && high < 1e6 && guard++ < 40) {
-      high *= 2;
-      highResult = atScale(high);
-    }
-    if (highResult.profit < target) return { achievable: false, reason: 'unreachable' };
-
-    let low = 0;
-    for (let i = 0; i < 80; i++) {
-      const mid = (low + high) / 2;
-      if (atScale(mid).profit >= target) high = mid; else low = mid;
-    }
-    const result = atScale(high);
-    return {
-      achievable: true,
-      requiredSalesGrowthPct: Math.max(0, result.salesGrowthPct),
-      sales: result.sales,
-      profit: result.profit
-    };
-  }
-  const breakEvenOperating = breakEvenFor(oldProfitCalc);
-  const breakEvenCashFlow = financed ? breakEvenFor(oldProfitCalc + payment) : null;
-
-  /* 9. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
+  /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = oldSales + (hahaSales - oldSales) * scale;
     const sOrders = oldMonthlyOrders + (hahaMonthlyOrders - oldMonthlyOrders) * scale;
@@ -382,9 +320,10 @@ function compute(p) {
     const sDelta = sProfit - oldProfitCalc;
     const sCashAfterPayment = sProfit - (financed ? payment : 0);
     const sIncrementalCashFlow = sDelta - (financed ? payment : 0);
-    const sPayback = financed
-      ? (sIncrementalCashFlow > 0 ? cashRecoveryMonths(cashDueAtSigning, sIncrementalCashFlow, paybackTermMonths, sDelta) : Infinity)
-      : (sDelta > 0 ? investment / sDelta : Infinity);
+    const sCapital = financed ? financeTotalInvestment : investment;
+    const sPayback = sDelta > 0
+      ? (financed ? Math.ceil(sCapital / sDelta) : sCapital / sDelta)
+      : Infinity;
     return {
       scale,
       sales: sSales,
@@ -431,11 +370,10 @@ function compute(p) {
     siteTerms,
     hahaTerms,
     old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, siteFee: oldSiteFee, profit: oldProfit, profitComplete, cost: oldCost, margin: oldMargin, detail: oldDetail },
-    growth: { orderRaw, orderPct, basketStatus, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
+    growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standaloneCashPayback, incrementalCashPayback, selfFunding },
-    breakEven: { operating: breakEvenOperating, cashFlow: breakEvenCashFlow },
+    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, selfFunding },
     stress,
     verdict,
     viable,
@@ -653,7 +591,9 @@ function buildDecisionBullets(m) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
       paybackLabel: t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'),
-      inc: paybackText(m, m.finance.incrementalCashPayback)
+      inc: m.finance.enabled
+        ? financePaybackText(m, m.finance.incrementalPayback)
+        : paybackText(m, m.invest.payback)
     }));
     if (m.finance.enabled && m.finance.payment > 0) {
       list.push(t('vReason.fin', {

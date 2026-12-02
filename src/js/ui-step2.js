@@ -18,10 +18,9 @@ function renderStep2(p) {
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
   let helpTipId = 0;
-  const infoTip = (label, helpKey, linkUrl) => {
+  const infoTip = (label, helpKey) => {
     const id = `step2-help-${++helpTipId}`;
-    const link = linkUrl ? ` <a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a>` : '';
-    return `<span class="info-tip"><button type="button" class="info-tip-trigger" aria-label="${esc(label)}" aria-describedby="${id}">?</button><span class="info-tip-content" id="${id}" role="tooltip">${esc(t(helpKey))}${link}</span></span>`;
+    return `<span class="info-tip"><button type="button" class="info-tip-trigger" aria-label="${esc(label)}" aria-describedby="${id}">?</button><span class="info-tip-content" id="${id}" role="tooltip">${esc(t(helpKey))}</span></span>`;
   };
 
   const upliftItems = [
@@ -59,13 +58,13 @@ function renderStep2(p) {
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}${infoTip(t('s2.mOrders'), 's2.mOrdersHelp')}</label>
-              <input type="number" min="0" step="1" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
+              <input type="number" min="0" step="0.01" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders === '' || b.monthlyOrders === null || b.monthlyOrders === undefined ? '' : round2(b.monthlyOrders))}">
             </div>
             <div class="field">
               <label>${esc(t('s2.actualAov'))}${infoTip(t('s2.actualAov'), 's2.aovHelp')}</label>
               <div class="input-wrap">
                 <span class="prefix">$</span>
-                <input type="number" class="has-prefix" min="0.01" step="0.01" data-bind="baseline.actualAov" value="${esc(b.actualAov)}">
+                <input type="number" class="has-prefix" min="0.01" step="0.01" data-bind="baseline.actualAov" value="${esc(round2(b.actualAov))}">
               </div>
             </div>
           </div>
@@ -181,24 +180,17 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource', 'https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/') : ''}</h4><p>${esc(t(item.d))}</p></div>
-
+                    <div><h4>${esc(t(item.t))}</h4><p>${esc(t(item.d))}</p></div>
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
                     <button type="button" class="${u.accept === 'yes' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="yes">${esc(t('s2.agreed'))}</button>
                     <button type="button" class="${u.accept === 'partial' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="partial">${esc(t('s2.tentative'))}</button>
                     <button type="button" class="${u.accept === 'no' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="no">${esc(t('s2.notAgreed'))}</button>
                   </div>
-                  ${item.k === 'basket' ? `
-                    <div class="basket-aov-options">
-                      <label data-show="basketSupported">${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
-                      <label data-show="basketToValidate">${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
-                      <label data-show="basketNotIncluded">${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><output class="readonly-value" data-out="basketActualAov">—</output></div></label>
-                    </div>
-                  ` : `<div class="uplift-foot">
+                  <div class="uplift-foot">
                     <div class="input-wrap" style="width:94px"><input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}"><span class="unit">%</span></div>
                     <div class="uplift-impact" data-out="${item.out}">+$0${t('common.perMonth')}</div>
-                  </div>`}
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -367,11 +359,6 @@ function renderStep2(p) {
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
           <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
 
-          <div class="break-even-panel">
-            <div class="panel-head"><div><h4>${esc(t('s2.beTitle'))}${infoTip(t('s2.beTitle'), 's2.breakEvenHelp')}</h4></div></div>
-            <div data-out-html="breakEvenHost"></div>
-          </div>
-          ${calcLogic('s2.logicBreakEven')}
           ${calcLogic('s2.logicReturns')}
 
 

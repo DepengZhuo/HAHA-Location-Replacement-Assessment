@@ -249,7 +249,6 @@ document.addEventListener('input', e => {
   const previousAutoModel = p.invest.modelManual ? null : compute(p).invest.effectiveModelId;
   setPath(p, path, val);
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
-  if (/^uplift\.basketAov\.(supported|toValidate|notIncluded)$/.test(path)) p.uplift.basketAovCustom[path.split('.')[2]] = true;
 
   // Monthly Sales is fixed. Editing AOV recalculates orders; editing orders
   // recalculates AOV; editing sales keeps the last-edited side fixed.
@@ -261,9 +260,13 @@ document.addEventListener('input', e => {
   if (baselineLink) {
     syncBaselineAov(p, baselineLink);
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
-    if (ordersInput && document.activeElement !== ordersInput) ordersInput.value = p.baseline.monthlyOrders;
+    if (ordersInput && document.activeElement !== ordersInput) {
+      ordersInput.value = p.baseline.monthlyOrders > 0 ? round2(p.baseline.monthlyOrders) : '';
+    }
     const aovInput = $('[data-bind="baseline.actualAov"]');
-    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.actualAov;
+    if (aovInput && document.activeElement !== aovInput) {
+      aovInput.value = p.baseline.actualAov > 0 ? round2(p.baseline.actualAov) : '';
+    }
   }
 
   if (/^uplift\.[a-z]+\.pct$/.test(path)) {

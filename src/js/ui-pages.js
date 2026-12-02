@@ -115,7 +115,7 @@ function projectCardsHtml() {
         <h3>${esc(p.meta.locationName || t('top.untitled'))}</h3>
         <p>${esc([p.meta.city, p.meta.state].filter(Boolean).join(', ') || '—')} · ${esc(m.invest.model.name)}</p>
         <div style="font-size:13px;font-weight:800;color:${m.hasData && m.invest.delta >= 0 ? 'var(--green)' : 'var(--muted)'}">
-          ${m.hasData ? signedMoney(m.invest.delta, 0) + t('common.perMonth') + ' · ' + esc(t('dash.stat3')) + ' ' + esc(paybackText(m, m.invest.payback)) : '—'}
+          ${m.hasData ? signedMoney(m.invest.delta, 0) + t('common.perMonth') + ' · ' + esc(t('dash.stat3')) + ' ' + esc(m.finance.enabled ? financePaybackText(m, m.invest.payback) : paybackText(m, m.invest.payback)) : '—'}
         </div>
         <div class="project-card-bottom">
           <button type="button" class="button button-dark button-small" data-action="openProj" data-id="${p.id}">${esc(t('common.open'))}</button>

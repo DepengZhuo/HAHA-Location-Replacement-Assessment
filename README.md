@@ -6,7 +6,7 @@
 
 本工具是辅助决策模型，不保证未来销售额或利润。所有结果均依赖运营商提供的数据，以及双方确认的规划假设。
 
-> **重要说明：** 本 README 中的增长建议值采用 v2.7 最终增长矩阵（6% / 4% / 3%，多件购买 $2.45 / $2.20）。它们是用于讨论和测算的规划起点，不是行业统计基准，也不是销售承诺。使用前应与运营商核实并调整。
+> **重要说明：** 本 README 中的增长建议值采用 v2.7 最终增长矩阵（12% / 12% / 8% / 8%）。它们是用于讨论和测算的规划起点，不是行业统计基准，也不是销售承诺。使用前应与运营商核实并调整。
 
 ---
 
@@ -16,12 +16,14 @@
 - A 区三个核心指标统一为：日均订单数、实际月净利润（$）、实际净利率（%）。后两项始终按当前“月净利润录入方式”统一计算，切换模式或修改对应输入后立即更新，不再各自维护一套展示数据。
 - Actual AOV 是显式可编辑字段，新项目默认 $1.57，不再占用三个核心指标的位置，但仍供 B 区增长假设使用。月销售额是固定锚点；月订单数与 Actual AOV 双向联动：改 AOV 会按“月销售额 ÷ AOV”重算订单数，改订单数会按“月销售额 ÷ 订单数”重算 AOV。
 - 不再使用隐藏的估算客单价生成订单数；AOV 默认值和联动结果都在页面上可见。月销售额为 0 时净利率显示 —；月订单数或 AOV 为 0 时按未完成处理，不产生除零错误。
-- B 区最终增长矩阵：商品种类 Supported +6% / To Validate +3%；缺货挽回 +4% / +2%；支付便利性 +3% / +1.5%；多件购买 Supported $2.45 AOV / To Validate $2.20 AOV / Not Included 使用 Actual AOV。多件购买只影响客单价，其他三项只影响订单数，四项不相加。
-- 样例使用 $1,500 月销售额、750 月订单、$375 实际月净利润；Actual AOV 为 $2.00。四项均 Supported 时：订单增长 13%，AOV $2.00 → $2.45，预计月销售额 $2,076.38，总预计销售额增长 38.425%。
+- B 区最终增长矩阵：商品种类 12% / 6% / 0%（订单增长）；多件购买 12% / 6% / 0%（客单价增长）；缺货挽回 8% / 4% / 0%（订单增长）；支付便利性 8% / 4% / 0%（订单增长）。四项均 Supported 时合计贡献 40%，其中订单增长 28%、客单价增长 12%；按复合计算，最终销售增长为 43.36%，不设上限。
+- 多件购买改为百分比增长，不再使用 $2.45 / $2.20 / Actual AOV 固定金额基准。四项增长百分比都可以单独编辑。
+- 样例使用 $1,500 月销售额、Actual AOV $1.57、$375 实际月净利润；月订单数通过 AOV 联动计算。四项均 Supported 时：订单增长 28%，客单价增长 12%，预计月销售额 $2,150.40，总预计销售额增长 43.36%。
 - 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量不重复加到总销售额。
-- C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式分别展示 Finance Total Investment（含完整项目成本、总利息、Documentation Fee）和按累计现金流计算的 Finance Cash Payback。
-- 盈亏平衡区块只展示 Required Sales Growth，不再展示 Required Order Growth 或 Required AOV Growth；36 个月累计现金流图保持移除。
-- 样例融资：Pro 542 $4,499 + 运费 $250，首付 20%，APR 9.99%，36 期，Documentation Fee $149。贷款本金 $3,799.20，月供约 $122.57，总利息约 $613.38，Finance Total Investment 约 $5,511.38。
+- C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式展示 Finance Total Investment（净项目成本，含运费，+ 总利息 + Documentation Fee）。
+- Finance Payback 统一使用“融资总投资成本 ÷ 利润”：单机融资回本 = 融资总投资成本 ÷ HAHA 月净利润；增量融资回本 = 融资总投资成本 ÷ 月利润增量；两者均向上取整为完整月份。首付和扣除月供后的现金流不参与这两个回本指标。
+- 盈亏平衡模块已从页面、报告和计算中彻底移除；36 个月累计现金流图保持移除。
+- 样例融资：Pro 542 $4,499 + 运费 $250，首付 10%，APR 0%，12 期，Documentation Fee $50。Finance Total Investment $4,799；单机融资回本 7 个月，增量融资回本 16 个月。
 
 ## v2.5 更新说明
 
@@ -30,7 +32,7 @@
 - 机型推荐后可编辑最终成交价；运费仍默认勾选且默认为 $250，但金额可编辑。
 - Estimated Orders 改为使用可编辑的 Estimated AOV 计算；v2.7 最终版改为显式 Actual AOV 字段，并与月订单数通过月销售额双向联动。
 - Verdict 在融资情况下增加现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；其他等级会显示现金流风险提示。
-- v2.7 最终版恢复精简的盈亏平衡区块，但只展示 Required Sales Growth。
+- v2.7 最终版已彻底删除盈亏平衡模块。
 - 每个评估模块增加可展开的 Calculation Logic，说明关键输入和公式；不改变原有视觉主题与整体布局。
 
 ## 1. 如何运行项目
@@ -187,12 +189,12 @@ A 区三个核心指标：
 月销售额：用户输入，作为固定锚点
 Actual AOV：默认 $1.57，可编辑
 
-改 Actual AOV -> 月订单数 = ROUND(月销售额 ÷ Actual AOV)
+改 Actual AOV -> 月订单数 = 月销售额 ÷ Actual AOV（计算保留完整精度，界面显示两位小数）
 改 月订单数   -> Actual AOV = 月销售额 ÷ 月订单数（保留两位小数）
 改 月销售额   -> 保持最后编辑的一项，重算另一项
 ```
 
-AOV 指每笔订单的平均销售金额，不等于每单商品件数。月订单数按整数处理；由 AOV 反算时取整。Actual AOV 默认值和联动结果都在 A 区可见，不再使用隐藏的估算客单价。月销售额为 0 时，实际净利率显示为 —；月订单数或 AOV 为 0 时，相关指标按未完成处理，不产生除零错误。A 区三个指标始终调用同一套计算结果，切换利润录入方式或修改对应输入后立即更新。
+AOV 指每笔订单的平均销售金额，不等于每单商品件数。由 AOV 反算订单数时保留完整精度用于增长计算，避免 43.36% 这类复合结果被四舍五入破坏；界面输入框显示两位小数。Actual AOV 默认值和联动结果都在 A 区可见，不再使用隐藏的估算客单价。月销售额为 0 时，实际净利率显示为 —；月订单数或 AOV 为 0 时，相关指标按未完成处理，不产生除零错误。A 区三个指标始终调用同一套计算结果，切换利润录入方式或修改对应输入后立即更新。
 
 ### 现有设备利润的三种录入方式
 
@@ -256,23 +258,26 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。月订�
 | 增长驱动 | 类型 | 代表的经营改善 |
 |---|---|---|
 | 商品品类扩展（Product Variety） | 订单增长 | 增加顾客需要的商品，吸引更多订单 |
-| 多件购买（Multi-Item Baskets） | 预计客单价 | 通过 Supported、To Validate、Not Included 选择可编辑的预计客单价 |
+| 多件购买（Multi-Item Baskets） | 客单价增长 | 通过 Supported、To Validate、Not Included 选择可编辑的客单价增长率 |
 | 减少缺货（Reduced Stockouts） | 订单增长 | 提高商品可售率，挽回因缺货流失的订单 |
 | 支付体验改善（Payment Experience） | 订单增长 | 让支付更方便，减少顾客放弃购买 |
 
 ### 最终增长矩阵
 
-| 增长驱动 | Supported | To Validate | Not Included |
-|---|---|---|---|
-| 商品种类（Product Variety） | +6% 订单 | +3% 订单 | 0% |
-| 多件购买（Multi-Item Baskets） | $2.45 AOV | $2.20 AOV | Actual AOV |
-| 缺货挽回（Stockout Recovery） | +4% 订单 | +2% 订单 | 0% |
-| 支付便利性（Payment Convenience） | +3% 订单 | +1.5% 订单 | 0% |
+| 增长驱动 | 类型 | Supported | To Validate | Not Included |
+|---|---|---:|---:|---:|
+| 商品种类（Product Variety） | 订单增长 | 12% | 6% | 0% |
+| 多件购买（Multi-Item Baskets） | 客单价增长 | 12% | 6% | 0% |
+| 缺货挽回（Stockout Recovery） | 订单增长 | 8% | 4% | 0% |
+| 支付便利性（Payment Convenience） | 订单增长 | 8% | 4% | 0% |
+| **合计** | | **40%** | **20%** | **0%** |
 
 三种状态的含义：
 - **Supported / 有依据：** 使用完整参考值。
-- **To Validate / 待验证：** 订单驱动使用参考值的 50%；多件购买使用 $2.20 参考客单价。
-- **Not Included / 不纳入：** 订单驱动按 0%；多件购买回退到 Actual AOV。
+- **To Validate / 待验证：** 使用参考值的 50%。
+- **Not Included / 不纳入：** 按 0% 计算。
+
+所有增长百分比都可以单独编辑；恢复默认按钮会恢复为四项 Supported 和 12% / 12% / 8% / 8%。
 
 ### 订单与客单价假设
 
@@ -280,24 +285,19 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。月订�
 
 ```text
 总订单增长 = 商品种类增长 + 缺货挽回增长 + 支付便利性增长
-
-预计客单价 = 多件购买 Not Included 时：Actual AOV
-            其他状态：MAX(Actual AOV, 所选多件购买参考客单价)
-
-客单价增长 = (预计客单价 ÷ Actual AOV) − 1
-
-总预计销售额增长 = (1 + 总订单增长) × (预计客单价 ÷ Actual AOV) − 1
+客单价增长 = 多件购买增长
 
 预计月订单量 = 当前月订单量 × (1 + 总订单增长)
+预计客单价 = Actual AOV × (1 + 客单价增长)
 预计月销售额 = 预计月订单量 × 预计客单价
+
+总销售增长率 = 预计月销售额 ÷ 当前月销售额 − 1
 多件购买月销售额增量 = (预计客单价 − Actual AOV) × 预计月订单量
 ```
 
-多件购买增量用于说明客单价变化的影响，已包含在预计月销售额中，不会重复相加。Not Included 时使用 Actual AOV，增量为 $0。
+四项都 Supported 时，订单增长 28%、客单价增长 12%，合计贡献 40%。订单与客单价按复合计算，总销售增长为 **43.36%**，不会被强制限制为 40%，也没有其他增长率上限。
 
-$2.45 和 $2.20 是可编辑的规划参考值，不代表必然实现的结果。$2.45 来自 Cantaloupe《2026 Micropayment Trends Report》的自动售货机无现金交易平均客单价，实际结果会因点位和消费者行为而异。增长假设可能重叠，应逐项与运营商确认。
-
-样例四项均 Supported：总订单增长 13%，Actual AOV $2.00，预计客单价 $2.45，总预计销售额增长 38.425%，预计月销售额 $2,076.38。
+样例：$1,500 月销售额、Actual AOV $1.57、月订单数通过 AOV 联动计算；四项均 Supported 时，预计月销售额 $2,150.40，总销售增长 43.36%。
 
 ## 4.4 自动推荐机型
 
@@ -407,20 +407,16 @@ HAHA 月净利润 = 预测销售额 − HAHA 总成本
 月利润增量 = HAHA 月净利润 − 现有设备月净利润
 
 全款 Cash Payback = Total Cash Investment ÷ 月利润增量
+
+单机融资回本 = Finance Total Investment ÷ HAHA 月净利润
+增量融资回本 = Finance Total Investment ÷ 月利润增量
 ```
+
+两个融资回本周期均**向上取整为完整月份**。分母不为正时显示 N/A。
+
+融资回本不使用首付（Down Payment）、首期现金支出（Initial Cash Outlay），也不使用扣除月供后的现金流。月供和融资期间现金流仍可在融资区块和压力测试中单独查看，但不参与这两个投资回收期。
 
 如果月利润增量 ≤ 0，全款回本显示 N/A / 不可回本，不显示正常回本周期。
-
-融资模式不能直接用“融资总投资成本 ÷ 月利润增量”。工具按实际现金流累计：
-
-```text
-Initial Cash Outlay = 首付 + 现付 Documentation Fee
-月增量现金流 = HAHA 月净利润 − 现有设备月净利润 − 月供
-累计增量现金流 = −Initial Cash Outlay + 累计月增量现金流
-Finance Cash Payback = 累计现金流首次达到 0 或正数的月份
-```
-
-月供中已经包含利息，因此月增量现金流不再重复扣除总利息；Documentation Fee 只计一次。若月增量现金流 ≤ 0，Finance Cash Payback 显示 N/A。贷款结清后月供停止，后续月份按完整利润增量累计。
 
 ```text
 年度利润增量 = 月利润增量 × 12
@@ -437,10 +433,12 @@ Finance Cash Payback = 累计现金流首次达到 0 或正数的月份
 ## 4.8 融资测算
 
 融资输入项：
-- 首付比例（新项目默认 10%，样例 20%）
-- 贷款期限（新项目默认 12 个月，样例 36 个月；工具范围 1–60 个月）
-- APR 年利率（新项目默认 0%，样例 9.99%）
-- Documentation Fee（新项目默认 $50，样例 $149）
+- 首付比例（新项目和样例均为 10%）
+- 贷款期限（新项目和样例均为 12 个月；工具范围 1–60 个月）
+- APR 年利率（新项目和样例均为 0%）
+- Documentation Fee（新项目和样例均为 $50）
+
+新建项目默认 Finance Disabled；Sample 默认启用融资。
 
 ```text
 首付金额 = 净投资额 × 首付比例
@@ -449,7 +447,7 @@ Finance Cash Payback = 累计现金流首次达到 0 或正数的月份
 融资总利息 = 月供 × 期限 − 贷款本金
 
 Initial Cash Outlay = 首付金额 + 现付 Documentation Fee
-Finance Total Investment = 净投资额 + 融资总利息 + Documentation Fee
+Finance Total Investment = 净项目成本（设备 + 运费 + 安装/拆除 − 旧机抵扣）+ 融资总利息 + Documentation Fee
 ```
 
 APR 为 0% 时：
@@ -460,23 +458,13 @@ APR 为 0% 时：
 
 Documentation Fee 在签约时支付，不计入贷款本金；若融资方案已把该费用计入贷款本金，则不应再次作为首期现金支出。月供已包含利息，月增量现金流只扣除月供，不再重复扣除总利息。
 
-Finance Total Investment 用于展示完整融资成本；Finance Cash Payback 用于展示实际现金回收周期，两者不能混用。月增量现金流为负时，Finance Cash Payback 显示 N/A。
+Finance Total Investment 用于计算两个融资回本周期；首付和 Initial Cash Outlay 不参与回本计算。月供和融资期间现金流仍单独展示。
 
-样例参数：设备 $4,499、运费 $250，项目总成本 $4,749；首付 20%，APR 9.99%，36 期，Documentation Fee $149。贷款本金 $3,799.20，月供约 $122.57，总利息约 $613.38，Finance Total Investment 约 $5,511.38，Initial Cash Outlay $1,098.80。
+样例参数：设备 $4,499、运费 $250，项目总成本 $4,749；首付 10%，APR 0%，12 期，Documentation Fee $50。贷款本金 $4,274.10，月供 $356.18，总利息 $0，Finance Total Investment $4,799，Initial Cash Outlay $524.90。单机融资回本 7 个月，增量融资回本 16 个月。
 
 三年净收益中计入的融资成本，为前 36 个月内实际支付的利息加 Documentation Fee。
 
-## 4.9 盈亏平衡增长率
-
-盈亏平衡区块只展示 **Required Sales Growth（所需销售额增长）**，不再展示 Required Order Growth 或 Required AOV Growth。
-
-计算时按当前选定的订单增长和多件购买假设同比例放大，直到 HAHA 月净利润达到目标：
-- 经营利润盈亏平衡：目标 = 现有设备月净利润。
-- 现金流盈亏平衡（启用融资时）：目标 = 现有设备月净利润 + 月供。
-
-页面和报告只输出所需总销售额增长率；若当前假设无法达到目标，则显示不可实现。
-
-## 4.10 压力测试
+## 4.9 压力测试
 
 压力测试按“预计增长相对现有基准”的 100%、80%、60% 三种实现程度测算，而不是直接对总销售额打折。
 
@@ -504,7 +492,7 @@ Finance Total Investment 用于展示完整融资成本；Finance Cash Payback �
 
 压力测试表同时展示 HAHA 月净利润及其相对于现有设备的利润差。启用融资时，表内展示扣除月供后的预计月现金和扣除月供后的月增量现金流；若为负数，页面会显示融资现金流风险提示。
 
-## 4.11 最终结论规则
+## 4.10 最终结论规则
 
 最终结论综合考虑数据完整性、月利润增量、升级投资回收期、相对收益，以及启用融资时的付款可行性和现金流。
 
@@ -539,9 +527,8 @@ Finance Total Investment 用于展示完整融资成本；Finance Cash Payback �
 - 增长假设及最终采用比例
 - 现有设备与 HAHA 的月订单、客单价、销售额、成本和利润对比，含净利率
 - 月利润增量
-- 投资及融资摘要（含 Finance Total Investment 与 Finance Cash Payback）
+- 投资及融资摘要（含 Finance Total Investment、Standalone Finance Payback、Incremental Finance Payback）
 - 压力测试，包括扣除月供后的现金流及相对于现有设备的利润差
-- 盈亏平衡区，仅展示 Required Sales Growth
 - 评估结论和建议的后续动作
 - 计算方法和限制说明
 
@@ -553,7 +540,7 @@ Finance Total Investment 用于展示完整融资成本；Finance Cash Payback �
 
 1. 月订单换算日均订单统一使用 30 天。
 2. 现有订单数和现有销售额作为经营基线。
-3. 新项目默认使用最终 Supported 增长矩阵：商品种类 +6%、缺货挽回 +4%、支付便利性 +3%，多件购买参考客单价 $2.45；必须与运营商确认后再作为客户认可的预测假设。
+3. 新项目和 Sample 默认使用最终 Supported 增长矩阵：商品种类 12%、多件购买 12%、缺货挽回 8%、支付便利性 8%；必须与运营商确认后再作为客户认可的预测假设。
 4. 增长假设属于规划情景，不是销售承诺。
 5. 模型不包含广告收入。
 6. 除非用户在输入字段中体现，模型不会自动计入税费、库存周转资金、折旧或设备残值。
@@ -614,7 +601,7 @@ README.md           项目说明文档
 - 增加现有设备净利润高于销售额、预测容量高于当前推荐档位等提示。
 - 保留原有三步流程、机型目录、本地保存、导入导出、融资、现金流图表、中英文界面及 HTML / 打印报告功能。
 
-**增长假设说明（v2.7 最终版）：** 新项目默认四项均为 Supported，订单驱动使用 6% / 4% / 3%，多件购买使用 $2.45 参考客单价；用户仍可逐项改为待验证、不纳入或自定义百分比。建议值仅为规划参考，不是行业基准。
+**增长假设说明（v2.7 最终版）：** 新项目和 Sample 默认四项均为 Supported，分别为商品种类 12%、多件购买 12%、缺货挽回 8%、支付便利性 8%；用户仍可逐项改为待验证、不纳入或自定义百分比。四项 Supported 合计贡献 40%，复合后销售增长为 43.36%，不设上限。建议值仅为规划参考，不是行业基准。
 
 
 # HAHA Location Replacement Assessment
@@ -768,12 +755,13 @@ Actual Net Profit Margin = Actual Monthly Net Profit ÷ Monthly Sales
 Monthly Sales: user-entered fixed anchor
 Actual AOV: editable, default $1.57
 
-Edit Actual AOV -> Monthly Orders = ROUND(Monthly Sales ÷ Actual AOV)
+Edit Actual AOV -> Monthly Orders = Monthly Sales ÷ Actual AOV
+                     (full precision is kept for calculations; the input displays 2 decimals)
 Edit Monthly Orders -> Actual AOV = Monthly Sales ÷ Monthly Orders (2 decimals)
 Edit Monthly Sales -> keep the last-edited side fixed and recalculate the other
 ```
 
-AOV is average sales dollars per order. It is not average items per order. Monthly Orders is treated as whole units and rounded when derived from AOV. The default AOV and the linked result are visible in Section A; the app no longer invents an order count from a hidden estimated AOV. When Monthly Sales is 0, the margin shows —; when Monthly Orders or AOV is 0, the related metrics are incomplete, with no division-by-zero error. The three core metrics always use the same calculation result and update immediately when the profit mode or its input changes.
+AOV is average sales dollars per order. It is not average items per order. When orders are derived from AOV, the exact quotient is kept for growth calculations so a compound result like 43.36% is not broken by rounding; the input field displays two decimals. The default AOV and the linked result are visible in Section A; the app no longer invents an order count from a hidden estimated AOV. When Monthly Sales is 0, the margin shows —; when Monthly Orders or AOV is 0, the related metrics are incomplete, with no division-by-zero error. The three core metrics always use the same calculation result and update immediately when the profit mode or its input changes.
 
 ### Current-machine profit methods
 
@@ -836,47 +824,41 @@ The app contains four optional growth drivers:
 | Driver | Type | What it represents |
 |---|---|---|
 | Product variety | Order growth | More relevant products can attract additional orders |
-| Multi-Item Baskets | Estimated AOV | Select an editable AOV for Supported, To Validate, or Not Included |
+| Multi-Item Baskets | AOV growth | Enter an editable AOV-growth percentage for Supported, To Validate, or Not Included |
 | Reduced stockouts | Order growth | Better availability may recover missed orders |
 | Payment experience | Order growth | Easier payment may reduce abandoned purchases |
 
 ### Final growth matrix
 
-| Driver | Supported | To Validate | Not Included |
-|---|---|---|---|
-| Product Variety | +6% orders | +3% orders | 0% |
-| Multi-Item Baskets | $2.45 AOV | $2.20 AOV | Actual AOV |
-| Stockout Recovery | +4% orders | +2% orders | 0% |
-| Payment Convenience | +3% orders | +1.5% orders | 0% |
+| Driver | Type | Supported | To Validate | Not Included |
+|---|---|---:|---:|---:|
+| Product Variety | Order growth | 12% | 6% | 0% |
+| Multi-Item Baskets | AOV growth | 12% | 6% | 0% |
+| Stockout Recovery | Order growth | 8% | 4% | 0% |
+| Payment Convenience | Order growth | 8% | 4% | 0% |
+| **Total** | | **40%** | **20%** | **0%** |
 
-### Order growth and basket AOV
+### Order growth and AOV growth
 
 Product Variety, Stockout Recovery, and Payment Convenience affect orders only. Multi-Item Baskets affects AOV only. The four drivers are never added together.
 
 ```text
 Total order growth =
   Product Variety growth + Stockout Recovery growth + Payment Convenience growth
-
-Projected AOV =
-  MAX(Actual AOV, selected basket benchmark)
-  (Not Included uses Actual AOV)
-
-AOV growth = (Projected AOV ÷ Actual AOV) − 1
-
-Total estimated sales growth =
-  (1 + Total order growth) × (Projected AOV ÷ Actual AOV) − 1
+AOV growth = Multi-Item Baskets growth
 
 Projected monthly orders = Current monthly orders × (1 + Total order growth)
+Projected AOV = Actual AOV × (1 + AOV growth)
 Projected monthly sales = Projected monthly orders × Projected AOV
+
+Total sales growth = Projected monthly sales ÷ Current monthly sales − 1
 Basket-driven monthly sales increase =
   (Projected AOV − Actual AOV) × Projected monthly orders
 ```
 
-$2.45 and $2.20 are editable planning references, not guaranteed results. The $2.45 reference is specifically Cantaloupe's reported average cashless vending ticket in its 2026 Micropayment Trends Report; actual results vary by location and customer behavior. Growth assumptions may overlap and should be validated driver by driver.
+With all four drivers Supported, order growth is 28%, AOV growth is 12%, and the combined contribution is 40%. Order and AOV growth compound, so total sales growth is **43.36%**. It is not capped at 40%, and no other growth cap is applied.
 
-For the sample with all four drivers Supported: order growth is 13%, Actual AOV is $2.00, Projected AOV is $2.45, total estimated sales growth is 38.425%, and projected monthly sales are $2,076.38.
-
-The basket-driven sales increase is already part of projected monthly sales and is not added again.
+For the sample: $1,500 monthly sales, Actual AOV $1.57, and Monthly Orders derived through the AOV link. With all four drivers Supported, projected monthly sales are $2,150.40 and total sales growth is 43.36%. The basket-driven sales increase is already part of projected monthly sales and is not added again.
 
 ## 4.4 Automatic model recommendation
 
@@ -987,23 +969,16 @@ Cash and finance use different payback bases:
 Monthly profit improvement = HAHA monthly net profit − Current-machine monthly net profit
 
 Cash Payback = Total Cash Investment ÷ Monthly profit improvement
+
+Standalone Finance Payback = Finance Total Investment ÷ HAHA monthly net profit
+Incremental Finance Payback = Finance Total Investment ÷ Monthly profit improvement
 ```
+
+Both finance paybacks are **rounded up to a complete month**. If the denominator is not positive, the result is N/A.
+
+Finance payback does not use Down Payment, Initial Cash Outlay, or after-payment cash flow. The monthly payment and financing-period cash flow can still be displayed separately in the financing block and stress test, but they are not inputs to these two investment paybacks.
 
 If monthly profit improvement is ≤ 0, cash payback is shown as N/A / not recoverable rather than a normal payback period.
-
-Finance mode must not divide the full financing cost by monthly profit. It accumulates actual cash flow:
-
-```text
-Initial Cash Outlay = Down payment + upfront Documentation Fee
-Monthly incremental cash flow =
-  HAHA monthly net profit − Current-machine monthly net profit − Monthly payment
-Cumulative incremental cash flow =
-  −Initial Cash Outlay + cumulative monthly incremental cash flow
-Finance Cash Payback =
-  first month in which cumulative cash flow reaches 0 or a positive value
-```
-
-The monthly payment already contains interest, so total interest is not deducted again. The Documentation Fee is counted once. If monthly incremental cash flow is ≤ 0, Finance Cash Payback is N/A. After the loan term, the payment stops and later months accumulate the full profit improvement.
 
 ```text
 Annual incremental profit = Incremental monthly profit × 12
@@ -1020,10 +995,12 @@ If net investment is zero, the displayed ROI is set to 0% to avoid division by z
 ## 4.8 Financing
 
 Financing inputs:
-- Down payment percentage (new projects default 10%; sample 20%)
-- Term (new projects default 12 months; sample 36 months; app range 1–60 months)
-- APR (new projects default 0%; sample 9.99%)
-- Documentation Fee (new projects default $50; sample $149)
+- Down payment percentage (new projects and sample: 10%)
+- Term (new projects and sample: 12 months; app range 1–60 months)
+- APR (new projects and sample: 0%)
+- Documentation Fee (new projects and sample: $50)
+
+New projects default Finance Disabled; the Sample enables financing.
 
 ```text
 Down payment = Net investment × Down payment %
@@ -1032,7 +1009,7 @@ Monthly payment = Amortized payment on principal, APR, and term
 Total interest = Monthly payment × Term − Principal
 
 Initial Cash Outlay = Down payment + upfront Documentation Fee
-Finance Total Investment = Net investment + Total interest + Documentation Fee
+Finance Total Investment = net project cost (equipment + freight + install/removal − trade-in) + Total interest + Documentation Fee
 ```
 
 For 0% APR:
@@ -1043,23 +1020,13 @@ Monthly payment = Principal ÷ Term
 
 The Documentation Fee is paid at signing and is not included in the loan principal. If a financing structure already includes the fee in the principal, do not count it again as initial cash. The monthly payment already contains interest; monthly incremental cash flow deducts the payment, not the total interest a second time.
 
-Finance Total Investment shows the complete financing cost. Finance Cash Payback shows the actual cash recovery period. They must not be mixed. If monthly incremental cash flow is negative, Finance Cash Payback is N/A.
+Finance Total Investment is used for the two finance paybacks. Down Payment and Initial Cash Outlay are not used in those payback calculations. The monthly payment and financing-period cash flow remain separate displays.
 
-Sample parameters: equipment $4,499, freight $250, total project cost $4,749; 20% down, 9.99% APR, 36 months, $149 Documentation Fee. Amount financed $3,799.20, monthly payment about $122.57, total interest about $613.38, Finance Total Investment about $5,511.38, Initial Cash Outlay $1,098.80.
+Sample parameters: equipment $4,499, freight $250, total project cost $4,749; 10% down, 0% APR, 12 months, $50 Documentation Fee. Amount financed $4,274.10, monthly payment $356.18, total interest $0, Finance Total Investment $4,799, Initial Cash Outlay $524.90. Standalone Finance Payback is 7 months and Incremental Finance Payback is 16 months.
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the Documentation Fee.
 
-## 4.9 Break-even growth
-
-The break-even block shows only **Required Sales Growth**. Required Order Growth and Required AOV Growth are no longer shown.
-
-The calculation scales the currently selected order-growth and basket assumptions proportionally until HAHA monthly net profit reaches the target:
-- Operating break-even: target = current-machine monthly net profit.
-- Cash-flow break-even (with financing): target = current-machine monthly net profit + monthly payment.
-
-The page and report output only the required total sales growth percentage; if the current assumptions cannot reach the target, the result is shown as not achievable.
-
-## 4.10 Stress test
+## 4.9 Stress test
 
 The stress test models 100%, 80%, and 60% realization of the projected growth above the current baseline, not a discount applied to total projected sales.
 
@@ -1087,7 +1054,7 @@ Fixed costs include monthly fixed operating costs, all user-added additional mon
 
 The stress table shows HAHA monthly net profit and the difference versus keeping the current machine. When financing is enabled it shows cash after the monthly payment and monthly incremental cash flow after payment. A negative value triggers the financing cash-flow warning.
 
-## 4.11 Final verdict rules
+## 4.10 Final verdict rules
 
 The verdict calculation considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment feasibility and cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply but show a cash-flow warning.
 
@@ -1122,9 +1089,8 @@ The customer-facing report includes:
 - Growth assumptions and applied percentages
 - Current vs. HAHA monthly orders, AOV, sales, costs, profit, and net margin
 - Monthly profit improvement
-- Investment and financing summary, including Finance Total Investment and Finance Cash Payback
+- Investment and financing summary, including Finance Total Investment, Standalone Finance Payback, and Incremental Finance Payback
 - Stress test, including cash flow after the monthly payment and profit difference versus the current machine
-- Break-even block showing only Required Sales Growth
 - Decision summary and suggested next steps
 - Methodology and limitations
 
@@ -1134,7 +1100,7 @@ The report can be printed or saved as PDF through the browser print dialog, or d
 
 1. A 30-day month is used to convert monthly orders to daily orders.
 2. Current orders and current sales are treated as the operating baseline.
-3. New projects start with the final Supported growth matrix: +6% product variety, +4% stockout recovery, +3% payment convenience, and a $2.45 basket AOV reference. Review and adjust each assumption with the operator before presenting results.
+3. New projects and the Sample use the final Supported growth matrix: Product Variety 12%, Multi-Item Baskets 12%, Stockout Recovery 8%, and Payment Convenience 8%. Review and adjust each assumption with the operator before presenting results.
 4. Growth assumptions are planning scenarios, not sales commitments.
 5. No advertising revenue is included.
 6. The model does not automatically include taxes, inventory working capital, depreciation, or resale value unless represented in a user-entered field.
