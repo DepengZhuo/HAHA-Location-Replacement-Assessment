@@ -1,6 +1,6 @@
 # HAHA 点位替换评估工具
 
-**版本：2.6｜运营商点位替换评估**
+**版本：2.7｜运营商点位替换评估**
 
 本工具面向北美无人零售运营商及 HAHA 销售团队，用于评估现有点位是否适合更换设备，对比现有设备与 HAHA 方案的经营表现，并测算投资、融资、回本周期及压力情景。
 
@@ -11,12 +11,15 @@
 ---
 
 
-## v2.6 产品体验更新
+## v2.7 产品体验更新
 
 - 以预计月净利润增量、当前设备月净利润、HAHA 预计月净利润和预计升级投资回收期作为主要展示。
+- B 区默认四项均为 Supported；多件购买仅显示当前选项的客单价。参考来源收在标题问号提示内，摘要只保留 HAHA 月销售额、总销售额增长率和日均订单数。
 - 新项目 Actual AOV 默认 $1.57；多件购买 AOV 默认 Supported $2.45、To Validate $2.20、Not Included 与 Actual AOV 同步，均可调整。$2.45 仅指 Cantaloupe《2026 Micropayment Trends Report》中的自动售货机无现金交易客单价，不代表所有交易的综合客单价。
+- C 区成本与净利润明细保持展开，各行附简明计算口径；现金模式显示 HAHA 单机回本与增量升级回本，E 区并排显示三项核心指标。
 - 订单增长不再设 40% 上限，客单价由所选金额决定，不再设 25% 上限。明显偏高的输入会提示核实，但不会被截断。
-- 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量单独说明，不会重复加到总销售额。
+- 样例使用 $2,200 月销售额、1,000 月订单和 $2.20 Actual AOV；在 10% 订单增长与 $2.45 Supported AOV 下，计算为 $2,695 月销售额、22.5% 总销售额增长和 36.7 单/天。
+- 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量不重复加到总销售额。
 - 成本模块列出预计月销售额、商品成本、场地费、支付手续费、软件 / SIM / AI、其他成本、月总运营成本和预计月净利润。
 - 盈亏平衡增长与 36 个月累计现金流图已从主要页面及客户报告移除。
 
@@ -271,7 +274,7 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 象限 4：低销售额 + 低评估分
 ```
 
-上表只列出三项订单增长驱动的参考百分比；默认选择“部分认可（Tentative）”时使用参考值的 50%。多件购买不再用增长百分比计算，而是通过 Supported、To Validate、Not Included 选择可编辑的预计客单价。
+上表列出三项订单增长驱动的参考百分比；新建项目默认选择“有依据（Supported）”，使用完整参考值。用户也可以改为待验证（50%）或不纳入（0%）。多件购买不再用增长百分比计算，而是通过 Supported、To Validate、Not Included 选择可编辑的预计客单价。
 
 | 象限 | 商品品类扩展 | 减少缺货 | 支付体验改善 |
 |---|---:|---:|---:|
@@ -280,7 +283,7 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 | 象限 3 | 10% | 7% | 4% |
 | 象限 4 | 4% | 3% | 2% |
 
-**默认“部分认可”对应的建议值：**
+**“待验证（To Validate）”对应的 50% 参考值：**
 
 | 象限 | 商品品类扩展 | 减少缺货 | 支付体验改善 |
 |---|---:|---:|---:|
@@ -616,7 +619,7 @@ README.md           项目说明文档
 
 # HAHA Location Replacement Assessment
 
-**Version: 2.6 · Operator Replacement Assessment**
+**Version: 2.7 · Operator Replacement Assessment**
 
 A browser-based assessment tool for North American vending operators and HAHA sales teams. It helps evaluate whether an existing vending location is a reasonable candidate for equipment replacement, compare the current machine with a proposed HAHA setup, and review investment, financing, and downside scenarios.
 
@@ -831,11 +834,11 @@ The app contains four optional growth drivers:
 | Driver | Type | What it represents |
 |---|---|---|
 | Product variety | Order growth | More relevant products can attract additional orders |
-| Multi-Item Baskets | Projected AOV | Select an editable AOV for Supported, To Validate, or Not Included |
+| Multi-Item Baskets | Estimated AOV | Select an editable AOV for Supported, To Validate, or Not Included |
 | Reduced stockouts | Order growth | Better availability may recover missed orders |
 | Payment experience | Order growth | Easier payment may reduce abandoned purchases |
 
-Order-growth reference values depend on the current monthly-sales band and Step 01 score quadrant. Agreed uses 100%, Tentative uses 50%, and Not Agreed uses 0% of the reference. Users can edit the order-growth percentages directly. The report identifies the selected status and entered percentage. Basket AOV is selected separately as an editable dollar amount.
+Order-growth reference values depend on the current monthly-sales band and Step 01 score quadrant. Supported uses 100%, To Validate uses 50%, and Not Included uses 0% of the reference. Users can edit the order-growth percentages directly. The report identifies the selected status and entered percentage. Basket AOV is selected separately as an editable dollar amount.
 
 ### Order growth and basket AOV
 
@@ -844,18 +847,18 @@ Product variety, reduced stockouts, and payment convenience contribute to order 
 Multi-Item Baskets keeps the Supported, To Validate, and Not Included choices. Their editable default AOVs are $2.45, $2.20, and the Actual AOV baseline, respectively. The $2.45 reference is specifically Cantaloupe's reported average cashless vending ticket in its 2026 Micropayment Trends Report; it does not represent all transaction types or guarantee a location result.
 
 ```text
-Projected monthly orders = Current monthly orders × (1 + total order growth)
-Projected AOV = AOV selected for Multi-Item Baskets
-Projected monthly sales = Projected monthly orders × Projected AOV
+Estimated monthly orders = Current monthly orders × (1 + total order growth)
+Estimated AOV = AOV selected for Multi-Item Baskets
+Estimated monthly sales = Estimated monthly orders × Estimated AOV
 Estimated monthly sales increase from baskets =
-  (Projected AOV − Actual AOV) × Projected monthly orders
+  (Estimated AOV − Actual AOV) × Estimated monthly orders
 ```
 
-Not Included uses Actual AOV and reports $0 basket-driven increase. The basket-driven sales increase is already part of Projected monthly sales and is not added again.
+Not Included uses Actual AOV and reports $0 basket-driven increase. The basket-driven sales increase is already part of Estimated monthly sales and is not added again.
 
 ## 4.4 Automatic model recommendation
 
-Automatic recommendation is based on **current observed daily orders**, not projected orders. Forecast orders are shown separately as a capacity-planning signal and do not automatically upgrade the recommended model.
+Automatic recommendation is based on **current observed daily orders**, not estimated orders. Forecast orders are shown separately as a capacity-planning signal and do not automatically upgrade the recommended model.
 
 ```text
 Current daily orders = Current monthly orders ÷ 30
@@ -888,25 +891,25 @@ The user may manually select a different model. The report distinguishes:
 - **Automatically Recommended Model:** based on current observed daily orders and venue.
 - **Selected Model:** the model actually used for investment calculations.
 
-The forecast-capacity warning compares the current-demand recommendation with the model tier implied by projected orders. It is a prompt to validate peak demand, not an automatic model change.
+The forecast-capacity warning compares the current-demand recommendation with the model tier implied by estimated orders. It is a prompt to validate peak demand, not an automatic model change.
 
 ## 4.5 HAHA monthly operating profit
 
-The HAHA scenario uses the projected monthly sales and orders calculated above.
+The HAHA scenario uses the estimated monthly sales and orders calculated above.
 
 ```text
-HAHA COGS = Projected sales × HAHA COGS %
-HAHA site share = Projected sales × HAHA revenue-share %
+HAHA COGS = Estimated sales × HAHA COGS %
+HAHA site share = Estimated sales × HAHA revenue-share %
 HAHA site fee = HAHA site share + HAHA fixed rent
-HAHA processing = Projected sales × Processing fee %
-HAHA shrinkage = Projected sales × Shrinkage / spoilage %
+HAHA processing = Estimated sales × Processing fee %
+HAHA shrinkage = Estimated sales × Shrinkage / spoilage %
 HAHA fixed costs = SaaS + SIM + POS + Maintenance + Other / Restocking + Additional Monthly Costs
-HAHA AI fee = Projected monthly orders × AI fee per order
+HAHA AI fee = Estimated monthly orders × AI fee per order
 
 HAHA total costs = COGS + Site fee + Processing + Shrinkage
                  + Fixed costs + AI fee
 
-HAHA monthly net profit = Projected sales − HAHA total costs
+HAHA monthly net profit = Estimated sales − HAHA total costs
 Incremental monthly profit = HAHA monthly net profit − Current monthly net profit
 ```
 
@@ -1009,7 +1012,7 @@ Cash after payment = HAHA monthly net profit − Monthly payment
 Cash difference vs. current machine = Cash after payment − Current monthly net profit
 ```
 
-The interface shows Cash Due at Signing, Monthly Payment, HAHA Projected Monthly Net Profit, and Cash After Monthly Payment. Loan terms and the established verdict calculation are unchanged.
+The interface shows Cash Due at Signing, Monthly Payment, HAHA Estimated Monthly Net Profit, and Cash After Monthly Payment. Loan terms and the established verdict calculation are unchanged.
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the documentation fee.
 
@@ -1019,13 +1022,13 @@ This section has been removed from the customer assessment page and exported rep
 
 ## 4.10 Stress test
 
-The stress test models 100%, 80%, and 60% of projected sales and projected orders.
+The stress test models 100%, 80%, and 60% of estimated sales and estimated orders.
 
 For each scenario:
 
 ```text
-Stress sales = Current sales + (Projected sales − Current sales) × Scenario %
-Stress orders = Current orders + (Projected orders − Current orders) × Scenario %
+Stress sales = Current sales + (Estimated sales − Current sales) × Scenario %
+Stress orders = Current orders + (Estimated orders − Current orders) × Scenario %
 
 Stress net profit = Stress sales
                   − Stress sales × Variable cost rate
@@ -1092,7 +1095,7 @@ The report can be printed or saved as PDF through the browser print dialog, or d
 
 1. A 30-day month is used to convert monthly orders to daily orders.
 2. Current orders and current sales are treated as the operating baseline.
-3. New projects start with Tentative growth recommendations at 50% of the quadrant reference values; users should confirm or adjust each assumption with the operator before presenting results.
+3. New projects start with Supported growth recommendations at 100% of the quadrant reference values; review and adjust each assumption with the operator before presenting results.
 4. Growth assumptions are planning scenarios, not sales commitments.
 5. No advertising revenue is included.
 6. The model does not automatically include taxes, inventory working capital, depreciation, or resale value unless represented in a user-entered field.

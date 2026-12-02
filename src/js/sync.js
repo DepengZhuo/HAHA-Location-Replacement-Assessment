@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -71,22 +71,22 @@ function syncOutputs() {
         total: money(m.haha.siteFee, 2)
       }),
       upRevVariety: '+' + money(m.growth.varietyRev, 0) + t('common.perMonth'),
-      upRevBasket: m.hasData ? (m.growth.basketRev > 0 ? '+' : '') + money(m.growth.basketRev, 0) + t('common.perMonth') : '—',
       upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
       upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
       projSales: m.hasData ? money(m.haha.sales, 0) + t('common.perMonth') : '—',
-      revUplift: m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) + t('common.perMonth') : '—',
-      aovCompare: m.hasData ? money(m.old.aov, 2) + ' → ' + money(m.haha.aov, 2) : '—',
+      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 1) + '%' : '—',
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
+      cashStandalonePayback: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
+      cashIncrementalPayback: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
       projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
       finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
 
-      hahaTotalCost: m.hasData ? money(m.haha.cost, 0) + t('common.perMonth') : '—',
       kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
       kpiInc: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
+      kpiStandalone: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
       zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
       zeroText: t('s2.zeroText', {
         v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
@@ -123,6 +123,9 @@ function syncOutputs() {
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
       finDisabled: !p.invest.finance.enabled,
+      basketSupported: p.uplift.basket.accept === 'yes',
+      basketToValidate: p.uplift.basket.accept === 'partial',
+      basketNotIncluded: p.uplift.basket.accept === 'no',
       hiddenRepairRisk: m.hiddenRepairRisk,
       ordersEstimated: !!p.baseline.ordersEstimated,
       ordersActual: !p.baseline.ordersEstimated
@@ -155,7 +158,7 @@ function syncOutputs() {
         ['s2.costSoftware', Math.max(0, num(p.haha.saas)) + Math.max(0, num(p.haha.sim)) + Math.max(0, num(p.haha.pos)) + m.haha.ai],
         ['s2.costOther', m.haha.shrinkage + Math.max(0, num(p.haha.maintenance)) + Math.max(0, num(p.haha.other)) + m.haha.extraCostTotal]
       ];
-      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
     /* Comparison table */

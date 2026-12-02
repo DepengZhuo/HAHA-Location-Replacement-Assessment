@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HAHA · Location Replacement Assessment v2.6</title>
-<meta name="description" content="HAHA Vending Location Replacement Assessment v2.6 — Site Diagnostic, Financial Analysis, and Client-Ready Executive Report.">
+<title>HAHA · Location Replacement Assessment v2.7</title>
+<meta name="description" content="HAHA Vending Location Replacement Assessment v2.7 — Site Diagnostic, Financial Analysis, and Client-Ready Executive Report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1345,10 +1345,11 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 .rep-meta-bar span { color: #666; margin-right: 4px; }
 .rep-stat-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 12px 0;
 }
+.rep-profit-context { margin-top: -2px; }
 .rep-stat {
   background: #111;
   color: #fff;
@@ -1495,7 +1496,7 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
   .page-content { padding: 0 !important; max-width: 100% !important; }
   .proposal-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
   .rep-sec { break-inside: avoid; page-break-inside: avoid; }
-  .rep-stat-row { grid-template-columns: repeat(4, 1fr) !important; }
+  .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; }
   .rep-two { grid-template-columns: 1fr 1fr !important; }
 }
 
@@ -1605,12 +1606,21 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .freight-inline { grid-template-columns: minmax(0, 1fr); min-height: 40px; }
 .investment-cost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.profit-focus { grid-template-columns: minmax(0, 1.5fr) minmax(220px, .7fr); }
-.basket-aov-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.profit-focus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.basket-aov-options { display: grid; grid-template-columns: minmax(0, 180px); gap: 8px; margin-top: 8px; }
 .basket-aov-options label { display: grid; gap: 5px; font-size: 10px; color: var(--muted); }
 .profit-breakdown { margin: 12px 0; }
 .cost-breakdown-table tr.primary td { font-weight: 800; font-size: 14px; border-top: 2px solid var(--line); }
+.cost-breakdown-table td:first-child { font-size: 11px; line-height: 1.4; }
 .finance-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cash-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.derived-label-tip { display: inline-flex !important; align-items: center; gap: 4px; }
+.info-tip { position: relative; display: inline-block; z-index: 4; margin-left: 4px; vertical-align: middle; }
+.info-tip > summary { display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid #aaa; border-radius: 50%; color: #555; background: #fff; font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; list-style: none; }
+.info-tip > summary::-webkit-details-marker { display: none; }
+.info-tip-content { display: none; position: absolute; top: calc(100% + 8px); left: 0; width: min(300px, calc(100vw - 48px)); padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 12px; font-weight: 500; line-height: 1.5; text-transform: none; letter-spacing: 0; z-index: 30; }
+.info-tip[open] > .info-tip-content, .info-tip:hover > .info-tip-content, .info-tip:focus-within > .info-tip-content { display: block; }
+.info-tip-content a { display: inline-block; margin-top: 4px; color: #111; font-weight: 800; text-decoration: underline; }
 .rail-note { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #aaa; }
 .financial-table-section { min-width: 0; }
 .financial-table-section h4 { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #454545; }
@@ -1649,7 +1659,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   .rep-title { font-size: 23px; }
   .baseline-input-grid { grid-template-columns: minmax(0, 1fr); }
   .financial-tables-grid { grid-template-columns: minmax(0, 1fr); }
-  .basket-aov-options, .finance-results, .profit-focus { grid-template-columns: minmax(0, 1fr); }
+  .basket-aov-options, .finance-results, .cash-results, .profit-focus { grid-template-columns: minmax(0, 1fr); }
   .financial-table-section .table th, .financial-table-section .table td { padding-inline: 7px; font-size: 11px; }
   .order-estimate-control { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
@@ -1675,7 +1685,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 
 <script data-src="js/config.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -1756,12 +1766,12 @@ function createBlankProject(locationName) {
     uplift: {
       initialized: false,
       _baseQ: 0,
-      variety: { accept: 'partial', pct: 0, custom: false },
-      basket:  { accept: 'partial', pct: 0, custom: false },
+      variety: { accept: 'yes', pct: 0, custom: false },
+      basket:  { accept: 'yes', pct: 0, custom: false },
       basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 1.57 },
       basketAovCustom: { supported: false, toValidate: false, notIncluded: false },
-      stock:   { accept: 'partial', pct: 0, custom: false },
-      payment: { accept: 'partial', pct: 0, custom: false }
+      stock:   { accept: 'yes', pct: 0, custom: false },
+      payment: { accept: 'yes', pct: 0, custom: false }
     },
     haha: {
       cogsRate: 45,
@@ -1812,21 +1822,21 @@ function createSampleProject() {
     payments: ['coin', 'bill']
   };
   p.diag = { q1: 10, q2: 10, q3: 5, q4: 10, q5: 10, q6: 10 };
-  p.baseline.monthlySales = 1800;
-  p.baseline.monthlyOrders = 720;
+  p.baseline.monthlySales = 2200;
+  p.baseline.monthlyOrders = 1000;
   p.baseline.ordersEstimated = false;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 500;
-  p.baseline.actualAov = 2.50;
+  p.baseline.actualAov = 2.20;
   p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
   p.uplift = {
     initialized: true,
     _baseQ: 1,
-    variety: { accept: 'yes', pct: 12, custom: false },
-    basket:  { accept: 'yes', pct: 10, custom: false },
-    stock:   { accept: 'yes', pct: 8, custom: false },
-    payment: { accept: 'yes', pct: 5, custom: false },
-    basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 2.50 },
+    variety: { accept: 'yes', pct: 5, custom: false },
+    basket:  { accept: 'yes', pct: 0, custom: false },
+    stock:   { accept: 'yes', pct: 3, custom: false },
+    payment: { accept: 'yes', pct: 2, custom: false },
+    basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 2.20 },
     basketAovCustom: { supported: false, toValidate: false, notIncluded: false }
   };
   p.invest.modelId = 'pro542';
@@ -1868,7 +1878,7 @@ function recommendedModel(dailyOrders, machineType, venue) {
 </script>
 <script data-src="js/utils.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -1959,7 +1969,7 @@ function collectAppCss() {
 </script>
 <script data-src="js/i18n.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -1975,7 +1985,7 @@ const STR = {
     'nav.s3': 'Assessment Report',
     'side.local': 'Data stays in this browser',
     'side.localSub': 'Auto-saved locally',
-    'side.ver': 'v2.6 · Operator Replacement Suite',
+    'side.ver': 'v2.7 · Operator Replacement Suite',
     'top.newProject': '+ New Project',
     'top.newDisabledTip': 'Return to Dashboard or My Projects to start a new assessment so current progress is not interrupted.',
     'top.untitled': 'Untitled Location',
@@ -2095,7 +2105,7 @@ const STR = {
     's1.logicTitle': 'Calculation Logic',
     's1.logicHardware': 'Hardware Pain Score (0–40): Machine age: 7+ years = 12 pts; 4–6 years = 6 pts; under 4 years = 0. Payment: no card or mobile payments = 12 pts; card but no mobile = 5 pts; mobile available = 0. No remote monitoring = 8 pts. Condition: Poor = 8 pts; Fair = 4 pts; Good = 0. The points are added and capped at 40.',
     's1.logicDiagnostics': 'Each of the six diagnostic questions contributes 0, 5, or 10 points. Offense Score = Q1 + Q2 + Q3 (0–30). Defense Score = Q4 + Q5 + Q6 (0–30). Commercial Diagnostic Score = Offense + Defense (0–60).',
-    's1.logicTotal': 'Total Upgrade Opportunity Score = Hardware Pain Score (0–40) + Commercial Diagnostic Score (0–60). 75–100 = Higher opportunity; 50–74 = Moderate opportunity; 0–49 = Lower opportunity. This score summarizes equipment and commercial signals; it does not calculate projected financial performance.',
+    's1.logicTotal': 'Total Upgrade Opportunity Score = Hardware Pain Score (0–40) + Commercial Diagnostic Score (0–60). 75–100 = Higher opportunity; 50–74 = Moderate opportunity; 0–49 = Lower opportunity. This score summarizes equipment and commercial signals; it does not calculate estimated financial performance.',
     's1.railTitle': 'UPGRADE OPPORTUNITY SCORE',
     's1.railPending': 'Complete required fields to score',
     's1.railHw': 'Hardware Pain',
@@ -2155,19 +2165,18 @@ const STR = {
     's2.ordersUsingActual': 'Using entered monthly orders. Actual AOV is entered separately.',
     's2.estimatedAov': 'Estimated AOV ($)',
     's2.actualAov': 'Actual AOV ($)',
-    's2.projectedAov': 'Projected AOV',
-    's2.basketIncreaseOnly': 'Formula: (Projected AOV − Actual AOV) × Projected Monthly Orders',
+    's2.projectedAov': 'Estimated AOV',
     'rep.includedBelow': 'Included below',
     's2.basketSupported': 'Supported', 's2.basketToValidate': 'To Validate', 's2.basketNotIncluded': 'Not Included',
     's2.basketSource': 'The $2.45 reference is the average cashless vending ticket reported in Cantaloupe’s 2026 Micropayment Trends Report. Actual results vary by location and customer purchasing behavior.',
     's2.basketReport': 'View report',
-    's2.projectedCosts': 'Projected Monthly Operating Costs', 'rep.monthlyAmount': 'Monthly Amount', 'rep.assumption': 'Assumption / AOV',
-    's2.projectedNetProfit': 'Projected Monthly Net Profit',
+    's2.projectedCosts': 'Estimated Monthly Operating Costs', 'rep.monthlyAmount': 'Monthly Amount', 'rep.assumption': 'Assumption / AOV',
+    's2.projectedNetProfit': 'Estimated Monthly Net Profit',
     's2.paybackUnavailable': 'Not recoverable under current assumptions',
     's2.paybackExplain': 'The estimated time for additional profit from HAHA to recover the upgrade investment.',
-    's2.costProjectedSales': 'Projected Monthly Sales', 's2.costProduct': 'Product Cost', 's2.costLocation': 'Location Cost',
-    's2.costProcessing': 'Payment Processing', 's2.costSoftware': 'Software / SIM / AI', 's2.costOther': 'Other Operating Costs',
-    's2.costTotal': 'Total Monthly Operating Costs', 's2.currentProfit': 'Current Machine Monthly Net Profit', 's2.projectedProfit': 'HAHA Projected Monthly Net Profit',
+    's2.costProjectedSales': 'Estimated Monthly Sales (Orders × AOV)', 's2.costProduct': 'Product Cost (Sales × COGS %)', 's2.costLocation': 'Location Cost (Sales × Share % + Rent)',
+    's2.costProcessing': 'Payment Fee (Sales × Fee %)', 's2.costSoftware': 'Tech & AI (SaaS/SIM/POS + Orders × AI Fee)', 's2.costOther': 'Other Costs (Shrinkage + Maintenance + Other Fees)',
+    's2.costTotal': 'Total Operating Costs (Sum of Costs)', 's2.costNetProfit': 'Monthly Net Profit (Sales − Costs)', 's2.currentProfit': 'Current Machine Monthly Net Profit', 's2.projectedProfit': 'Estimated HAHA Monthly Net Profit',
     's2.dDaily': 'Daily Orders (÷30)',
     's2.dAov': 'Avg Order Value (Sales ÷ Orders)',
     's2.dMargin': 'Current Net Margin',
@@ -2193,24 +2202,25 @@ const STR = {
     's2.hahaShare': 'HAHA Revenue Share (%)',
     's2.hahaRent': 'HAHA Fixed Monthly Rent ($)',
     's2.formulaCur': 'Current Site Fee = {sales} × {share}% + {rent} rent = {total}/mo',
-    's2.formulaNew': 'HAHA Projected Site Fee = {sales} × {share}% + {rent} rent = {total}/mo',
+    's2.formulaNew': 'HAHA Estimated Site Fee = {sales} × {share}% + {rent} rent = {total}/mo',
 
     's2.secB': 'B. Growth Assumptions & Validation',
-    's2.secBd': 'Review each projected sales driver with the operator. Product variety, stock availability, and payment convenience affect orders; multi-item baskets affect average order value.',
+    's2.secBd': 'Review each estimated sales driver with the operator. Product variety, stock availability, and payment convenience affect orders; multi-item baskets affect average order value.',
     's2.resetUp': 'Reset to Site Defaults',
-    's2.up1t': '01 · Product Variety', 's2.up1d': 'A broader assortment may support additional transactions and contribute to projected sales growth (orders).',
+    's2.up1t': '01 · Product Variety', 's2.up1d': 'A broader assortment may support additional transactions and contribute to estimated sales growth (orders).',
     's2.up2t': '02 · Multi-Item Baskets', 's2.up2d': 'Select an estimated average order value for multi-item baskets. Reference values are editable and actual results vary by location.',
-    's2.up3t': '03 · Product Availability', 's2.up3d': 'Improved inventory visibility may support order availability and contribute to projected sales growth (orders).',
-    's2.up4t': '04 · Payment Convenience', 's2.up4d': 'Tap-to-unlock checkout may reduce payment friction and contribute to projected sales growth (orders).',
+    's2.up3t': '03 · Product Availability', 's2.up3d': 'Improved inventory visibility may support order availability and contribute to estimated sales growth (orders).',
+    's2.up4t': '04 · Payment Convenience', 's2.up4d': 'Tap-to-unlock checkout may reduce payment friction and contribute to estimated sales growth (orders).',
     's2.yes100': 'Supported', 's2.part50': 'To validate', 's2.no0': 'Not included',
     's2.agreed': 'Supported', 's2.tentative': 'To validate', 's2.notAgreed': 'Not included',
     's2.modelBasis': 'Automatic model sizing uses current observed orders/day. Forecast growth is shown separately as a capacity-planning signal; it does not automatically upgrade the recommended model.',
-    's2.projSales': 'Projected HAHA Sales',
-    's2.revUplift': 'Estimated Monthly Sales Increase (Multi-Item Baskets)',
-    's2.projDaily': 'Projected Daily Orders',
+    's2.projSales': 'Estimated HAHA Sales',
+    's2.totalSalesGrowth': 'Total Estimated Sales Growth',
+    's2.basketSalesIncrease': 'Estimated Monthly Sales Increase (Multi-Item Baskets)',
+    's2.projDaily': 'Estimated Daily Orders',
 
     's2.secC': 'C. HAHA Operating Costs',
-    's2.secCd': 'Review each projected monthly cost and net profit. Update operating cost assumptions below as needed.',
+    's2.secCd': 'Review each estimated monthly cost and net profit. Update operating cost assumptions below as needed.',
     's2.autoModel': 'Use recommended',
     's2.recBadge': 'Recommended',
     's2.recReason': 'Auto pick: {orders} orders/day · {venue} → {model}.',
@@ -2239,11 +2249,11 @@ const STR = {
     's2.cashSigning': 'Cash Due at Signing',
     's2.cashPurchase': 'Cash Purchase Total',
     's2.monthlyPmt': 'Monthly Payment',
-    's2.coverage': 'Projected Monthly Net Profit',
+    's2.coverage': 'Estimated Monthly Net Profit',
     's2.cov': 'Cov',
     's2.pts': 'pts',
     's2.cashAfter': 'Cash After Monthly Payment',
-    's2.selfFund': 'Under the current assumptions, projected HAHA monthly net profit covers the estimated monthly payment by {cov}×. Projected monthly cash after payment is {cash}; projected monthly cash change versus the current machine is {vsOld}. If the financing agreement is fulfilled, ownership transfers at the end of the {term}-month term.',
+    's2.selfFund': 'Under the current assumptions, estimated HAHA monthly net profit covers the estimated monthly payment by {cov}×. Estimated monthly cash after payment is {cash}; estimated monthly cash change versus the current machine is {vsOld}. If the financing agreement is fulfilled, ownership transfers at the end of the {term}-month term.',
 
     's2.secD': 'D. Machine Recommendation, Investment & Financing',
     's2.secDd': 'Review the recommended machine, investment costs, and financing terms.',
@@ -2261,26 +2271,27 @@ const STR = {
     's2.otherHint': 'Include labor time, travel/site visits, cleaning, and miscellaneous operating expenses. Enter $0 only if genuinely not applicable.',
     's2.oldOtherHint': 'Include restocking labor, travel, and other costs not listed above. If Maintenance / Repair is entered separately, remove it from this field. Do not double-count site fees or card fees.',
 
-    's2.secE': 'E. Current vs. Projected Monthly Profit',
-    's2.kpiGain': 'Projected Monthly Net Profit Change',
+    's2.secE': 'E. Current vs. Estimated Monthly Profit',
+    's2.kpiGain': 'Estimated Monthly Net Profit Change',
     's2.kpiStandalone': 'Estimated HAHA Standalone Payback',
-    's2.kpiStandaloneSub': 'Based on projected HAHA monthly net profit',
-    's2.kpiInc': 'Estimated Upgrade Payback',
-    's2.kpiIncSub': 'Estimated time for additional profit to recover the upgrade investment.',
-    's2.kpi3yr': 'Projected 3-Year Net Change',
-    's2.kpi3yrSub': '36-month projected profit change less investment and financing cost',
+    's2.kpiInc': 'Incremental Upgrade Payback',
+    's2.standalonePaybackHelp': 'Net investment ÷ estimated HAHA monthly net profit.',
+    's2.incrementalPaybackHelp': 'Net investment ÷ monthly profit increase over the current machine.',
+    's2.reportProfitContext': 'Current machine: {current}/mo · HAHA: {haha}/mo',
+    's2.kpi3yr': 'Estimated 3-Year Net Change',
+    's2.kpi3yrSub': '36-month estimated profit change less investment and financing cost',
     's2.metric': 'Operating Metric',
     's2.cur': 'Current Machine (Actual)',
-    's2.haha': 'HAHA Smart Cooler (Projected)',
-    's2.chg': 'Projected Change',
+    's2.haha': 'HAHA Smart Cooler (Estimated)',
+    's2.chg': 'Estimated Change',
     's2.rOrders': 'Monthly Orders',
     's2.rAov': 'Avg Order Value',
     's2.rSales': 'Monthly Sales',
     's2.rCost': 'Monthly Operating Costs',
     's2.rProfit': 'Monthly Net Profit',
     's2.rMargin': 'Net Margin',
-    's2.zeroTitle': 'Projected Monthly Net Profit at 0% Sales Growth',
-    's2.zeroText': 'At 0% sales growth, projected monthly net profit under HAHA operating costs is {v} ({gap} vs. current-machine profit).',
+    's2.zeroTitle': 'Estimated Monthly Net Profit at 0% Sales Growth',
+    's2.zeroText': 'At 0% sales growth, estimated monthly net profit under HAHA operating costs is {v} ({gap} vs. current-machine profit).',
     's2.stressTitle': 'Growth Scenario',
         's2.hiddenRiskTitle': 'Potential Maintenance & Downtime Considerations',
     's2.hiddenRiskText': 'Based on the reported machine age or condition, maintenance or downtime may warrant review. Actual impact depends on the machine’s condition and maintenance history.',
@@ -2292,23 +2303,23 @@ const STR = {
     's2.monthlyAmount': 'Monthly Amount ($)',
     's2.removeCost': 'Remove',
     's2.logicTitle': 'Calculation Logic',
-    's2.logicBaseline': 'The model uses a 30-day month. Daily Orders = Monthly Orders ÷ 30. Actual AOV is entered from current operating data. When orders are estimated, Estimated Orders = Monthly Sales ÷ Actual AOV (rounded). Projected Sales = Projected Orders × Projected AOV.',
+    's2.logicBaseline': 'The model uses a 30-day month. Daily Orders = Monthly Orders ÷ 30. Actual AOV is entered from current operating data. When orders are estimated, Estimated Orders = Monthly Sales ÷ Actual AOV (rounded). Estimated Sales = Estimated Orders × Estimated AOV.',
     's2.logicProfit': 'Actual mode uses the entered monthly net profit. Margin mode = Monthly Sales × Estimated Net Margin. Itemized mode = Monthly Sales − (COGS + Card Processing + Reader Fee + Platform Fee + Other / Restocking + Maintenance / Repair + Site Fee). The separate Maintenance / Repair input is only used in Itemized mode; it is not deducted again in Actual or Margin mode.',
     's2.logicSite': 'Site Fee = Monthly Sales × Revenue Share % + Fixed Rent. Only the active agreement components are included. The HAHA-specific site terms apply only when the override is enabled.',
-    's2.logicGrowth': 'Product Variety, Stock Availability, and Payment Convenience affect order growth using the selected growth assumptions with no fixed percentage cap. Multi-Item Baskets set Projected AOV using the selected editable amount. Projected Monthly Orders = Current Monthly Orders × (1 + total order growth). Projected Monthly Sales = Projected Monthly Orders × Projected AOV. Estimated Monthly Sales Increase from baskets = (Projected AOV − Actual AOV) × Projected Monthly Orders; it is a component of total projected sales and is not added a second time.',
+    's2.logicGrowth': 'Product Variety, Stock Availability, and Payment Convenience affect order growth using the selected growth assumptions with no fixed percentage cap. Multi-Item Baskets set Estimated AOV using the selected editable amount. Estimated Monthly Orders = Current Monthly Orders × (1 + total order growth). Estimated Monthly Sales = Estimated Monthly Orders × Estimated AOV. Estimated Monthly Sales Increase from baskets = (Estimated AOV − Actual AOV) × Estimated Monthly Orders; it is a component of total estimated sales and is not added a second time.',
     's2.logicModel': 'Automatic model recommendation uses current observed daily orders = Monthly Orders ÷ 30. For non-frozen machines: under 10 = Mini 360; 10 to under 18 = Plus 440; 18 to under 35 = Pro 542; 35 through 55 = Max 660, or Max 620S for hotel, hospital, transit, gym, and premium office venues; above 55 = Ultra 1200. Frozen / fresh machine type prioritizes Freezer 550. Manually selecting a model overrides the recommendation.',
     's2.logicInvestment': 'Net Investment = Final Equipment Price + Included Freight + Installation + Removal − Trade-In Credit. MSRP is shown for reference; the editable Final Equipment Price is used in the calculation.',
-    's2.logicFinance': 'Down Payment = Net Investment × Down Payment %. Principal = Net Investment − Down Payment. Monthly Payment is amortized using the principal, APR, and term (at 0% APR: Principal ÷ Term). The Documentation Fee is paid at signing and is not included in the loan principal. Projected Cash After Payment = Projected HAHA Monthly Net Profit − Monthly Payment. Projected Cash Difference vs. Current Machine = Projected Cash After Payment − Current Machine Monthly Net Profit.',
-    's2.logicCosts': 'Projected HAHA Monthly Net Profit = Projected Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. COGS = Projected Sales × COGS %. Processing = Projected Sales × HAHA processing rate. Shrinkage = Projected Sales × Shrinkage %. AI Fee = Projected Orders × AI fee per order. Fixed costs include fixed site rent, SaaS, SIM, POS, Maintenance Reserve, Other / Restocking, and each additional monthly cost entered above.',
-    's2.logicReturns': 'Projected Monthly Net Profit Change = HAHA Projected Monthly Net Profit − Current Machine Monthly Net Profit. Estimated Upgrade Payback = Net Investment ÷ Projected Monthly Net Profit Change, when both the investment and monthly profit change are positive. If monthly profit change is zero or negative, or net investment is unavailable, no payback time is shown.',
-    's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Projected Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Projected Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to projected growth above the current baseline, not to total projected sales. Projected scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
-    's2.logicVerdict': 'The business assessment considers projected monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, projected cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
+    's2.logicFinance': 'Down Payment = Net Investment × Down Payment %. Principal = Net Investment − Down Payment. Monthly Payment is amortized using the principal, APR, and term (at 0% APR: Principal ÷ Term). The Documentation Fee is paid at signing and is not included in the loan principal. Estimated Cash After Payment = Estimated HAHA Monthly Net Profit − Monthly Payment. Estimated Cash Difference vs. Current Machine = Estimated Cash After Payment − Current Machine Monthly Net Profit.',
+    's2.logicCosts': 'Estimated HAHA Monthly Net Profit = Estimated Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. COGS = Estimated Sales × COGS %. Processing = Estimated Sales × HAHA processing rate. Shrinkage = Estimated Sales × Shrinkage %. AI Fee = Estimated Orders × AI fee per order. Fixed costs include fixed site rent, SaaS, SIM, POS, Maintenance Reserve, Other / Restocking, and each additional monthly cost entered above.',
+    's2.logicReturns': 'Estimated Monthly Net Profit Change = HAHA Estimated Monthly Net Profit − Current Machine Monthly Net Profit. Estimated Upgrade Payback = Net Investment ÷ Estimated Monthly Net Profit Change, when both the investment and monthly profit change are positive. If monthly profit change is zero or negative, or net investment is unavailable, no payback time is shown.',
+    's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
+    's2.logicVerdict': 'The business assessment considers estimated monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, estimated cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
 
     'r2.title': 'LIVE FINANCIAL SNAPSHOT',
-    'r2.gain': 'Projected Monthly Net Profit Change',
+    'r2.gain': 'Estimated Monthly Net Profit Change',
     'r2.standalone': 'Estimated HAHA Standalone Payback',
     'r2.inc': 'Estimated Upgrade Payback',
-    'r2.threeYr': 'Projected 3-Year Net Change',
+    'r2.threeYr': 'Estimated 3-Year Net Change',
     'r2.netInv': 'Net Investment',
     'r2.model': 'Selected Model',
     'r2.toReport': 'View Assessment Report →',
@@ -2327,30 +2338,30 @@ const STR = {
     'rep.install': 'Installation',
     'rep.removal': 'Removal',
 
-    'vReason.gain': 'Projected monthly net profit is {delta} higher than the current machine. Estimated Upgrade Payback: {inc}.',
-    'vReason.fin': 'Projected HAHA monthly net profit is {profit}; after the estimated monthly payment of {pmt}, projected monthly cash is {cash} ({vsOld} vs. the current machine).',
-    'vReason.downside': 'At 60% realization of projected growth, projected monthly net profit is {down}.',
-    'vReason.neg': 'Under the current assumptions, projected monthly profit does not exceed current-machine profit.',
+    'vReason.gain': 'Estimated monthly net profit is {delta} higher than the current machine. Estimated Upgrade Payback: {inc}.',
+    'vReason.fin': 'Estimated HAHA monthly net profit is {profit}; after the estimated monthly payment of {pmt}, estimated monthly cash is {cash} ({vsOld} vs. the current machine).',
+    'vReason.downside': 'At 60% realization of estimated growth, estimated monthly net profit is {down}.',
+    'vReason.neg': 'Under the current assumptions, estimated monthly profit does not exceed current-machine profit.',
 
     'next.strong1': 'Review the growth assumptions with the operator and confirm the planned product mix (for example, fresh food, beverages, and snacks).',
-    'next.strong2': 'Confirm the preferred payment option and ensure the financing terms align with the location’s projected cash flow. Review whether the site agreement term is consistent with the estimated payback period.',
+    'next.strong2': 'Confirm the preferred payment option and ensure the financing terms align with the location’s estimated cash flow. Review whether the site agreement term is consistent with the estimated payback period.',
     'next.strong3': 'If the project moves forward, agree on an installation window and a 30-day review of actual orders and AOV.',
     'next.pos1': 'Review product cost (COGS) and shrinkage assumptions against the planned merchandise mix.',
-    'next.pos2': 'Compare the selected model and available payment options against the location’s projected cash flow and estimated payback period.',
+    'next.pos2': 'Compare the selected model and available payment options against the location’s estimated cash flow and estimated payback period.',
     'next.pos3': 'If deployment proceeds, plan a 30-day review of actual daily orders and AOV.',
     'next.cond1': 'Evaluate whether a more compact unit (Mini 360 / Plus 440) or a different site revenue share could reduce estimated payback to 24 months or less.',
     'next.cond2': 'Review 30 days of verified sales and customer feedback on product requests before making a capital decision.',
     'next.cond3': 'Revisit this assessment when baseline volume or site contract terms are updated.',
-    'next.defer1': 'Under current assumptions, the projected economics may warrant further review before allocating capital.',
+    'next.defer1': 'Under current assumptions, the estimated economics may warrant further review before allocating capital.',
     'next.defer2': 'Review whether site commission, rent, or placement conditions could be updated.',
     'next.defer3': 'Revisit this assessment if headcount changes, the landlord requests an equipment review, or the legacy machine requires major repair.',
 
     'warn.highGrowthAssumption': 'One or more growth assumptions are unusually high. Confirm them with the operator before relying on this projection.',
     'warn.noSales': 'Enter Monthly Sales and Monthly Orders in Section A to compute full ROI.',
-    'warn.coverageLow': 'Projected monthly net profit may leave limited room after the estimated monthly payment. Review the payment against the projected monthly cash after payment.',
-    'warn.cashBelowOld': 'Projected cash after the monthly financing payment is below current-machine profit.',
+    'warn.coverageLow': 'Estimated monthly net profit may leave limited room after the estimated monthly payment. Review the payment against the estimated monthly cash after payment.',
+    'warn.cashBelowOld': 'Estimated cash after the monthly financing payment is below current-machine profit.',
     'warn.profitExceedsSales': 'Entered old-machine net profit exceeds monthly sales. Confirm that both figures use the same monthly period and accounting basis.',
-    'warn.forecastCapacity': 'At a projected {orders} orders/day, capacity needs may move from {current} to {forecast}. The current model sizing uses observed demand; review peak volume when comparing options.',
+    'warn.forecastCapacity': 'At an estimated {orders} orders/day, capacity needs may move from {current} to {forecast}. The current model sizing uses observed demand; review peak volume when comparing options.',
     'warn.negativeOldProfit': 'The entered old-machine net profit is negative. Confirm this reflects the current operating period.',
     'warn.longPayback': 'Estimated payback relative to the current machine is {months} months.',
     'warn.frozenLowVolume': 'The frozen / fresh location has {orders} orders/day, below the 15/day reference point; review the payback estimate using verified operating inputs.',
@@ -2377,23 +2388,23 @@ const STR = {
     's3.docType': 'LOCATION REPLACEMENT ASSESSMENT',
     's3.exec': 'Executive Summary',
     's3.sec1': '01 · Site & Diagnostic Overview',
-    's3.sec2': '02 · Current vs. Projected Performance & Cash Flow',
+    's3.sec2': '02 · Current vs. Estimated Performance & Cash Flow',
     's3.sec3': '03 · Investment & Financial Outlook',
     's3.sec4': '04 · Next Steps & Assessment Notes',
     's3.nextSub': 'Planning & Validation Steps',
     's3.deployNote': 'If the location proceeds with deployment, confirm that a standard power outlet, cellular signal, and doorway/placement clearance are available.',
     's3.basisSub': 'Assessment Basis, Growth Assumptions & Disclaimer',
-    's3.method': 'Assessment Basis: This assessment compares current-machine operating performance with the projected performance of a HAHA Smart Cooler, using operator-provided sales data, equipment costs, location terms, and operating expenses. Growth Assumptions: Projections reflect potential changes in product variety, average order value, product availability, and payment convenience. Actual results should be validated against this location’s needs and conditions.',
+    's3.method': 'Assessment Basis: This assessment compares current-machine operating performance with the estimated performance of a HAHA Smart Cooler, using operator-provided sales data, equipment costs, location terms, and operating expenses. Growth Assumptions: Estimates reflect potential changes in product variety, average order value, product availability, and payment convenience. Actual results should be validated against this location’s needs and conditions.',
     's3.disclaimer': 'Disclaimer: This assessment is intended for business planning and investment evaluation only. It does not guarantee future sales, profits, or returns. Actual results may vary depending on customer traffic, demand, product mix, pricing, operating costs, and execution.',
 
     'rep.date': 'Date',
-    'rep.recommendedModel': 'Recommended Model', 'rep.validationNotes': 'Validation notes', 'rep.selectedModel': 'Selected Model', 'rep.autoRecommended': 'Model Indicated by Current Inputs', 'rep.growthAssumptionNote': 'Growth percentages are explicit planning assumptions entered by the user; no growth is assumed by default. Model sizing uses current observed daily orders, not projected orders.',
+    'rep.recommendedModel': 'Recommended Model', 'rep.validationNotes': 'Validation notes', 'rep.selectedModel': 'Selected Model', 'rep.autoRecommended': 'Model Indicated by Current Inputs', 'rep.growthAssumptionNote': 'Growth percentages are explicit planning assumptions entered by the user; no growth is assumed by default. Model sizing uses current observed daily orders, not estimated orders.',
     'rep.growthDriver': 'Growth Driver',
     'rep.clientView': 'Assumption Status',
     'rep.appliedPct': 'Applied Growth %',
     'rep.monthlyImpact': 'Estimated Monthly Sales Increase',
     'rep.stress': 'Growth Scenario',
-    'rep.profit': 'Projected Monthly Net Profit',
+    'rep.profit': 'Estimated Monthly Net Profit',
     'rep.delta': 'Monthly Profit Change',
     'rep.payback': 'Estimated Payback',
     'rep.msrp': 'MSRP',
@@ -2408,10 +2419,10 @@ const STR = {
     'rep.machineOnly': 'Estimated HAHA Standalone Payback',
     'rep.estimatedOrders': 'Monthly orders are estimated using the editable Actual AOV baseline. Replace this estimate with verified sales-system order data when available.',
     'rep.capNote': '',
-    'rep.downsideTitle': 'Projected Growth Scenarios',
-    'rep.downsideText': 'At 0% sales growth, projected monthly net profit is {zero}. At 60% realization of projected growth, projected monthly net profit is {stress}.',
-    'rep.delayText': 'Estimated Monthly Profit Opportunity: {delta}. This represents the projected monthly profit improvement if the upgrade assumptions are achieved. Over six months, the same assumptions would imply an estimated improvement of {six}.',
-    'rep.financeCostNote': 'The projected three-year net change includes {cost} of financing cost over the first 36 months.'
+    'rep.downsideTitle': 'Estimated Growth Scenarios',
+    'rep.downsideText': 'At 0% sales growth, estimated monthly net profit is {zero}. At 60% realization of estimated growth, estimated monthly net profit is {stress}.',
+    'rep.delayText': 'Estimated Monthly Profit Opportunity: {delta}. This represents the estimated monthly profit improvement if the upgrade assumptions are achieved. Over six months, the same assumptions would imply an estimated improvement of {six}.',
+    'rep.financeCostNote': 'The estimated three-year net change includes {cost} of financing cost over the first 36 months.'
   },
 
   zh: {
@@ -2425,7 +2436,7 @@ const STR = {
     'nav.s3': '评估报告',
     'side.local': '数据仅保存在本浏览器',
     'side.localSub': '已自动本地保存',
-    'side.ver': 'v2.6 · 运营商换机决策工具',
+    'side.ver': 'v2.7 · 运营商换机决策工具',
     'top.newProject': '+ 新建项目',
     'top.newDisabledTip': '请先返回「工作台」或「我的项目」再新建评估，避免中断当前项目进度。',
     'top.untitled': '未命名点位',
@@ -2606,7 +2617,6 @@ const STR = {
     's2.estimatedAov': '估算客单价 ($)',
     's2.actualAov': '实际客单价 ($)',
     's2.projectedAov': '预计客单价',
-    's2.basketIncreaseOnly': '计算公式：(预计客单价 − 实际客单价) × 预计月订单量',
     'rep.includedBelow': '增量见下方汇总',
     's2.basketSupported': '有数据参考', 's2.basketToValidate': '待验证', 's2.basketNotIncluded': '不纳入预测',
     's2.basketSource': 'Cantaloupe《2026 Micropayment Trends Report》报告的自动售货机无现金交易平均客单价为 $2.45。实际结果会因点位和消费者购买行为而有所不同。',
@@ -2615,9 +2625,9 @@ const STR = {
     's2.projectedNetProfit': '预计月净利润',
     's2.paybackUnavailable': '按当前假设无法回收',
     's2.paybackExplain': '通过升级后每月增加的利润，预计需要多长时间收回升级投资。',
-    's2.costProjectedSales': '预计月销售额', 's2.costProduct': '商品成本', 's2.costLocation': '场地费用',
-    's2.costProcessing': '支付手续费', 's2.costSoftware': '软件 / SIM / AI', 's2.costOther': '其他运营成本',
-    's2.costTotal': '预计月总运营成本', 's2.currentProfit': '现有设备月净利润', 's2.projectedProfit': 'HAHA 预计月净利润',
+    's2.costProjectedSales': '预计月销售额（月订单 × 客单价）', 's2.costProduct': '商品成本（销售额 × COGS率）', 's2.costLocation': '场地费用（销售额 × 分成率 + 月租）',
+    's2.costProcessing': '支付手续费（销售额 × 费率）', 's2.costSoftware': '软件等费用（SaaS/SIM/POS + 订单 × AI单价）', 's2.costOther': '其他成本（货损 + 维护 + 其他费用）',
+    's2.costTotal': '运营成本合计（成本项相加）', 's2.costNetProfit': '月净利润（销售额 − 总成本）', 's2.currentProfit': '现有设备月净利润', 's2.projectedProfit': 'HAHA 预计月净利润',
     's2.dDaily': '日均订单数 (÷30)',
     's2.dAov': '平均客单价 (月销售额 ÷ 月订单数)',
     's2.dMargin': '当前净利率',
@@ -2655,9 +2665,10 @@ const STR = {
     's2.yes100': '有依据', 's2.part50': '待验证', 's2.no0': '不纳入',
     's2.agreed': '有依据', 's2.tentative': '待验证', 's2.notAgreed': '不纳入',
     's2.modelBasis': '自动推荐机型按当前实际日均订单量确定。预测增长仅用于评估未来容量风险，不会自动升级推荐机型。',
-    's2.projSales': 'HAHA 预测月销售额',
-    's2.revUplift': '预计月销售额增量（多件购买）',
-    's2.projDaily': 'HAHA 预测日均单量',
+    's2.projSales': 'HAHA 预计月销售额',
+    's2.totalSalesGrowth': '总预计销售额增长率',
+    's2.basketSalesIncrease': '预计月销售额增量（多件购买）',
+    's2.projDaily': '预计日均订单数',
 
     's2.secC': 'C. HAHA 运营成本',
     's2.secCd': '查看预计月度成本和净利润，并按需调整下方运营成本假设。',
@@ -2713,9 +2724,10 @@ const STR = {
     's2.secE': 'E. 现有设备与预计月利润对比',
     's2.kpiGain': '预计月净利润增量',
     's2.kpiStandalone': 'HAHA 单机预计回本周期',
-    's2.kpiStandaloneSub': '按 HAHA 预计月净利润计算',
-    's2.kpiInc': '预计升级投资回收期',
-    's2.kpiIncSub': '通过升级后每月增加的利润，预计需要多长时间收回升级投资。',
+    's2.kpiInc': '增量升级回本周期',
+    's2.standalonePaybackHelp': '净投资 ÷ HAHA 预计月净利润。',
+    's2.incrementalPaybackHelp': '净投资 ÷ 相比现有设备增加的月净利润。',
+    's2.reportProfitContext': '现有设备：{current}/月 · HAHA：{haha}/月',
     's2.kpi3yr': '预计三年净变化',
     's2.kpi3yrSub': '36 个月预计利润变化扣除净投资与融资成本',
     's2.metric': '经营指标',
@@ -2877,7 +2889,7 @@ function t(key, vars) {
 </script>
 <script data-src="js/calc.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -3177,7 +3189,7 @@ function syncUpliftBase(p, force) {
 
   if (force) {
     keys.forEach(k => {
-      p.uplift[k].accept = 'partial';
+      p.uplift[k].accept = 'yes';
       p.uplift[k].custom = false;
     });
   }
@@ -3391,7 +3403,7 @@ function buildConsultativeNextSteps(m) {
 </script>
 <script data-src="js/store.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -3551,7 +3563,6 @@ const app = {
   projects: loadSavedProjects(),
   activeId: safeStorage.get(ACTIVE_KEY) || null,
   search: '',
-  costExpanded: false,
   storageError: !storageStatus.available
 };
 
@@ -3571,7 +3582,7 @@ function getActiveProject() {
 function backupProjectPayload(p) {
   return {
     schemaVersion: 3,
-    appVersion: '2.6',
+    appVersion: '2.7',
     exportedAt: new Date().toISOString(),
     project: p
   };
@@ -3580,7 +3591,7 @@ function backupProjectPayload(p) {
 function exportAllPayload() {
   return {
     schemaVersion: 3,
-    appVersion: '2.6',
+    appVersion: '2.7',
     exportedAt: new Date().toISOString(),
     projects: app.projects
   };
@@ -3639,7 +3650,7 @@ function importProjects(items) {
 </script>
 <script data-src="js/ui-shell.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -3801,7 +3812,7 @@ function askDeleteModal(id) {
 </script>
 <script data-src="js/ui-pages.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -3957,7 +3968,7 @@ function renderProjects() {
 </script>
 <script data-src="js/ui-step1.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -4116,7 +4127,7 @@ function renderStep1(p) {
 </script>
 <script data-src="js/ui-step2.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -4134,6 +4145,7 @@ function renderStep2(p) {
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
+  const infoTip = (label, helpKey) => `<details class="info-tip"><summary aria-label="${esc(label)}">?</summary><div class="info-tip-content" role="tooltip">${esc(t(helpKey))}</div></details>`;
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety' },
@@ -4294,7 +4306,7 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}</h4><p>${esc(t(item.d))}</p>${item.k === 'basket' ? `<div class="field-hint basket-source-note">${esc(t('s2.basketSource'))} <a href="https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a></div>` : ''}</div>
+                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource') : ''}</h4>${item.k === 'basket' ? '' : `<p>${esc(t(item.d))}</p>`}</div>
 
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
@@ -4304,11 +4316,10 @@ function renderStep2(p) {
                   </div>
                   ${item.k === 'basket' ? `
                     <div class="basket-aov-options">
-                      <label>${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
-                      <label>${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
-                      <label>${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
+                      <label data-show="basketSupported">${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
+                      <label data-show="basketToValidate">${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
+                      <label data-show="basketNotIncluded">${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
                     </div>
-                    <div class="uplift-impact" data-out="upRevBasket">—</div>
                   ` : `<div class="uplift-foot">
                     <div class="input-wrap" style="width:94px"><input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}"><span class="unit">%</span></div>
                     <div class="uplift-impact" data-out="${item.out}">+$0${t('common.perMonth')}</div>
@@ -4319,8 +4330,7 @@ function renderStep2(p) {
           </div>
           <div class="derived-bar">
             <div class="derived-item"><span>${esc(t('s2.projSales'))}</span><strong data-out="projSales">—</strong></div>
-            <div class="derived-item"><span>${esc(t('s2.revUplift'))}</span><strong data-out="revUplift">—</strong><small>${esc(t('s2.basketIncreaseOnly'))}</small></div>
-            <div class="derived-item"><span>${esc(t('s2.actualAov'))} → ${esc(t('s2.projectedAov'))}</span><strong data-out="aovCompare">—</strong></div>
+            <div class="derived-item"><span>${esc(t('s2.totalSalesGrowth'))}</span><strong data-out="totalSalesGrowth">—</strong></div>
             <div class="derived-item"><span>${esc(t('s2.projDaily'))}</span><strong data-out="projDaily">—</strong></div>
           </div>
           ${calcLogic('s2.logicGrowth')}
@@ -4328,17 +4338,11 @@ function renderStep2(p) {
 
         <!-- CARD C: HAHA Operating Costs -->
         <div class="panel">
-          <div class="collapse-header" data-action="toggleCost">
-            <div>
-              <h3 style="margin:0;font-size:16px;font-weight:800">${esc(t('s2.secC'))}</h3>
-              <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">${esc(t('s2.secDd'))}</p>
-            </div>
-            <div class="collapse-summary">
-              <strong data-out="hahaTotalCost">—</strong>
-              <span class="step-tag" id="costArrow">${app.costExpanded ? '▲' : '▼'}</span>
-            </div>
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
+            <span class="step-tag">C</span>
           </div>
-          <div id="costBody" class="${app.costExpanded ? '' : 'hidden'}">
+          <div>
             <div class="profit-breakdown" data-out-html="costBreakdown"></div>
             <div class="divider"></div>
             <div class="form-grid-3">
@@ -4429,7 +4433,11 @@ function renderStep2(p) {
           </div>
 
           <div class="hidden" data-show="finDisabled">
-            <div class="derived-bar"><div class="derived-item"><span>${esc(t('s2.cashPurchase'))}</span><strong data-out="cashPurchase">—</strong></div></div>
+            <div class="derived-bar cash-results">
+              <div class="derived-item"><span>${esc(t('s2.cashPurchase'))}</span><strong data-out="cashPurchase">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span><strong data-out="cashStandalonePayback">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span><strong data-out="cashIncrementalPayback">—</strong></div>
+            </div>
           </div>
 
           <div class="hidden" data-show="finEnabled">
@@ -4456,15 +4464,18 @@ function renderStep2(p) {
             <span class="step-tag">E</span>
           </div>
 
-          <div class="kpi-row-4 profit-focus">
+          <div class="kpi-row-3 profit-focus">
             <div class="kpi-box dark">
               <span>${esc(t('s2.kpiGain'))}</span>
               <strong data-out="kpiGain">—</strong>
             </div>
             <div class="kpi-box">
-              <span>${esc(t('s2.kpiInc'))}</span>
+              <span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span>
+              <strong data-out="kpiStandalone">—</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span>
               <strong data-out="kpiInc">—</strong>
-              <small>${esc(t('s2.kpiIncSub'))}</small>
             </div>
           </div>
 
@@ -4509,7 +4520,7 @@ function renderStep2(p) {
 </script>
 <script data-src="js/ui-report.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -4564,11 +4575,10 @@ function reportDocumentHtml(p, m) {
         </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
+          <div class="rep-stat"><span>${esc(t('s2.kpiStandalone'))}</span><strong>${m.hasData && m.invest.total > 0 && m.haha.profit > 0 ? esc(monthsFmt(m.invest.standalonePayback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
           <div class="rep-stat"><span>${esc(t('s2.kpiInc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
         </div>
-        <div class="rep-note">${esc(t('s2.paybackExplain'))}</div>
+        <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         ${m.hasData ? `<div class="rep-note"><strong>${esc(t('rep.downsideTitle'))}:</strong> ${esc(t('rep.downsideText', { zero: money(m.haha.zeroGrowthProfit, 0), stress: money(m.stress[2].profit, 0) }))}</div>` : ''}
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
@@ -4601,7 +4611,7 @@ function reportDocumentHtml(p, m) {
           <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.clientView'))}</th><th class="r">${esc(t('rep.assumption'))}</th><th class="r">${esc(t('rep.monthlyImpact'))}</th></tr></thead>
           <tbody>
             ${upRows}
-            <tr class="total"><td colspan="2">${esc(t('s2.revUplift'))} (${esc(t('s2.up2t'))})</td><td class="r">${m.hasData ? `${money(m.old.aov,2)} → ${money(m.haha.aov,2)}` : '—'}</td><td class="r">${m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) : '—'}</td></tr>
+            <tr class="total"><td colspan="2">${esc(t('s2.basketSalesIncrease'))}</td><td class="r">${m.hasData ? `${money(m.old.aov,2)} → ${money(m.haha.aov,2)}` : '—'}</td><td class="r">${m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) : '—'}</td></tr>
           </tbody>
         </table>
         <div class="rep-note">${esc(t('rep.growthAssumptionNote'))}</div>
@@ -4618,7 +4628,7 @@ function reportDocumentHtml(p, m) {
             <tr><td>${esc(t('s2.costSoftware'))}</td><td class="r">−${m.hasData ? money(Math.max(0,num(p.haha.saas))+Math.max(0,num(p.haha.sim))+Math.max(0,num(p.haha.pos))+m.haha.ai,0) : '—'}</td></tr>
             <tr><td>${esc(t('s2.costOther'))}</td><td class="r">−${m.hasData ? money(m.haha.shrinkage+Math.max(0,num(p.haha.maintenance))+Math.max(0,num(p.haha.other))+m.haha.extraCostTotal,0) : '—'}</td></tr>
             <tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost,0) : '—'}</td></tr>
-            <tr class="primary"><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
+            <tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
           </tbody>
         </table>
         <table class="table">
@@ -4700,7 +4710,7 @@ function renderStep3(p, m) {
 </script>
 <script data-src="js/sync.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -4772,22 +4782,22 @@ function syncOutputs() {
         total: money(m.haha.siteFee, 2)
       }),
       upRevVariety: '+' + money(m.growth.varietyRev, 0) + t('common.perMonth'),
-      upRevBasket: m.hasData ? (m.growth.basketRev > 0 ? '+' : '') + money(m.growth.basketRev, 0) + t('common.perMonth') : '—',
       upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
       upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
       projSales: m.hasData ? money(m.haha.sales, 0) + t('common.perMonth') : '—',
-      revUplift: m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) + t('common.perMonth') : '—',
-      aovCompare: m.hasData ? money(m.old.aov, 2) + ' → ' + money(m.haha.aov, 2) : '—',
+      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 1) + '%' : '—',
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
+      cashStandalonePayback: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
+      cashIncrementalPayback: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
       projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
       finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
 
-      hahaTotalCost: m.hasData ? money(m.haha.cost, 0) + t('common.perMonth') : '—',
       kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
       kpiInc: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
+      kpiStandalone: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
       zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
       zeroText: t('s2.zeroText', {
         v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
@@ -4824,6 +4834,9 @@ function syncOutputs() {
       overrideDeal: !!p.site.overrideDeal,
       finEnabled: !!p.invest.finance.enabled,
       finDisabled: !p.invest.finance.enabled,
+      basketSupported: p.uplift.basket.accept === 'yes',
+      basketToValidate: p.uplift.basket.accept === 'partial',
+      basketNotIncluded: p.uplift.basket.accept === 'no',
       hiddenRepairRisk: m.hiddenRepairRisk,
       ordersEstimated: !!p.baseline.ordersEstimated,
       ordersActual: !p.baseline.ordersEstimated
@@ -4856,7 +4869,7 @@ function syncOutputs() {
         ['s2.costSoftware', Math.max(0, num(p.haha.saas)) + Math.max(0, num(p.haha.sim)) + Math.max(0, num(p.haha.pos)) + m.haha.ai],
         ['s2.costOther', m.haha.shrinkage + Math.max(0, num(p.haha.maintenance)) + Math.max(0, num(p.haha.other)) + m.haha.extraCostTotal]
       ];
-      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
     /* Comparison table */
@@ -4977,7 +4990,7 @@ function syncStepGates(p) {
 </script>
 <script data-src="js/events.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -5180,12 +5193,6 @@ document.addEventListener('click', e => {
       saveState();
       mountView();
     }
-  } else if (a === 'toggleCost') {
-    app.costExpanded = !app.costExpanded;
-    const body = $('#costBody');
-    const arrow = $('#costArrow');
-    if (body) body.classList.toggle('hidden', !app.costExpanded);
-    if (arrow) arrow.textContent = app.costExpanded ? '▲' : '▼';
   } else if (a === 'backupProject') {
     const p = app.projects.find(x => x.id === act.dataset.id) || getActiveProject();
     if (p && backupProjectFile(p)) toast(t('common.backedUp'));
@@ -5331,7 +5338,7 @@ if (impInput) {
 </script>
 <script data-src="js/boot.js">
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 

@@ -8,6 +8,6 @@
   .page-content { padding: 0 !important; max-width: 100% !important; }
   .proposal-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
   .rep-sec { break-inside: avoid; page-break-inside: avoid; }
-  .rep-stat-row { grid-template-columns: repeat(4, 1fr) !important; }
+  .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; }
   .rep-two { grid-template-columns: 1fr 1fr !important; }
 }

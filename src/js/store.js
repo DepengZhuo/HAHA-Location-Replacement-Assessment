@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -159,7 +159,6 @@ const app = {
   projects: loadSavedProjects(),
   activeId: safeStorage.get(ACTIVE_KEY) || null,
   search: '',
-  costExpanded: false,
   storageError: !storageStatus.available
 };
 
@@ -179,7 +178,7 @@ function getActiveProject() {
 function backupProjectPayload(p) {
   return {
     schemaVersion: 3,
-    appVersion: '2.6',
+    appVersion: '2.7',
     exportedAt: new Date().toISOString(),
     project: p
   };
@@ -188,7 +187,7 @@ function backupProjectPayload(p) {
 function exportAllPayload() {
   return {
     schemaVersion: 3,
-    appVersion: '2.6',
+    appVersion: '2.7',
     exportedAt: new Date().toISOString(),
     projects: app.projects
   };

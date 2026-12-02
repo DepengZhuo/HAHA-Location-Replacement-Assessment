@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -80,12 +80,12 @@ function createBlankProject(locationName) {
     uplift: {
       initialized: false,
       _baseQ: 0,
-      variety: { accept: 'partial', pct: 0, custom: false },
-      basket:  { accept: 'partial', pct: 0, custom: false },
+      variety: { accept: 'yes', pct: 0, custom: false },
+      basket:  { accept: 'yes', pct: 0, custom: false },
       basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 1.57 },
       basketAovCustom: { supported: false, toValidate: false, notIncluded: false },
-      stock:   { accept: 'partial', pct: 0, custom: false },
-      payment: { accept: 'partial', pct: 0, custom: false }
+      stock:   { accept: 'yes', pct: 0, custom: false },
+      payment: { accept: 'yes', pct: 0, custom: false }
     },
     haha: {
       cogsRate: 45,
@@ -136,21 +136,21 @@ function createSampleProject() {
     payments: ['coin', 'bill']
   };
   p.diag = { q1: 10, q2: 10, q3: 5, q4: 10, q5: 10, q6: 10 };
-  p.baseline.monthlySales = 1800;
-  p.baseline.monthlyOrders = 720;
+  p.baseline.monthlySales = 2200;
+  p.baseline.monthlyOrders = 1000;
   p.baseline.ordersEstimated = false;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 500;
-  p.baseline.actualAov = 2.50;
+  p.baseline.actualAov = 2.20;
   p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
   p.uplift = {
     initialized: true,
     _baseQ: 1,
-    variety: { accept: 'yes', pct: 12, custom: false },
-    basket:  { accept: 'yes', pct: 10, custom: false },
-    stock:   { accept: 'yes', pct: 8, custom: false },
-    payment: { accept: 'yes', pct: 5, custom: false },
-    basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 2.50 },
+    variety: { accept: 'yes', pct: 5, custom: false },
+    basket:  { accept: 'yes', pct: 0, custom: false },
+    stock:   { accept: 'yes', pct: 3, custom: false },
+    payment: { accept: 'yes', pct: 2, custom: false },
+    basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 2.20 },
     basketAovCustom: { supported: false, toValidate: false, notIncluded: false }
   };
   p.invest.modelId = 'pro542';

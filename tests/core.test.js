@@ -34,19 +34,20 @@ function validProject() {
   return p;
 }
 
-test('new projects initialize tentative growth recommendations at 50%', () => {
+test('new projects initialize supported growth recommendations at full site defaults', () => {
   const p = validProject();
+  p.uplift.basketAov.supported = p.baseline.actualAov;
   context.syncUpliftBase(p, false);
   const m = context.compute(p);
   assert.deepEqual(
     ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].pct),
-    [3.5, 2.5, 2.5, 1.5]
+    [7, 5, 5, 3]
   );
   assert.deepEqual(
     ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].accept),
-    ['partial', 'partial', 'partial', 'partial']
+    ['yes', 'yes', 'yes', 'yes']
   );
-  assert.equal(m.growth.totalRevenueGrowthPct, 7.5, 'the To Validate AOV default equals the current AOV, so only order growth applies');
+  assert.equal(m.growth.totalRevenueGrowthPct, 15, 'matching the basket AOV to the current AOV isolates the three order drivers');
 });
 
 test('legacy zero-growth projects migrate to tentative recommendations', () => {
@@ -125,7 +126,7 @@ test('negative machine age cannot complete Step 01', () => {
   assert.equal(context.compute(p).step1Complete, false);
 });
 
-test('resetting growth assumptions restores tentative 50% recommendations', () => {
+test('resetting growth assumptions restores supported site defaults', () => {
   const p = validProject();
   for (const key of ['variety', 'basket', 'stock', 'payment']) {
     p.uplift[key].pct = 12;
@@ -134,10 +135,10 @@ test('resetting growth assumptions restores tentative 50% recommendations', () =
   }
   context.syncUpliftBase(p, true);
   for (const [key, expected] of Object.entries({
-    variety: 3.5, basket: 2.5, stock: 2.5, payment: 1.5
+    variety: 7, basket: 5, stock: 5, payment: 3
   })) {
     assert.equal(p.uplift[key].pct, expected);
-    assert.equal(p.uplift[key].accept, 'partial');
+    assert.equal(p.uplift[key].accept, 'yes');
     assert.equal(p.uplift[key].custom, false);
   }
 });
@@ -209,6 +210,7 @@ test('financed cash flow below old profit prevents Strong verdict', () => {
   p.site.deal = 'none';
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 2000;
+  p.uplift.basketAov.supported = p.baseline.actualAov;
   p.uplift.variety.pct = 0;
   p.uplift.basket.pct = 0;
   p.uplift.stock.pct = 0;
@@ -300,7 +302,20 @@ test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
 test('loaded sample case calculates projected monthly operating profit', () => {
   const p = context.createSampleProject();
   const m = context.compute(p);
+  assert.equal(p.baseline.monthlySales, 2200);
+  assert.equal(p.baseline.monthlyOrders, 1000);
+  assert.equal(m.old.aov, 2.2);
+  assert.equal(m.haha.aov, 2.45);
+  assert.equal(m.haha.monthlyOrders, 1100);
+  assert.equal(Math.round(m.haha.dailyOrders * 10) / 10, 36.7);
+  assert.equal(m.haha.sales, 2695);
+  assert.equal(m.growth.totalRevenueGrowthPct, 22.5);
   assert.equal(m.old.profit, 500);
+  assert.equal(Math.round(m.haha.profit * 100) / 100, 901.97);
+  assert.equal(Math.round(m.invest.delta * 100) / 100, 401.97);
+  assert.equal(m.invest.total, 4749);
+  assert.equal(Math.round(m.invest.standalonePayback * 10) / 10, 5.3);
+  assert.equal(Math.round(m.invest.payback * 10) / 10, 11.8);
   assert.ok(m.haha.zeroGrowthProfit >= m.old.profit);
 });
 
@@ -351,6 +366,7 @@ test('order growth is never capped and basket AOV uses editable absolute amounts
 test('actual AOV default and Not Included baseline stay synchronized unless customized', () => {
   const p = context.createBlankProject('AOV defaults');
   assert.equal(p.baseline.actualAov, 1.57);
+  for (const key of ['variety', 'basket', 'stock', 'payment']) assert.equal(p.uplift[key].accept, 'yes');
   assert.equal(p.uplift.basketAov.supported, 2.45);
   assert.equal(p.uplift.basketAov.toValidate, 2.20);
   p.baseline.actualAov = 2.05;
@@ -394,7 +410,7 @@ test('zero or missing operating growth does not invent a zero-month payback', ()
 
 test('assessment and report present profit-first bilingual fields without removed modules', () => {
   const renderContext = { console, Math, Date, isFinite, Number, String, parseFloat,
-    app: { lang: 'en', costExpanded: true },
+    app: { lang: 'en' },
     num: value => { const n = Number.parseFloat(value); return Number.isFinite(n) ? n : 0; },
     stepMissingText: () => '', buildDecisionBullets: () => [], buildConsultativeNextSteps: () => [] };
   vm.createContext(renderContext);
@@ -407,10 +423,21 @@ test('assessment and report present profit-first bilingual fields without remove
   assert.ok(page.indexOf('C. HAHA Operating Costs') < page.indexOf('D. Machine Recommendation'));
   assert.match(page, /baseline\.actualAov/);
   assert.match(page, /uplift\.basketAov\.supported/);
-  assert.match(page, /Projected Monthly Net Profit/);
+  assert.match(page, /Estimated Monthly Net Profit/);
+  assert.match(page, /Total Estimated Sales Growth/);
+  assert.match(page, /Estimated Daily Orders/);
+  assert.match(page, /info-tip-content/);
+  assert.match(page, /data-show="basketSupported"/);
+  assert.match(page, /data-show="basketToValidate"/);
+  assert.match(page, /data-show="basketNotIncluded"/);
+  assert.match(page, /cashStandalonePayback/);
+  assert.match(page, /cashIncrementalPayback/);
+  assert.match(page, /kpiStandalone/);
+  assert.doesNotMatch(page, /data-action="toggleCost"|costArrow|revUplift|aovCompare/);
   assert.doesNotMatch(page, /Break-even Growth Estimate|36-Month Projected Cumulative Cash Flow|AOV Growth Percentage|aovCapped/);
   const report = vm.runInContext('reportDocumentHtml(project, model)', renderContext);
-  assert.match(report, /Projected Monthly Operating Costs/);
+  assert.match(report, /Estimated Monthly Operating Costs/);
+  assert.match(report, /Product Cost \(Sales × COGS %\)/);
   assert.match(report, /Estimated Monthly Sales Increase/);
   assert.match(report, /2026 Micropayment Trends Report/);
   assert.doesNotMatch(report, /Break-even Growth Estimate|36-Month Projected Cumulative Cash Flow|coverage/);
@@ -418,12 +445,14 @@ test('assessment and report present profit-first bilingual fields without remove
   const financedReport = vm.runInContext('reportDocumentHtml(project, compute(project))', renderContext);
   assert.match(financedReport, /Cash Due at Signing/);
   assert.match(financedReport, /Cash After Monthly Payment/);
-  assert.match(financedReport, /Projected Monthly Net Profit/);
+  assert.match(financedReport, /Estimated Monthly Net Profit/);
   assert.doesNotMatch(financedReport, /coverage/);
   renderContext.app.lang = 'zh';
   page = vm.runInContext('renderStep2(project)', renderContext);
   assert.match(page, /HAHA 运营成本/);
   assert.match(page, /预计月净利润/);
+  assert.match(page, /总预计销售额增长率/);
+  assert.equal(vm.runInContext("t('s2.costProduct')", renderContext), '商品成本（销售额 × COGS率）');
 });
 
 test('import normalization preserves edited basket AOV references and the Actual AOV default', () => {

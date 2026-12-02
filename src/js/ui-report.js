@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -54,11 +54,10 @@ function reportDocumentHtml(p, m) {
         </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
+          <div class="rep-stat"><span>${esc(t('s2.kpiStandalone'))}</span><strong>${m.hasData && m.invest.total > 0 && m.haha.profit > 0 ? esc(monthsFmt(m.invest.standalonePayback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
           <div class="rep-stat"><span>${esc(t('s2.kpiInc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
         </div>
-        <div class="rep-note">${esc(t('s2.paybackExplain'))}</div>
+        <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         ${m.hasData ? `<div class="rep-note"><strong>${esc(t('rep.downsideTitle'))}:</strong> ${esc(t('rep.downsideText', { zero: money(m.haha.zeroGrowthProfit, 0), stress: money(m.stress[2].profit, 0) }))}</div>` : ''}
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
@@ -91,7 +90,7 @@ function reportDocumentHtml(p, m) {
           <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.clientView'))}</th><th class="r">${esc(t('rep.assumption'))}</th><th class="r">${esc(t('rep.monthlyImpact'))}</th></tr></thead>
           <tbody>
             ${upRows}
-            <tr class="total"><td colspan="2">${esc(t('s2.revUplift'))} (${esc(t('s2.up2t'))})</td><td class="r">${m.hasData ? `${money(m.old.aov,2)} → ${money(m.haha.aov,2)}` : '—'}</td><td class="r">${m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) : '—'}</td></tr>
+            <tr class="total"><td colspan="2">${esc(t('s2.basketSalesIncrease'))}</td><td class="r">${m.hasData ? `${money(m.old.aov,2)} → ${money(m.haha.aov,2)}` : '—'}</td><td class="r">${m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) : '—'}</td></tr>
           </tbody>
         </table>
         <div class="rep-note">${esc(t('rep.growthAssumptionNote'))}</div>
@@ -108,7 +107,7 @@ function reportDocumentHtml(p, m) {
             <tr><td>${esc(t('s2.costSoftware'))}</td><td class="r">−${m.hasData ? money(Math.max(0,num(p.haha.saas))+Math.max(0,num(p.haha.sim))+Math.max(0,num(p.haha.pos))+m.haha.ai,0) : '—'}</td></tr>
             <tr><td>${esc(t('s2.costOther'))}</td><td class="r">−${m.hasData ? money(m.haha.shrinkage+Math.max(0,num(p.haha.maintenance))+Math.max(0,num(p.haha.other))+m.haha.extraCostTotal,0) : '—'}</td></tr>
             <tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost,0) : '—'}</td></tr>
-            <tr class="primary"><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
+            <tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr>
           </tbody>
         </table>
         <table class="table">

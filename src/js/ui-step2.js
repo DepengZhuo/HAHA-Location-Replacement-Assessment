@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -17,6 +17,7 @@ function renderStep2(p) {
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
+  const infoTip = (label, helpKey) => `<details class="info-tip"><summary aria-label="${esc(label)}">?</summary><div class="info-tip-content" role="tooltip">${esc(t(helpKey))}</div></details>`;
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety' },
@@ -177,7 +178,7 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}</h4><p>${esc(t(item.d))}</p>${item.k === 'basket' ? `<div class="field-hint basket-source-note">${esc(t('s2.basketSource'))} <a href="https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a></div>` : ''}</div>
+                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource') : ''}</h4>${item.k === 'basket' ? '' : `<p>${esc(t(item.d))}</p>`}</div>
 
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
@@ -187,11 +188,10 @@ function renderStep2(p) {
                   </div>
                   ${item.k === 'basket' ? `
                     <div class="basket-aov-options">
-                      <label>${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
-                      <label>${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
-                      <label>${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
+                      <label data-show="basketSupported">${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
+                      <label data-show="basketToValidate">${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
+                      <label data-show="basketNotIncluded">${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
                     </div>
-                    <div class="uplift-impact" data-out="upRevBasket">—</div>
                   ` : `<div class="uplift-foot">
                     <div class="input-wrap" style="width:94px"><input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}"><span class="unit">%</span></div>
                     <div class="uplift-impact" data-out="${item.out}">+$0${t('common.perMonth')}</div>
@@ -202,8 +202,7 @@ function renderStep2(p) {
           </div>
           <div class="derived-bar">
             <div class="derived-item"><span>${esc(t('s2.projSales'))}</span><strong data-out="projSales">—</strong></div>
-            <div class="derived-item"><span>${esc(t('s2.revUplift'))}</span><strong data-out="revUplift">—</strong><small>${esc(t('s2.basketIncreaseOnly'))}</small></div>
-            <div class="derived-item"><span>${esc(t('s2.actualAov'))} → ${esc(t('s2.projectedAov'))}</span><strong data-out="aovCompare">—</strong></div>
+            <div class="derived-item"><span>${esc(t('s2.totalSalesGrowth'))}</span><strong data-out="totalSalesGrowth">—</strong></div>
             <div class="derived-item"><span>${esc(t('s2.projDaily'))}</span><strong data-out="projDaily">—</strong></div>
           </div>
           ${calcLogic('s2.logicGrowth')}
@@ -211,17 +210,11 @@ function renderStep2(p) {
 
         <!-- CARD C: HAHA Operating Costs -->
         <div class="panel">
-          <div class="collapse-header" data-action="toggleCost">
-            <div>
-              <h3 style="margin:0;font-size:16px;font-weight:800">${esc(t('s2.secC'))}</h3>
-              <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">${esc(t('s2.secDd'))}</p>
-            </div>
-            <div class="collapse-summary">
-              <strong data-out="hahaTotalCost">—</strong>
-              <span class="step-tag" id="costArrow">${app.costExpanded ? '▲' : '▼'}</span>
-            </div>
+          <div class="panel-head">
+            <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
+            <span class="step-tag">C</span>
           </div>
-          <div id="costBody" class="${app.costExpanded ? '' : 'hidden'}">
+          <div>
             <div class="profit-breakdown" data-out-html="costBreakdown"></div>
             <div class="divider"></div>
             <div class="form-grid-3">
@@ -312,7 +305,11 @@ function renderStep2(p) {
           </div>
 
           <div class="hidden" data-show="finDisabled">
-            <div class="derived-bar"><div class="derived-item"><span>${esc(t('s2.cashPurchase'))}</span><strong data-out="cashPurchase">—</strong></div></div>
+            <div class="derived-bar cash-results">
+              <div class="derived-item"><span>${esc(t('s2.cashPurchase'))}</span><strong data-out="cashPurchase">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span><strong data-out="cashStandalonePayback">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span><strong data-out="cashIncrementalPayback">—</strong></div>
+            </div>
           </div>
 
           <div class="hidden" data-show="finEnabled">
@@ -339,15 +336,18 @@ function renderStep2(p) {
             <span class="step-tag">E</span>
           </div>
 
-          <div class="kpi-row-4 profit-focus">
+          <div class="kpi-row-3 profit-focus">
             <div class="kpi-box dark">
               <span>${esc(t('s2.kpiGain'))}</span>
               <strong data-out="kpiGain">—</strong>
             </div>
             <div class="kpi-box">
-              <span>${esc(t('s2.kpiInc'))}</span>
+              <span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span>
+              <strong data-out="kpiStandalone">—</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span>
               <strong data-out="kpiInc">—</strong>
-              <small>${esc(t('s2.kpiIncSub'))}</small>
             </div>
           </div>
 

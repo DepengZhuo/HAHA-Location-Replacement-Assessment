@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -202,12 +202,6 @@ document.addEventListener('click', e => {
       saveState();
       mountView();
     }
-  } else if (a === 'toggleCost') {
-    app.costExpanded = !app.costExpanded;
-    const body = $('#costBody');
-    const arrow = $('#costArrow');
-    if (body) body.classList.toggle('hidden', !app.costExpanded);
-    if (arrow) arrow.textContent = app.costExpanded ? '▲' : '▼';
   } else if (a === 'backupProject') {
     const p = app.projects.find(x => x.id === act.dataset.id) || getActiveProject();
     if (p && backupProjectFile(p)) toast(t('common.backedUp'));

@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.6
+   HAHA Location Replacement Assessment v2.7
    ===================================================================== */
 'use strict';
 
@@ -299,7 +299,7 @@ function syncUpliftBase(p, force) {
 
   if (force) {
     keys.forEach(k => {
-      p.uplift[k].accept = 'partial';
+      p.uplift[k].accept = 'yes';
       p.uplift[k].custom = false;
     });
   }
