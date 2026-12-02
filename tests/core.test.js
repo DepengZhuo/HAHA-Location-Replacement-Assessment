@@ -241,6 +241,34 @@ test('financed cash flow below old profit prevents Strong verdict', () => {
   assert.ok(m.warnings.some(w => w.code === 'cashBelowOld'));
 });
 
+test('financed cash payback switches from in-term cash flow to post-term profit', () => {
+  const p = context.createSampleProject();
+  p.invest.finance = { enabled: true, downPct: 10, term: 12, apr: 0, docFee: 50 };
+  let m = context.compute(p);
+  assert.ok(m.finance.cashAfter > 0);
+  assert.ok(m.finance.vsOldCash > 0);
+  assert.equal(m.finance.standaloneCashPayback, m.finance.cashDueAtSigning / m.finance.cashAfter);
+  assert.equal(m.finance.incrementalCashPayback, m.finance.cashDueAtSigning / m.finance.vsOldCash);
+
+  p.invest.modelManual = true;
+  p.invest.modelId = 'pro542';
+  p.invest.finalPrice = 50000;
+  p.invest.finalPriceModelId = 'pro542';
+  m = context.compute(p);
+  assert.ok(m.finance.cashAfter < 0, 'cash flow is negative during the loan term');
+  assert.ok(m.finance.vsOldCash < 0, 'incremental cash flow is negative during the loan term');
+  const expectedStandalone = m.finance.months + (m.finance.cashDueAtSigning - m.finance.cashAfter * m.finance.months) / m.haha.profit;
+  const expectedIncremental = m.finance.months + (m.finance.cashDueAtSigning - m.finance.vsOldCash * m.finance.months) / m.invest.delta;
+  assert.equal(m.finance.standaloneCashPayback, expectedStandalone);
+  assert.equal(m.finance.incrementalCashPayback, expectedIncremental);
+
+  p.invest.finance.downPct = 0;
+  p.invest.finance.docFee = 0;
+  m = context.compute(p);
+  assert.equal(m.finance.standaloneCashPayback, 0);
+  assert.equal(context.paybackText(m, m.finance.standaloneCashPayback), 's2.noUpfrontCash');
+});
+
 test('estimated-order projects can validate without manually entered order count', () => {
   const p = validProject();
   p.baseline.monthlyOrders = 0;
@@ -446,13 +474,19 @@ test('assessment and report present profit-first bilingual fields without remove
   assert.match(financedReport, /Cash Due at Signing/);
   assert.match(financedReport, /Cash After Monthly Payment/);
   assert.match(financedReport, /Estimated Monthly Net Profit/);
+  assert.match(financedReport, /HAHA Upfront Cash Payback/);
+  assert.match(financedReport, /Incremental Cash Payback/);
   assert.doesNotMatch(financedReport, /coverage/);
   renderContext.app.lang = 'zh';
   page = vm.runInContext('renderStep2(project)', renderContext);
   assert.match(page, /HAHA 运营成本/);
   assert.match(page, /预计月净利润/);
   assert.match(page, /总预计销售额增长率/);
+  assert.match(page, /HAHA 签约现金回收期/);
+  assert.match(page, /不代表贷款结清时间/);
   assert.equal(vm.runInContext("t('s2.costProduct')", renderContext), '商品成本（销售额 × COGS率）');
+  assert.equal(vm.runInContext("t('r2.currentProfit')", renderContext), '现有设备月净利润');
+  assert.equal(vm.runInContext("t('r2.projectedProfit')", renderContext), 'HAHA 预计月净利润');
 });
 
 test('import normalization preserves edited basket AOV references and the Actual AOV default', () => {

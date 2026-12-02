@@ -17,7 +17,12 @@ function renderStep2(p) {
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
-  const infoTip = (label, helpKey) => `<details class="info-tip"><summary aria-label="${esc(label)}">?</summary><div class="info-tip-content" role="tooltip">${esc(t(helpKey))}</div></details>`;
+  let helpTipId = 0;
+  const infoTip = (label, helpKey, linkUrl) => {
+    const id = `step2-help-${++helpTipId}`;
+    const link = linkUrl ? ` <a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a>` : '';
+    return `<span class="info-tip"><button type="button" class="info-tip-trigger" aria-label="${esc(label)}" aria-describedby="${id}">?</button><span class="info-tip-content" id="${id}" role="tooltip">${esc(t(helpKey))}${link}</span></span>`;
+  };
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety' },
@@ -178,7 +183,7 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource') : ''}</h4>${item.k === 'basket' ? '' : `<p>${esc(t(item.d))}</p>`}</div>
+                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource', 'https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/') : ''}</h4><p>${esc(t(item.d))}</p></div>
 
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
@@ -325,6 +330,10 @@ function renderStep2(p) {
               <div class="derived-item"><span>${esc(t('s2.projectedNetProfit'))}</span><strong data-out="projectedNetProfit">—</strong></div>
               <div class="derived-item"><span>${esc(t('s2.cashAfter'))}</span><strong data-out="finCashAfter">—</strong></div>
             </div>
+            <div class="derived-bar finance-paybacks">
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiStandaloneFinanced'))}${infoTip(t('s2.kpiStandaloneFinanced'), 's2.standaloneFinancedHelp')}</span><strong data-out="finStandalonePayback">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
+            </div>
           </div>
           ${calcLogic('s2.logicFinance')}
         </div>
@@ -342,11 +351,11 @@ function renderStep2(p) {
               <strong data-out="kpiGain">—</strong>
             </div>
             <div class="kpi-box">
-              <span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span>
+              <span class="derived-label-tip">${esc(t(f.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}${infoTip(t(f.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'), f.enabled ? 's2.standaloneFinancedHelp' : 's2.standalonePaybackHelp')}</span>
               <strong data-out="kpiStandalone">—</strong>
             </div>
             <div class="kpi-box">
-              <span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span>
+              <span class="derived-label-tip">${esc(t(f.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}${infoTip(t(f.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'), f.enabled ? 's2.incrementalFinancedHelp' : 's2.incrementalPaybackHelp')}</span>
               <strong data-out="kpiInc">—</strong>
             </div>
           </div>

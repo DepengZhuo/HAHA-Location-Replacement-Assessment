@@ -54,8 +54,8 @@ function reportDocumentHtml(p, m) {
         </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.kpiStandalone'))}</span><strong>${m.hasData && m.invest.total > 0 && m.haha.profit > 0 ? esc(monthsFmt(m.invest.standalonePayback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.kpiInc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
+          <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(paybackText(m, m.finance.standaloneCashPayback))}</strong></div>
+          <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(paybackText(m, m.finance.incrementalCashPayback))}</strong></div>
         </div>
         <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>

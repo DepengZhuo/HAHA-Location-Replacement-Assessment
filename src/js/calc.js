@@ -11,6 +11,29 @@ function num(v) {
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function round1(v) { return Math.round(v * 10) / 10; }
 
+function cashRecoveryMonths(initialCash, duringTermCash, termMonths, afterTermCash) {
+  const initial = Math.max(0, num(initialCash));
+  const term = Math.max(0, Math.round(num(termMonths)));
+  const during = num(duringTermCash);
+  const after = num(afterTermCash);
+  if (initial <= 0) return 0;
+
+  if (during > 0) {
+    const monthsDuringTerm = initial / during;
+    if (monthsDuringTerm <= term) return monthsDuringTerm;
+  }
+
+  const remainingAfterTerm = initial - during * term;
+  return after > 0 ? term + remainingAfterTerm / after : Infinity;
+}
+
+function paybackText(m, months) {
+  if (!m.hasData) return '—';
+  if (!Number.isFinite(months)) return t('s2.paybackUnavailable');
+  if (m.finance.cashDueAtSigning <= 0) return t('s2.noUpfrontCash');
+  return monthsFmt(months);
+}
+
 function interestPaidWithin(principal, aprPct, months, horizon) {
   const p = Math.max(0, num(principal));
   const n = Math.max(1, Math.round(num(months)));
@@ -214,6 +237,13 @@ function compute(p) {
   const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfit;
+  const paybackTermMonths = financed ? finMonths : 0;
+  const standaloneCashPayback = cashDueAtSigning <= 0
+    ? 0
+    : cashRecoveryMonths(cashDueAtSigning, financed ? cashAfter : 0, paybackTermMonths, hahaProfit);
+  const incrementalCashPayback = cashDueAtSigning <= 0
+    ? 0
+    : cashRecoveryMonths(cashDueAtSigning, financed ? vsOldCash : 0, paybackTermMonths, delta);
   const selfFunding = financed && payment > 0 && hahaProfit >= payment && delta > 0 && vsOldCash >= 0;
   const financingCost36 = financed ? interestPaidWithin(principal, apr, finMonths, 36) + docFee : 0;
   const threeYearNet = delta * 36 - investment - financingCost36;
@@ -271,7 +301,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, basketStatus, projectedAov, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, selfFunding },
+    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, standaloneCashPayback, incrementalCashPayback, selfFunding },
     stress,
     verdict,
     viable,
@@ -484,7 +514,8 @@ function buildDecisionBullets(m) {
   if (m.hasData && m.invest.delta > 0) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
-      inc: m.invest.total > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')
+      paybackLabel: t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'),
+      inc: paybackText(m, m.finance.incrementalCashPayback)
     }));
     if (m.finance.enabled && m.finance.payment > 0) {
       list.push(t('vReason.fin', {

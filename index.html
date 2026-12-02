@@ -1606,21 +1606,24 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .freight-inline { grid-template-columns: minmax(0, 1fr); min-height: 40px; }
 .investment-cost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-.profit-focus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profit-focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .basket-aov-options { display: grid; grid-template-columns: minmax(0, 180px); gap: 8px; margin-top: 8px; }
 .basket-aov-options label { display: grid; gap: 5px; font-size: 10px; color: var(--muted); }
 .profit-breakdown { margin: 12px 0; }
 .cost-breakdown-table tr.primary td { font-weight: 800; font-size: 14px; border-top: 2px solid var(--line); }
 .cost-breakdown-table td:first-child { font-size: 11px; line-height: 1.4; }
 .finance-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.finance-paybacks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cash-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .derived-label-tip { display: inline-flex !important; align-items: center; gap: 4px; }
 .info-tip { position: relative; display: inline-block; z-index: 4; margin-left: 4px; vertical-align: middle; }
-.info-tip > summary { display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid #aaa; border-radius: 50%; color: #555; background: #fff; font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; list-style: none; }
-.info-tip > summary::-webkit-details-marker { display: none; }
-.info-tip-content { display: none; position: absolute; top: calc(100% + 8px); left: 0; width: min(300px, calc(100vw - 48px)); padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 12px; font-weight: 500; line-height: 1.5; text-transform: none; letter-spacing: 0; z-index: 30; }
-.info-tip[open] > .info-tip-content, .info-tip:hover > .info-tip-content, .info-tip:focus-within > .info-tip-content { display: block; }
+.derived-label-tip .info-tip { display: inline-flex; margin-left: 0; }
+.info-tip-trigger { display: grid; place-items: center; width: 17px; height: 17px; padding: 0; border: 1px solid #aaa; border-radius: 50%; color: #555; background: #fff; font: inherit; font-size: 11px; font-weight: 800; line-height: 1; cursor: help; }
+.info-tip-trigger:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+.info-tip .info-tip-content { display: none; position: absolute; top: calc(100% + 8px); left: 0; width: min(300px, calc(100vw - 48px)); padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 12px; font-weight: 500; line-height: 1.5; text-transform: none; letter-spacing: 0; z-index: 30; }
+.info-tip:hover > .info-tip-content, .info-tip:focus-within > .info-tip-content { display: block; }
 .info-tip-content a { display: inline-block; margin-top: 4px; color: #111; font-weight: 800; text-decoration: underline; }
+.derived-item strong { display: block; margin-top: 5px; }
 .rail-note { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #aaa; }
 .financial-table-section { min-width: 0; }
 .financial-table-section h4 { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #454545; }
@@ -2173,9 +2176,11 @@ const STR = {
     's2.projectedCosts': 'Estimated Monthly Operating Costs', 'rep.monthlyAmount': 'Monthly Amount', 'rep.assumption': 'Assumption / AOV',
     's2.projectedNetProfit': 'Estimated Monthly Net Profit',
     's2.paybackUnavailable': 'Not recoverable under current assumptions',
-    's2.paybackExplain': 'The estimated time for additional profit from HAHA to recover the upgrade investment.',
+    's2.paybackExplain': 'Payback shows how long it takes the selected cash flows to recover the cash investment.',
+    's2.paybackExplainFinanced': 'Financed payback tracks signing cash recovered through monthly cash flow; loan payments are included during the term.',
+    's2.noUpfrontCash': 'No upfront cash',
     's2.costProjectedSales': 'Estimated Monthly Sales (Orders × AOV)', 's2.costProduct': 'Product Cost (Sales × COGS %)', 's2.costLocation': 'Location Cost (Sales × Share % + Rent)',
-    's2.costProcessing': 'Payment Fee (Sales × Fee %)', 's2.costSoftware': 'Tech & AI (SaaS/SIM/POS + Orders × AI Fee)', 's2.costOther': 'Other Costs (Shrinkage + Maintenance + Other Fees)',
+    's2.costProcessing': 'Card Processing Fee (Sales × Card Processing %)', 's2.costSoftware': 'Tech & AI (SaaS/SIM/POS + Orders × AI Fee)', 's2.costOther': 'Other Costs (Shrinkage + Maintenance + Other Fees)',
     's2.costTotal': 'Total Operating Costs (Sum of Costs)', 's2.costNetProfit': 'Monthly Net Profit (Sales − Costs)', 's2.currentProfit': 'Current Machine Monthly Net Profit', 's2.projectedProfit': 'Estimated HAHA Monthly Net Profit',
     's2.dDaily': 'Daily Orders (÷30)',
     's2.dAov': 'Avg Order Value (Sales ÷ Orders)',
@@ -2208,7 +2213,7 @@ const STR = {
     's2.secBd': 'Review each estimated sales driver with the operator. Product variety, stock availability, and payment convenience affect orders; multi-item baskets affect average order value.',
     's2.resetUp': 'Reset to Site Defaults',
     's2.up1t': '01 · Product Variety', 's2.up1d': 'A broader assortment may support additional transactions and contribute to estimated sales growth (orders).',
-    's2.up2t': '02 · Multi-Item Baskets', 's2.up2d': 'Select an estimated average order value for multi-item baskets. Reference values are editable and actual results vary by location.',
+    's2.up2t': '02 · Multi-Item Baskets', 's2.up2d': 'Multi-item purchases may increase average order value.',
     's2.up3t': '03 · Product Availability', 's2.up3d': 'Improved inventory visibility may support order availability and contribute to estimated sales growth (orders).',
     's2.up4t': '04 · Payment Convenience', 's2.up4d': 'Tap-to-unlock checkout may reduce payment friction and contribute to estimated sales growth (orders).',
     's2.yes100': 'Supported', 's2.part50': 'To validate', 's2.no0': 'Not included',
@@ -2275,8 +2280,12 @@ const STR = {
     's2.kpiGain': 'Estimated Monthly Net Profit Change',
     's2.kpiStandalone': 'Estimated HAHA Standalone Payback',
     's2.kpiInc': 'Incremental Upgrade Payback',
-    's2.standalonePaybackHelp': 'Net investment ÷ estimated HAHA monthly net profit.',
-    's2.incrementalPaybackHelp': 'Net investment ÷ monthly profit increase over the current machine.',
+    's2.kpiStandaloneFinanced': 'HAHA Upfront Cash Payback',
+    's2.kpiIncFinanced': 'Incremental Cash Payback',
+    's2.standalonePaybackHelp': 'Months for HAHA’s estimated monthly net profit to recover the full cash purchase. Formula: cash purchase ÷ HAHA monthly net profit.',
+    's2.incrementalPaybackHelp': 'Months for added monthly net profit versus the current machine to recover the full cash purchase. Formula: cash purchase ÷ monthly profit increase.',
+    's2.standaloneFinancedHelp': 'Months to recover cash paid at signing (down payment + document fee). During the loan term, monthly HAHA net profit is reduced by the payment; after payoff, full HAHA net profit counts. This is not the loan payoff date.',
+    's2.incrementalFinancedHelp': 'Months to recover cash paid at signing (down payment + document fee). During the loan term, cash after payment is reduced by current-machine profit; after payoff, the monthly profit increase counts. This is not the loan payoff date.',
     's2.reportProfitContext': 'Current machine: {current}/mo · HAHA: {haha}/mo',
     's2.kpi3yr': 'Estimated 3-Year Net Change',
     's2.kpi3yrSub': '36-month estimated profit change less investment and financing cost',
@@ -2311,7 +2320,7 @@ const STR = {
     's2.logicInvestment': 'Net Investment = Final Equipment Price + Included Freight + Installation + Removal − Trade-In Credit. MSRP is shown for reference; the editable Final Equipment Price is used in the calculation.',
     's2.logicFinance': 'Down Payment = Net Investment × Down Payment %. Principal = Net Investment − Down Payment. Monthly Payment is amortized using the principal, APR, and term (at 0% APR: Principal ÷ Term). The Documentation Fee is paid at signing and is not included in the loan principal. Estimated Cash After Payment = Estimated HAHA Monthly Net Profit − Monthly Payment. Estimated Cash Difference vs. Current Machine = Estimated Cash After Payment − Current Machine Monthly Net Profit.',
     's2.logicCosts': 'Estimated HAHA Monthly Net Profit = Estimated Sales − COGS − Site Fee − Processing − Shrinkage − AI Fee − Fixed Monthly Costs. COGS = Estimated Sales × COGS %. Processing = Estimated Sales × HAHA processing rate. Shrinkage = Estimated Sales × Shrinkage %. AI Fee = Estimated Orders × AI fee per order. Fixed costs include fixed site rent, SaaS, SIM, POS, Maintenance Reserve, Other / Restocking, and each additional monthly cost entered above.',
-    's2.logicReturns': 'Estimated Monthly Net Profit Change = HAHA Estimated Monthly Net Profit − Current Machine Monthly Net Profit. Estimated Upgrade Payback = Net Investment ÷ Estimated Monthly Net Profit Change, when both the investment and monthly profit change are positive. If monthly profit change is zero or negative, or net investment is unavailable, no payback time is shown.',
+    's2.logicReturns': 'Monthly Net Profit Change = HAHA estimated monthly net profit − current-machine monthly net profit. Cash purchase: standalone payback = full cash investment ÷ HAHA monthly net profit; incremental payback = full cash investment ÷ monthly profit increase. Financing: payback measures recovery of cash due at signing (down payment + document fee). During the loan term, monthly cash after payment counts (incremental payback also subtracts current-machine profit); after payoff, full HAHA net profit or the monthly profit increase counts. This is cash recovery timing, not the loan payoff date. If the relevant cash flow stays nonpositive, payback is unavailable.',
     's2.logicZeroStress': 'Zero-Growth Profit applies the HAHA cost structure to current sales and current orders with no growth. For each growth scenario, Sales = Current Sales + (Estimated Sales − Current Sales) × Growth Realization; Orders = Current Orders + (Estimated Orders − Current Orders) × Growth Realization. The 100%, 80%, and 60% levels apply to estimated growth above the current baseline, not to total estimated sales. Estimated scenario profit then subtracts variable costs, fixed monthly costs, and per-order AI fees.',
     's2.logicVerdict': 'The business assessment considers estimated monthly net profit change, estimated upgrade payback, and current operating assumptions. When financing is selected, estimated cash after payment is also considered. Use the result as a discussion aid and verify the underlying assumptions.',
 
@@ -2319,6 +2328,8 @@ const STR = {
     'r2.gain': 'Estimated Monthly Net Profit Change',
     'r2.standalone': 'Estimated HAHA Standalone Payback',
     'r2.inc': 'Estimated Upgrade Payback',
+    'r2.currentProfit': 'Current Machine Monthly Net Profit',
+    'r2.projectedProfit': 'Estimated HAHA Monthly Net Profit',
     'r2.threeYr': 'Estimated 3-Year Net Change',
     'r2.netInv': 'Net Investment',
     'r2.model': 'Selected Model',
@@ -2338,7 +2349,7 @@ const STR = {
     'rep.install': 'Installation',
     'rep.removal': 'Removal',
 
-    'vReason.gain': 'Estimated monthly net profit is {delta} higher than the current machine. Estimated Upgrade Payback: {inc}.',
+    'vReason.gain': 'Estimated monthly net profit is {delta} higher than the current machine. {paybackLabel}: {inc}.',
     'vReason.fin': 'Estimated HAHA monthly net profit is {profit}; after the estimated monthly payment of {pmt}, estimated monthly cash is {cash} ({vsOld} vs. the current machine).',
     'vReason.downside': 'At 60% realization of estimated growth, estimated monthly net profit is {down}.',
     'vReason.neg': 'Under the current assumptions, estimated monthly profit does not exceed current-machine profit.',
@@ -2624,9 +2635,11 @@ const STR = {
     's2.projectedCosts': '预计月运营成本', 'rep.monthlyAmount': '月金额', 'rep.assumption': '假设 / 客单价',
     's2.projectedNetProfit': '预计月净利润',
     's2.paybackUnavailable': '按当前假设无法回收',
-    's2.paybackExplain': '通过升级后每月增加的利润，预计需要多长时间收回升级投资。',
+    's2.paybackExplain': '回本周期表示按所选现金流收回现金投资所需的时间。',
+    's2.paybackExplainFinanced': '分期回本按签约时已付现金计算，分期期内的月现金流已扣除月供。',
+    's2.noUpfrontCash': '无签约现金支出',
     's2.costProjectedSales': '预计月销售额（月订单 × 客单价）', 's2.costProduct': '商品成本（销售额 × COGS率）', 's2.costLocation': '场地费用（销售额 × 分成率 + 月租）',
-    's2.costProcessing': '支付手续费（销售额 × 费率）', 's2.costSoftware': '软件等费用（SaaS/SIM/POS + 订单 × AI单价）', 's2.costOther': '其他成本（货损 + 维护 + 其他费用）',
+    's2.costProcessing': '刷卡手续费（销售额 × 刷卡手续费率）', 's2.costSoftware': '软件等费用（SaaS/SIM/POS + 订单 × AI单价）', 's2.costOther': '其他成本（货损 + 维护 + 其他费用）',
     's2.costTotal': '运营成本合计（成本项相加）', 's2.costNetProfit': '月净利润（销售额 − 总成本）', 's2.currentProfit': '现有设备月净利润', 's2.projectedProfit': 'HAHA 预计月净利润',
     's2.dDaily': '日均订单数 (÷30)',
     's2.dAov': '平均客单价 (月销售额 ÷ 月订单数)',
@@ -2659,7 +2672,7 @@ const STR = {
     's2.secBd': '与运营商逐项核对预计增长因素。商品种类、库存可得性和支付便利性影响订单量；多件购买影响平均客单价。',
     's2.resetUp': '恢复点位默认增幅',
     's2.up1t': '01 · 商品种类', 's2.up1d': '更丰富的商品组合可能带来更多订单，并对预计销售额增长产生贡献（订单数）。',
-    's2.up2t': '02 · 多件购买', 's2.up2d': '便捷的开门自取体验可能提升客单价，并对预计销售额增长产生贡献（客单价）。',
+    's2.up2t': '02 · 多件购买', 's2.up2d': '多件购买可能提升平均客单价。',
     's2.up3t': '03 · 商品供应情况', 's2.up3d': '改善库存可视性可能减少缺货，并支持预计订单量增长。',
     's2.up4t': '04 · 支付便利性', 's2.up4d': '便捷的刷卡或移动支付体验可能减少支付阻力，并支持预计订单量增长。',
     's2.yes100': '有依据', 's2.part50': '待验证', 's2.no0': '不纳入',
@@ -2725,8 +2738,12 @@ const STR = {
     's2.kpiGain': '预计月净利润增量',
     's2.kpiStandalone': 'HAHA 单机预计回本周期',
     's2.kpiInc': '增量升级回本周期',
-    's2.standalonePaybackHelp': '净投资 ÷ HAHA 预计月净利润。',
-    's2.incrementalPaybackHelp': '净投资 ÷ 相比现有设备增加的月净利润。',
+    's2.kpiStandaloneFinanced': 'HAHA 签约现金回收期',
+    's2.kpiIncFinanced': '增量签约现金回收期',
+    's2.standalonePaybackHelp': '按 HAHA 预计月净利润收回全部全款投资所需的月份。公式：全款投资 ÷ HAHA 月净利润。',
+    's2.incrementalPaybackHelp': '按相比现有设备增加的月净利润收回全部全款投资所需的月份。公式：全款投资 ÷ 月利润增量。',
+    's2.standaloneFinancedHelp': '收回签约时已付现金（首付 + 签约手续费）所需的月份。分期期内按扣除月供后的 HAHA 月净利润累计；结清后按完整 HAHA 月净利润累计。这不代表贷款结清时间。',
+    's2.incrementalFinancedHelp': '收回签约时已付现金（首付 + 签约手续费）所需的月份。分期期内按扣除月供、再扣除现有设备月净利润后的现金变化累计；结清后按月利润增量累计。这不代表贷款结清时间。',
     's2.reportProfitContext': '现有设备：{current}/月 · HAHA：{haha}/月',
     's2.kpi3yr': '预计三年净变化',
     's2.kpi3yrSub': '36 个月预计利润变化扣除净投资与融资成本',
@@ -2764,7 +2781,7 @@ const STR = {
     's2.logicInvestment': '净投资额 = 最终成交价 + 已勾选运费 + 安装费 + 拆除费 − 旧机抵扣。MSRP 仅作参考，实际投资计算使用可编辑的最终成交价。',
     's2.logicFinance': '首付 = 净投资额 × 首付比例；贷款本金 = 净投资额 − 首付。月供根据本金、年化利率和期数按等额本息计算（0% 年利率时：本金 ÷ 期数）。签约手续费在签约时支付，不计入贷款本金。扣除月供后的预计现金 = HAHA 预计月净利润 − 月供。相较现有设备的预计现金变化 = 扣除月供后的预计现金 − 现有设备月净利润。',
     's2.logicCosts': 'HAHA 预计月净利润 = 预测销售额 − 商品成本 − 场地费 − 支付手续费 − 货损 − AI 识别费 − 固定月成本。商品成本 = 预测销售额 × 商品成本率；支付手续费 = 预测销售额 × HAHA 支付费率；货损 = 预测销售额 × 货损率；AI 识别费 = 预计订单数 × 单笔 AI 识别费。固定月成本包括固定场地租金、SaaS、SIM、POS、维修准备金、其他 / 补货运营成本，以及用户额外添加的所有月度成本。',
-    's2.logicReturns': '预计月净利润增量 = HAHA 预计月净利润 − 现有设备月净利润。预计升级投资回收期 = 净投资额 ÷ 预计月净利润增量；只有净投资额和月利润增量均大于零时才显示。若利润增量小于或等于零，或没有有效净投资额，则不显示回收月份。',
+    's2.logicReturns': '月净利润增量 = HAHA 预计月净利润 − 现有设备月净利润。全款：单机回本期 = 全部现金投资 ÷ HAHA 月净利润；增量回本期 = 全部现金投资 ÷ 月利润增量。分期：计算签约时已付现金（首付 + 签约手续费）的回收时间。分期期内按扣月供后的月现金流累计（增量回本还要扣除现有设备月净利润）；结清后按 HAHA 月净利润或月利润增量累计。该时间表示现金回收，不代表贷款结清时间。若对应现金流始终不为正，则无法回本。',
     's2.logicZeroStress': '零增长利润是将 HAHA 的成本结构应用于当前销售额和当前订单数，假设销售额没有增长。各增长实现情景以当前销售额和订单数为基线，按预计增长增量的 100%、80%、60% 测算；各情景客单价 = 销售额 ÷ 订单数，预计利润再扣除变动成本率、固定月成本和单笔 AI 识别费。',
     's2.logicVerdict': '业务评估综合考虑预计月净利润增量、预计升级投资回收期和当前经营假设。选择融资时，也会考虑扣除月供后的预计现金。请将结果作为讨论参考，并核实底层假设。',
 
@@ -2772,6 +2789,8 @@ const STR = {
     'r2.gain': '预计月净利润变化',
     'r2.standalone': 'HAHA 单机预计回本周期',
     'r2.inc': '预计升级投资回收期',
+    'r2.currentProfit': '现有设备月净利润',
+    'r2.projectedProfit': 'HAHA 预计月净利润',
     'r2.threeYr': '预计三年净变化',
     'r2.netInv': '净投资额',
     'r2.model': '当前所选机型',
@@ -2791,7 +2810,7 @@ const STR = {
     'rep.install': '安装费',
     'rep.removal': '拆除费',
 
-    'vReason.gain': 'HAHA 预计月净利润比现有设备增加 {delta}。预计升级投资回收期：{inc}。',
+    'vReason.gain': 'HAHA 预计月净利润比现有设备增加 {delta}。{paybackLabel}：{inc}。',
     'vReason.fin': 'HAHA 预计月净利润为 {profit}；扣除每月预计月供 {pmt} 后，预计月现金为 {cash}（相较现有设备 {vsOld}）。',
     'vReason.downside': '在预计增长实现率为 60% 的情景下，预计月净利润为 {down}。',
     'vReason.neg': '按当前假设，预计月利润尚未高于现有设备月利润。',
@@ -2900,6 +2919,29 @@ function num(v) {
 }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function round1(v) { return Math.round(v * 10) / 10; }
+
+function cashRecoveryMonths(initialCash, duringTermCash, termMonths, afterTermCash) {
+  const initial = Math.max(0, num(initialCash));
+  const term = Math.max(0, Math.round(num(termMonths)));
+  const during = num(duringTermCash);
+  const after = num(afterTermCash);
+  if (initial <= 0) return 0;
+
+  if (during > 0) {
+    const monthsDuringTerm = initial / during;
+    if (monthsDuringTerm <= term) return monthsDuringTerm;
+  }
+
+  const remainingAfterTerm = initial - during * term;
+  return after > 0 ? term + remainingAfterTerm / after : Infinity;
+}
+
+function paybackText(m, months) {
+  if (!m.hasData) return '—';
+  if (!Number.isFinite(months)) return t('s2.paybackUnavailable');
+  if (m.finance.cashDueAtSigning <= 0) return t('s2.noUpfrontCash');
+  return monthsFmt(months);
+}
 
 function interestPaidWithin(principal, aprPct, months, horizon) {
   const p = Math.max(0, num(principal));
@@ -3104,6 +3146,13 @@ function compute(p) {
   const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfit;
+  const paybackTermMonths = financed ? finMonths : 0;
+  const standaloneCashPayback = cashDueAtSigning <= 0
+    ? 0
+    : cashRecoveryMonths(cashDueAtSigning, financed ? cashAfter : 0, paybackTermMonths, hahaProfit);
+  const incrementalCashPayback = cashDueAtSigning <= 0
+    ? 0
+    : cashRecoveryMonths(cashDueAtSigning, financed ? vsOldCash : 0, paybackTermMonths, delta);
   const selfFunding = financed && payment > 0 && hahaProfit >= payment && delta > 0 && vsOldCash >= 0;
   const financingCost36 = financed ? interestPaidWithin(principal, apr, finMonths, 36) + docFee : 0;
   const threeYearNet = delta * 36 - investment - financingCost36;
@@ -3161,7 +3210,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, basketStatus, projectedAov, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, selfFunding },
+    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, standaloneCashPayback, incrementalCashPayback, selfFunding },
     stress,
     verdict,
     viable,
@@ -3374,7 +3423,8 @@ function buildDecisionBullets(m) {
   if (m.hasData && m.invest.delta > 0) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
-      inc: m.invest.total > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')
+      paybackLabel: t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'),
+      inc: paybackText(m, m.finance.incrementalCashPayback)
     }));
     if (m.finance.enabled && m.finance.payment > 0) {
       list.push(t('vReason.fin', {
@@ -4145,7 +4195,12 @@ function renderStep2(p) {
     ? FREIGHT_FEE : p.invest.freightAmount;
   const extraCosts = Array.isArray(h.extraCosts) ? h.extraCosts : [];
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
-  const infoTip = (label, helpKey) => `<details class="info-tip"><summary aria-label="${esc(label)}">?</summary><div class="info-tip-content" role="tooltip">${esc(t(helpKey))}</div></details>`;
+  let helpTipId = 0;
+  const infoTip = (label, helpKey, linkUrl) => {
+    const id = `step2-help-${++helpTipId}`;
+    const link = linkUrl ? ` <a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a>` : '';
+    return `<span class="info-tip"><button type="button" class="info-tip-trigger" aria-label="${esc(label)}" aria-describedby="${id}">?</button><span class="info-tip-content" id="${id}" role="tooltip">${esc(t(helpKey))}${link}</span></span>`;
+  };
 
   const upliftItems = [
     { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety' },
@@ -4306,7 +4361,7 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource') : ''}</h4>${item.k === 'basket' ? '' : `<p>${esc(t(item.d))}</p>`}</div>
+                    <div><h4>${esc(t(item.t))}${item.k === 'basket' ? infoTip(t(item.t), 's2.basketSource', 'https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/') : ''}</h4><p>${esc(t(item.d))}</p></div>
 
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
@@ -4453,6 +4508,10 @@ function renderStep2(p) {
               <div class="derived-item"><span>${esc(t('s2.projectedNetProfit'))}</span><strong data-out="projectedNetProfit">—</strong></div>
               <div class="derived-item"><span>${esc(t('s2.cashAfter'))}</span><strong data-out="finCashAfter">—</strong></div>
             </div>
+            <div class="derived-bar finance-paybacks">
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiStandaloneFinanced'))}${infoTip(t('s2.kpiStandaloneFinanced'), 's2.standaloneFinancedHelp')}</span><strong data-out="finStandalonePayback">—</strong></div>
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
+            </div>
           </div>
           ${calcLogic('s2.logicFinance')}
         </div>
@@ -4470,11 +4529,11 @@ function renderStep2(p) {
               <strong data-out="kpiGain">—</strong>
             </div>
             <div class="kpi-box">
-              <span class="derived-label-tip">${esc(t('s2.kpiStandalone'))}${infoTip(t('s2.kpiStandalone'), 's2.standalonePaybackHelp')}</span>
+              <span class="derived-label-tip">${esc(t(f.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}${infoTip(t(f.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'), f.enabled ? 's2.standaloneFinancedHelp' : 's2.standalonePaybackHelp')}</span>
               <strong data-out="kpiStandalone">—</strong>
             </div>
             <div class="kpi-box">
-              <span class="derived-label-tip">${esc(t('s2.kpiInc'))}${infoTip(t('s2.kpiInc'), 's2.incrementalPaybackHelp')}</span>
+              <span class="derived-label-tip">${esc(t(f.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}${infoTip(t(f.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'), f.enabled ? 's2.incrementalFinancedHelp' : 's2.incrementalPaybackHelp')}</span>
               <strong data-out="kpiInc">—</strong>
             </div>
           </div>
@@ -4575,8 +4634,8 @@ function reportDocumentHtml(p, m) {
         </div>
         <div class="rep-stat-row">
           <div class="rep-stat"><span>${esc(t('s2.kpiGain'))}</span><strong>${m.hasData ? signedMoney(m.invest.delta, 0) + t('rep.perMonth') : '—'}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.kpiStandalone'))}</span><strong>${m.hasData && m.invest.total > 0 && m.haha.profit > 0 ? esc(monthsFmt(m.invest.standalonePayback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
-          <div class="rep-stat"><span>${esc(t('s2.kpiInc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
+          <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(paybackText(m, m.finance.standaloneCashPayback))}</strong></div>
+          <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(paybackText(m, m.finance.incrementalCashPayback))}</strong></div>
         </div>
         <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
@@ -4789,15 +4848,17 @@ function syncOutputs() {
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
-      cashStandalonePayback: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
-      cashIncrementalPayback: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
+      cashStandalonePayback: paybackText(m, m.finance.standaloneCashPayback),
+      cashIncrementalPayback: paybackText(m, m.finance.incrementalCashPayback),
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
       projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
       finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
+      finStandalonePayback: paybackText(m, m.finance.standaloneCashPayback),
+      finIncrementalPayback: paybackText(m, m.finance.incrementalCashPayback),
 
       kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
-      kpiInc: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
-      kpiStandalone: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
+      kpiInc: paybackText(m, m.finance.incrementalCashPayback),
+      kpiStandalone: paybackText(m, m.finance.standaloneCashPayback),
       zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
       zeroText: t('s2.zeroText', {
         v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
@@ -4948,8 +5009,8 @@ function syncOutputs() {
           <div class="rail-div"></div>
           <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
-          <div class="rail-row"><span>${esc(t('r2.inc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
-          <div class="rail-note">${esc(t('s2.paybackExplain'))}</div>
+          <div class="rail-row"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(paybackText(m, m.finance.incrementalCashPayback))}</strong></div>
+          <div class="rail-note">${esc(t(m.finance.enabled ? 's2.paybackExplainFinanced' : 's2.paybackExplain'))}</div>
         </div>
       `;
     }

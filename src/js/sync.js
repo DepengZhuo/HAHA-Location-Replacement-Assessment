@@ -78,15 +78,17 @@ function syncOutputs() {
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
-      cashStandalonePayback: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
-      cashIncrementalPayback: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
+      cashStandalonePayback: paybackText(m, m.finance.standaloneCashPayback),
+      cashIncrementalPayback: paybackText(m, m.finance.incrementalCashPayback),
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
       projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
       finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
+      finStandalonePayback: paybackText(m, m.finance.standaloneCashPayback),
+      finIncrementalPayback: paybackText(m, m.finance.incrementalCashPayback),
 
       kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
-      kpiInc: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
-      kpiStandalone: m.hasData ? (m.invest.total > 0 && m.haha.profit > 0 ? monthsFmt(m.invest.standalonePayback) : t('s2.paybackUnavailable')) : '—',
+      kpiInc: paybackText(m, m.finance.incrementalCashPayback),
+      kpiStandalone: paybackText(m, m.finance.standaloneCashPayback),
       zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
       zeroText: t('s2.zeroText', {
         v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
@@ -237,8 +239,8 @@ function syncOutputs() {
           <div class="rail-div"></div>
           <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
           <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
-          <div class="rail-row"><span>${esc(t('r2.inc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
-          <div class="rail-note">${esc(t('s2.paybackExplain'))}</div>
+          <div class="rail-row"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(paybackText(m, m.finance.incrementalCashPayback))}</strong></div>
+          <div class="rail-note">${esc(t(m.finance.enabled ? 's2.paybackExplainFinanced' : 's2.paybackExplain'))}</div>
         </div>
       `;
     }
