@@ -45,9 +45,10 @@ function syncOutputs() {
   /* STEP 02 LIVE OUTPUTS */
   if (app.view === 'step2') {
     const out = {
-      dAov: m.hasData ? money(m.old.aov, 2) : '—',
       dDaily: m.old.monthlyOrders > 0 ? nf(m.old.dailyOrders, 1) + t('common.perDay') : '—',
-      dMargin: m.old.sales > 0 ? pct(m.old.margin, 1) : '—',
+      dProfit: m.old.profitComplete ? money(m.old.profit, 0) + t('common.perMonth') : t('s2.profitIncomplete'),
+      dMargin: m.old.margin !== null ? pct(m.old.margin, 1) : '—',
+      basketActualAov: m.old.aov > 0 ? money(m.old.aov, 2) : '—',
       modelReason: m.invest.recFrozen
         ? (m.invest.recLowVolume
           ? t('s2.recFrozenLow', { orders: nf(m.invest.recDailyOrders, 1) })
@@ -73,11 +74,14 @@ function syncOutputs() {
       upRevVariety: '+' + money(m.growth.varietyRev, 0) + t('common.perMonth'),
       upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
       upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
-      projSales: m.hasData ? money(m.haha.sales, 0) + t('common.perMonth') : '—',
-      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 1) + '%' : '—',
+      projSales: m.hasData ? money(m.haha.sales, 2) + t('common.perMonth') : '—',
+      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 3) + '%' : '—',
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
+      financeTotalInvestment: m.hasData ? money(m.finance.totalInvestment, 0) : '—',
+      amountFinanced: m.hasData ? money(m.finance.amountFinanced, 0) : '—',
+      totalInterest: m.hasData ? money(m.finance.totalInterest, 2) : '—',
       cashStandalonePayback: paybackText(m, m.finance.standaloneCashPayback),
       cashIncrementalPayback: paybackText(m, m.finance.incrementalCashPayback),
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
@@ -101,14 +105,17 @@ function syncOutputs() {
       if (out[k] !== undefined) el.textContent = out[k];
     });
 
-    // Keep estimated orders visibly synchronized with Sales and Estimated AOV.
-    if (p.baseline.ordersEstimated) {
-      const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
-      if (ordersInput) ordersInput.value = m.old.monthlyOrders;
+    // Keep the two linked baseline inputs visually in sync without stealing
+    // focus from the field the user is currently editing.
+    const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
+    if (ordersInput && document.activeElement !== ordersInput) {
+      ordersInput.value = m.old.monthlyOrders > 0 ? m.old.monthlyOrders : '';
     }
     const aovInput = $('[data-bind="baseline.actualAov"]');
-    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.actualAov;
-    ['supported','toValidate','notIncluded'].forEach(k => { const input = $(`[data-bind="uplift.basketAov.${k}"]`); if (input && document.activeElement !== input) input.value = p.uplift.basketAov[k]; });
+    if (aovInput && document.activeElement !== aovInput) {
+      aovInput.value = m.old.aov > 0 ? m.old.aov : '';
+    }
+    ['supported','toValidate'].forEach(k => { const input = $(`[data-bind="uplift.basketAov.${k}"]`); if (input && document.activeElement !== input) input.value = p.uplift.basketAov[k]; });
     const finalPriceInput = $('[data-bind="invest.finalPrice"]');
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
@@ -128,9 +135,7 @@ function syncOutputs() {
       basketSupported: p.uplift.basket.accept === 'yes',
       basketToValidate: p.uplift.basket.accept === 'partial',
       basketNotIncluded: p.uplift.basket.accept === 'no',
-      hiddenRepairRisk: m.hiddenRepairRisk,
-      ordersEstimated: !!p.baseline.ordersEstimated,
-      ordersActual: !p.baseline.ordersEstimated
+      hiddenRepairRisk: m.hiddenRepairRisk
     };
     $$('[data-show]').forEach(el => {
       const k = el.dataset.show;
@@ -157,10 +162,10 @@ function syncOutputs() {
       const rows = [
         ['s2.costProjectedSales', m.haha.sales], ['s2.costProduct', m.haha.cogs],
         ['s2.costLocation', m.haha.siteFee], ['s2.costProcessing', m.haha.processing],
-        ['s2.costSoftware', Math.max(0, num(p.haha.saas)) + Math.max(0, num(p.haha.sim)) + Math.max(0, num(p.haha.pos)) + m.haha.ai],
-        ['s2.costOther', m.haha.shrinkage + Math.max(0, num(p.haha.maintenance)) + Math.max(0, num(p.haha.other)) + m.haha.extraCostTotal]
+        ['s2.costSoftware', m.haha.software],
+        ['s2.costOther', m.haha.otherCost]
       ];
-      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 2) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.costNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
     }
 
     /* Comparison table */
@@ -184,21 +189,38 @@ function syncOutputs() {
     /* Stress test table */
     const stHost = $('[data-out-html="stressTable"]');
     if (stHost) {
+      const stressProfitHeader = m.finance.enabled ? t('s2.cashAfter') : t('rep.profit');
+      const stressDeltaHeader = m.finance.enabled ? t('s2.stressIncrementalCashFlow') : t('rep.delta');
       stHost.innerHTML = `
         <table class="table">
-          <thead><tr><th>%</th><th class="r">${esc(t('rep.profit'))}</th><th class="r">${esc(t('rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(stressDeltaHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
           <tbody>
             ${m.stress.map(st => `
               <tr>
                 <td>${nf(st.scale * 100, 0)}%</td>
-                <td class="r">${m.hasData ? money(st.profit, 0) : '—'}</td>
-                <td class="r ${st.delta >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(st.delta, 0) : '—'}</td>
-                <td class="r">${m.hasData && st.delta > 0 && m.invest.total > 0 ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
+                <td class="r">${m.hasData ? money(m.finance.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td>
+                <td class="r ${(m.finance.enabled ? st.incrementalCashFlow : st.delta) >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.finance.enabled ? st.incrementalCashFlow : st.delta, 0) : '—'}</td>
+                <td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
       `;
+    }
+
+    /* Break-even growth: only the required sales growth is presented. */
+    const beHost = $('[data-out-html="breakEvenHost"]');
+    if (beHost) {
+      const beLine = (title, result) => {
+        if (!result) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t('s2.beNotApplicable'))}</span></div>`;
+        if (!result.achievable) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable'))}</span></div>`;
+        const alreadyMet = result.requiredSalesGrowthPct <= 0.0001;
+        return `<div class="be-item"><strong>${esc(title)}</strong>
+          <div class="be-sales-result"><div><span>${esc(t('s2.beSales'))}</span><b>${pct(result.requiredSalesGrowthPct, 1)}</b></div></div>
+          ${alreadyMet ? `<small class="be-note">${esc(t('s2.beAlreadyMet'))}</small>` : ''}
+        </div>`;
+      };
+      beHost.innerHTML = `<div class="break-even-grid">${beLine(t('s2.beOperating'), m.breakEven.operating)}${m.finance.enabled ? beLine(t('s2.beCashFlow'), m.breakEven.cashFlow) : ''}</div>`;
     }
 
     /* Decision Verdict Box */

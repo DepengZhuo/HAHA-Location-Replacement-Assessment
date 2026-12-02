@@ -58,23 +58,21 @@ function renderStep2(p) {
               </div>
             </div>
             <div class="field">
-              <label>${esc(t('s2.mOrders'))}</label>
-              <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
+              <label>${esc(t('s2.mOrders'))}${infoTip(t('s2.mOrders'), 's2.mOrdersHelp')}</label>
+              <input type="number" min="0" step="1" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
             </div>
             <div class="field">
-              <label>${esc(t('s2.actualAov'))}</label>
-              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="baseline.actualAov" value="${esc(b.actualAov)}"></div>
+              <label>${esc(t('s2.actualAov'))}${infoTip(t('s2.actualAov'), 's2.aovHelp')}</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" class="has-prefix" min="0.01" step="0.01" data-bind="baseline.actualAov" value="${esc(b.actualAov)}">
+              </div>
             </div>
           </div>
-          <div class="order-estimate-control">
-            <span class="order-mode" data-show="ordersEstimated">${esc(t('s2.ordersUsingEstimate'))}</span>
-            <span class="order-mode" data-show="ordersActual">${esc(t('s2.ordersUsingActual'))}</span>
-          </div>
-
           <div class="derived-bar">
-            <div class="derived-item"><span>${esc(t('s2.dDaily'))}</span><strong data-out="dDaily">—</strong></div>
-            <div class="derived-item"><span>${esc(t('s2.dAov'))}</span><strong data-out="dAov">—</strong></div>
-            <div class="derived-item"><span>${esc(t('s2.dMargin'))}</span><strong data-out="dMargin">—</strong></div>
+            <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dDaily'))}${infoTip(t('s2.dDaily'), 's2.dDailyHelp')}</span><strong data-out="dDaily">—</strong></div>
+            <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dProfit'))}${infoTip(t('s2.dProfit'), 's2.dProfitHelp')}</span><strong data-out="dProfit">—</strong></div>
+            <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.dMargin'))}${infoTip(t('s2.dMargin'), 's2.dMarginHelp')}</span><strong data-out="dMargin">—</strong></div>
           </div>
           ${calcLogic('s2.logicBaseline')}
 
@@ -82,7 +80,7 @@ function renderStep2(p) {
 
           <!-- 3 Mutually Exclusive Profit Mode Tabs -->
           <div class="field" style="margin-bottom:12px">
-            <label>${esc(t('s2.profitLabel'))}</label>
+            <label>${esc(t('s2.profitLabel'))}${infoTip(t('s2.profitLabel'), 's2.profitModeHelp')}</label>
             <div class="seg block" data-seg-group="baseline.profitMode">
               <button type="button" class="${b.profitMode === 'actual' ? 'on' : ''}" data-set="baseline.profitMode" data-value="actual">${esc(t('s2.pmActual'))}</button>
               <button type="button" class="${b.profitMode === 'margin' ? 'on' : ''}" data-set="baseline.profitMode" data-value="margin">${esc(t('s2.pmMargin'))}</button>
@@ -174,7 +172,7 @@ function renderStep2(p) {
         <!-- CARD B: Client-Agreed Growth Uplift -->
         <div class="panel">
           <div class="panel-head">
-            <div><h3>${esc(t('s2.secB'))}</h3><p>${esc(t('s2.secBd'))}</p></div>
+            <div><h3>${esc(t('s2.secB'))}${infoTip(t('s2.secB'), 's2.growthOverlapHelp')}</h3><p>${esc(t('s2.secBd'))}</p></div>
             <button type="button" class="button button-outline button-small" data-action="resetUplift">${esc(t('s2.resetUp'))}</button>
           </div>
           <div class="uplift-grid">
@@ -195,7 +193,7 @@ function renderStep2(p) {
                     <div class="basket-aov-options">
                       <label data-show="basketSupported">${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
                       <label data-show="basketToValidate">${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
-                      <label data-show="basketNotIncluded">${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
+                      <label data-show="basketNotIncluded">${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><output class="readonly-value" data-out="basketActualAov">—</output></div></label>
                     </div>
                   ` : `<div class="uplift-foot">
                     <div class="input-wrap" style="width:94px"><input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}"><span class="unit">%</span></div>
@@ -250,7 +248,7 @@ function renderStep2(p) {
         <!-- CARD D: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
-            <div><h3>${esc(t('s2.secD'))}</h3><p>${esc(t('s2.secDd'))}</p></div>
+            <div><h3>${esc(t('s2.secD'))}${infoTip(t('s2.secD'), 's2.investmentPaybackHelp')}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
               <span class="step-tag">D</span>
@@ -320,9 +318,15 @@ function renderStep2(p) {
           <div class="hidden" data-show="finEnabled">
             <div class="form-grid-4">
               <div class="field"><label>${esc(t('s2.down'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" max="100" step="1" data-bind="invest.finance.downPct" value="${esc(f.downPct)}"><span class="unit">%</span></div></div>
-              <div class="field"><label>${esc(t('s2.term'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="1" max="24" step="1" data-bind="invest.finance.term" value="${esc(f.term)}"><span class="unit">${esc(t('common.mo'))}</span></div><span class="field-hint">${esc(t('s2.termHint'))}</span></div>
+              <div class="field"><label>${esc(t('s2.term'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="1" max="60" step="1" data-bind="invest.finance.term" value="${esc(f.term)}"><span class="unit">${esc(t('common.mo'))}</span></div><span class="field-hint">${esc(t('s2.termHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.apr'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="invest.finance.apr" value="${esc(f.apr)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.aprHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.docFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="10" data-bind="invest.finance.docFee" value="${esc(f.docFee)}"></div><span class="field-hint">${esc(t('s2.docFeeHint'))}</span></div>
+            </div>
+            <div class="derived-bar finance-results">
+              <div class="derived-item"><span>${esc(t('s2.totalProjectCost'))}</span><strong data-out="cashPurchase">—</strong></div>
+              <div class="derived-item"><span>${esc(t('s2.financeTotalInvestment'))}</span><strong data-out="financeTotalInvestment">—</strong></div>
+              <div class="derived-item"><span>${esc(t('s2.amountFinanced'))}</span><strong data-out="amountFinanced">—</strong></div>
+              <div class="derived-item"><span>${esc(t('s2.totalInterest'))}</span><strong data-out="totalInterest">—</strong></div>
             </div>
             <div class="derived-bar finance-results">
               <div class="derived-item"><span>${esc(t('s2.cashSigning'))}</span><strong data-out="cashSigning">—</strong></div>
@@ -362,6 +366,12 @@ function renderStep2(p) {
 
           <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
           <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
+
+          <div class="break-even-panel">
+            <div class="panel-head"><div><h4>${esc(t('s2.beTitle'))}${infoTip(t('s2.beTitle'), 's2.breakEvenHelp')}</h4></div></div>
+            <div data-out-html="breakEvenHost"></div>
+          </div>
+          ${calcLogic('s2.logicBreakEven')}
           ${calcLogic('s2.logicReturns')}
 
 

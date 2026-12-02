@@ -11,20 +11,60 @@ function num(v) {
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function round1(v) { return Math.round(v * 10) / 10; }
 
+/* Monthly Sales is the fixed anchor. Monthly Orders and Actual AOV are the
+   two linked fields:
+   - editing AOV       -> Monthly Orders = round(Monthly Sales ÷ AOV)
+   - editing Orders    -> Actual AOV    = round2(Monthly Sales ÷ Orders)
+   - editing Sales     -> keep the last-edited field fixed and recalculate
+                          the other one.
+   Orders are rounded to whole units because they represent counts; AOV keeps
+   two decimals. */
+function syncBaselineAov(p, source) {
+  if (!p || !p.baseline) return;
+  const b = p.baseline;
+  if (!['aov', 'orders'].includes(b.aovSource)) b.aovSource = 'aov';
+
+  const sales = Math.max(0, num(b.monthlySales));
+  const aov = Math.max(0, num(b.actualAov));
+  const orders = Math.max(0, num(b.monthlyOrders));
+
+  if (source === 'aov') {
+    b.aovSource = 'aov';
+    b.monthlyOrders = sales > 0 && aov > 0 ? Math.round(sales / aov) : 0;
+  } else if (source === 'orders') {
+    b.aovSource = 'orders';
+    if (sales > 0 && orders > 0) b.actualAov = round2(sales / orders);
+  } else if (source === 'sales') {
+    if (b.aovSource === 'orders' && orders > 0 && sales > 0) {
+      b.actualAov = round2(sales / orders);
+    } else if (aov > 0) {
+      b.aovSource = 'aov';
+      b.monthlyOrders = sales > 0 ? Math.round(sales / aov) : 0;
+    } else if (orders > 0 && sales > 0) {
+      b.aovSource = 'orders';
+      b.actualAov = round2(sales / orders);
+    } else {
+      b.monthlyOrders = 0;
+    }
+  }
+
+  if (p.uplift && p.uplift.basketAov) {
+    p.uplift.basketAov.notIncluded = Math.max(0, num(b.actualAov));
+  }
+}
+
 function cashRecoveryMonths(initialCash, duringTermCash, termMonths, afterTermCash) {
   const initial = Math.max(0, num(initialCash));
   const term = Math.max(0, Math.round(num(termMonths)));
   const during = num(duringTermCash);
   const after = num(afterTermCash);
   if (initial <= 0) return 0;
-
   if (during > 0) {
-    const monthsDuringTerm = initial / during;
+    const monthsDuringTerm = Math.ceil(initial / during - 1e-9);
     if (monthsDuringTerm <= term) return monthsDuringTerm;
   }
-
-  const remainingAfterTerm = initial - during * term;
-  return after > 0 ? term + remainingAfterTerm / after : Infinity;
+  const remainingAfterTerm = Math.max(0, initial - during * term);
+  return after > 0 ? term + Math.ceil(remainingAfterTerm / after - 1e-9) : Infinity;
 }
 
 function paybackText(m, months) {
@@ -96,11 +136,14 @@ function compute(p) {
   /* 2. Single-Source Sales Baseline (30-day backend basis) */
   const b = p.baseline;
   const oldSales = Math.max(0, num(b.monthlySales));
-  const oldMonthlyOrders = Math.max(0, num(b.monthlyOrders));
-  const oldEstimatedAov = Math.max(0.01, num(b.estimatedAov) || 2.5);
-  const oldOrdersEstimated = !!b.ordersEstimated;
-  const oldDailyOrders = oldMonthlyOrders / 30;
-  const oldAov = Math.max(0, num(b.actualAov));
+  const storedOrders = Math.max(0, num(b.monthlyOrders));
+  const storedAov = Math.max(0, num(b.actualAov));
+  // Monthly Orders and Actual AOV are linked fields maintained by
+  // syncBaselineAov()/normalization. Compute uses the stored values directly:
+  // a cleared field stays incomplete instead of silently inventing a value.
+  const oldAov = storedAov;
+  const oldMonthlyOrders = storedOrders;
+  const oldDailyOrders = oldMonthlyOrders > 0 ? oldMonthlyOrders / 30 : 0;
 
   // Growth recommendation quadrant: current monthly sales + Step 1 score.
   const highRev = oldSales >= REVENUE_LINE;
@@ -120,19 +163,35 @@ function compute(p) {
     other: Math.max(0, num(b.other))
   };
 
-  let oldProfit = 0;
-  let oldCost = 0;
+  let oldProfitCalc = 0;
+  let oldCostCalc = 0;
+  let profitComplete = true;
+  const provided = value => value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value));
+  const within = (value, min, max) => provided(value) && Number(value) >= min && Number(value) <= max;
   if (b.profitMode === 'actual') {
-    oldProfit = num(b.actualProfit);
-    oldCost = oldSales - oldProfit;
+    profitComplete = provided(b.actualProfit);
+    oldProfitCalc = profitComplete ? num(b.actualProfit) : 0;
+    oldCostCalc = oldSales - oldProfitCalc;
   } else if (b.profitMode === 'detail') {
-    oldCost = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader + oldDetail.platform + oldDetail.maintenance + oldDetail.other;
-    oldProfit = oldSales - oldCost;
+    const detailInputsComplete = within(b.cogsRate, 0, 100) && within(b.cashlessShare, 0, 100) &&
+      within(b.cardFee, 0, 100) && within(b.readerFee, 0, Infinity) && within(b.platform, 0, Infinity) &&
+      within(b.maintenance, 0, Infinity) && within(b.other, 0, Infinity) &&
+      ['share', 'rent', 'combo', 'none'].includes(p.site.deal) &&
+      ((p.site.deal !== 'share' && p.site.deal !== 'combo') || within(p.site.share, 0, 100)) &&
+      ((p.site.deal !== 'rent' && p.site.deal !== 'combo') || within(p.site.rent, 0, Infinity));
+    profitComplete = detailInputsComplete;
+    oldCostCalc = oldDetail.cogs + oldDetail.commission + oldDetail.processing + oldDetail.reader + oldDetail.platform + oldDetail.maintenance + oldDetail.other;
+    oldProfitCalc = oldSales - oldCostCalc;
+  } else if (b.profitMode === 'margin') {
+    profitComplete = within(b.estMarginPct, 0, 100);
+    oldProfitCalc = profitComplete ? oldSales * clamp(num(b.estMarginPct), 0, 100) / 100 : 0;
+    oldCostCalc = oldSales - oldProfitCalc;
   } else {
-    oldProfit = oldSales * clamp(num(b.estMarginPct), 0, 100) / 100;
-    oldCost = oldSales - oldProfit;
+    profitComplete = false;
   }
-  const oldMargin = oldSales > 0 ? (oldProfit / oldSales) * 100 : 0;
+  const oldProfit = profitComplete ? oldProfitCalc : null;
+  const oldCost = profitComplete ? oldCostCalc : null;
+  const oldMargin = profitComplete && oldSales > 0 ? (oldProfitCalc / oldSales) * 100 : null;
 
   /* 4. Growth assumptions */
   const up = p.uplift;
@@ -144,7 +203,7 @@ function compute(p) {
   const orderPct = orderRaw;
   const basketValues = up.basketAov || {};
   const basketStatus = up.basket.accept === 'yes' ? 'supported' : up.basket.accept === 'partial' ? 'toValidate' : 'notIncluded';
-  const projectedAov = basketStatus === 'notIncluded' ? oldAov : Math.max(0, num(basketValues[basketStatus]));
+  const projectedAov = basketStatus === 'notIncluded' ? oldAov : Math.max(oldAov, Math.max(0, num(basketValues[basketStatus])));
 
   const hahaMonthlyOrders = oldMonthlyOrders * (1 + orderPct / 100);
   const hahaDailyOrders = hahaMonthlyOrders / 30;
@@ -156,7 +215,10 @@ function compute(p) {
   const paymentRev = (pPct / 100) * oldSales;
   const basketRev  = basketStatus === 'notIncluded' ? 0 : hahaMonthlyOrders * (hahaAov - oldAov);
   const totalRevenueGrowth = hahaSales - oldSales;
-  const totalRevenueGrowthPct = oldSales > 0 ? (totalRevenueGrowth / oldSales) * 100 : 0;
+  const aovGrowthPct = oldAov > 0 ? ((projectedAov / oldAov) - 1) * 100 : 0;
+  const totalRevenueGrowthPct = oldSales > 0 && oldAov > 0
+    ? ((1 + orderPct / 100) * (projectedAov / oldAov) - 1) * 100
+    : 0;
   const appliedPct = {
     variety: vPct,
     stock: sPct,
@@ -184,6 +246,10 @@ function compute(p) {
   const extraCostTotal = extraCosts.reduce((sum, item) => sum + Math.max(0, num(item && item.amount)), 0);
   const hahaFixed = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
   const hahaAi = hahaMonthlyOrders * aiPerOrder;
+  // Display buckets are computed here once so the live page and the report do
+  // not each rebuild the cost composition.
+  const hahaSoftware = Math.max(0, num(h.saas)) + Math.max(0, num(h.sim)) + Math.max(0, num(h.pos)) + hahaAi;
+  const hahaOtherCost = hahaShrinkage + Math.max(0, num(h.maintenance)) + Math.max(0, num(h.other)) + extraCostTotal;
 
   const hahaCost = hahaCogs + hahaSiteFee + hahaProcessing + hahaShrinkage + hahaFixed + hahaAi;
   const hahaProfit = hahaSales - hahaCost;
@@ -217,57 +283,123 @@ function compute(p) {
   const tradeIn = Math.max(0, num(p.invest.tradeIn));
   const investment = Math.max(0, equipment + freight + install + removal - tradeIn);
 
-  const delta = hahaProfit - oldProfit;
+  const delta = hahaProfit - oldProfitCalc;
   const annualDelta = delta * 12;
-  const payback = delta > 0 ? investment / delta : Infinity;
+  const cashPayback = delta > 0 ? investment / delta : Infinity;
   const standalonePayback = hahaProfit > 0 ? investment / hahaProfit : Infinity;
 
   /* 7. Financing (CRITICAL: docFee ONLY at signing, NEVER inside principal) */
   const f = p.invest.finance;
-  const financed = !!(f.enabled && investment > 0);
+  const financed = !!f.enabled;
   const down = investment * clamp(num(f.downPct), 0, 100) / 100;
   const docFee = Math.max(0, num(f.docFee));
   const principal = Math.max(0, investment - down);
-  const finMonths = clamp(Math.round(num(f.term) || 12), 1, 24);
+  const finMonths = clamp(Math.round(num(f.term) || 12), 1, 60);
   const apr = Math.max(0, num(f.apr));
   const payment = amortize(principal, apr, finMonths);
   const cashDueAtSigning = financed ? (down + docFee) : investment;
-  const totalPaid = financed ? (payment * finMonths + down + docFee) : investment;
+  const totalPaid = financed ? (investment + payment * finMonths - principal + docFee) : investment;
   const totalInterest = financed ? Math.max(0, payment * finMonths - principal) : 0;
+  const financeTotalInvestment = financed ? investment + totalInterest + docFee : investment;
   const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
-  const vsOldCash = cashAfter - oldProfit;
+  const vsOldCash = cashAfter - oldProfitCalc;
+  const monthlyIncrementalCashFlow = delta - (financed ? payment : 0);
   const paybackTermMonths = financed ? finMonths : 0;
-  const standaloneCashPayback = cashDueAtSigning <= 0
-    ? 0
-    : cashRecoveryMonths(cashDueAtSigning, financed ? cashAfter : 0, paybackTermMonths, hahaProfit);
-  const incrementalCashPayback = cashDueAtSigning <= 0
-    ? 0
-    : cashRecoveryMonths(cashDueAtSigning, financed ? vsOldCash : 0, paybackTermMonths, delta);
+  const standaloneCashPayback = !profitComplete || hahaProfit <= 0 ? Infinity : financed
+    ? cashRecoveryMonths(cashDueAtSigning, cashAfter, paybackTermMonths, hahaProfit)
+    : (hahaProfit > 0 ? investment / hahaProfit : Infinity);
+  const incrementalCashPayback = !profitComplete || delta <= 0 ? Infinity : financed
+    ? (monthlyIncrementalCashFlow > 0 ? cashRecoveryMonths(cashDueAtSigning, monthlyIncrementalCashFlow, paybackTermMonths, delta) : Infinity)
+    : cashPayback;
+  const payback = financed ? incrementalCashPayback : cashPayback;
   const selfFunding = financed && payment > 0 && hahaProfit >= payment && delta > 0 && vsOldCash >= 0;
   const financingCost36 = financed ? interestPaidWithin(principal, apr, finMonths, 36) + docFee : 0;
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
-  /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
+  /* 8. Break-even growth: scale the currently selected order and basket
+     assumptions until HAHA profit reaches the target. Only the resulting
+     required sales growth is exposed; required order/AOV growth are not
+     separate outputs in the final presentation. */
+  function breakEvenFor(targetProfit) {
+    if (!profitComplete || !(oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0)) {
+      return { achievable: false, reason: 'noData' };
+    }
+    const target = Number(targetProfit);
+    if (!Number.isFinite(target)) return { achievable: false, reason: 'noData' };
+
+    const orderRate = orderPct / 100;
+    const aovDelta = projectedAov - oldAov;
+    const atScale = scale => {
+      const orders = oldMonthlyOrders * (1 + orderRate * scale);
+      const aov = oldAov + aovDelta * scale;
+      const sales = orders * aov;
+      const profit = sales * (1 - varRateSum) - fixedTotal - orders * aiPerOrder;
+      return {
+        sales,
+        profit,
+        salesGrowthPct: oldSales > 0 ? (sales / oldSales - 1) * 100 : 0
+      };
+    };
+
+    const start = atScale(0);
+    if (start.profit >= target) {
+      return { achievable: true, requiredSalesGrowthPct: 0, sales: start.sales, profit: start.profit };
+    }
+    if (orderRate <= 0 && aovDelta <= 0) return { achievable: false, reason: 'noGrowth' };
+
+    let high = 1;
+    let highResult = atScale(high);
+    let guard = 0;
+    while (highResult.profit < target && high < 1e6 && guard++ < 40) {
+      high *= 2;
+      highResult = atScale(high);
+    }
+    if (highResult.profit < target) return { achievable: false, reason: 'unreachable' };
+
+    let low = 0;
+    for (let i = 0; i < 80; i++) {
+      const mid = (low + high) / 2;
+      if (atScale(mid).profit >= target) high = mid; else low = mid;
+    }
+    const result = atScale(high);
+    return {
+      achievable: true,
+      requiredSalesGrowthPct: Math.max(0, result.salesGrowthPct),
+      sales: result.sales,
+      profit: result.profit
+    };
+  }
+  const breakEvenOperating = breakEvenFor(oldProfitCalc);
+  const breakEvenCashFlow = financed ? breakEvenFor(oldProfitCalc + payment) : null;
+
+  /* 9. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = oldSales + (hahaSales - oldSales) * scale;
     const sOrders = oldMonthlyOrders + (hahaMonthlyOrders - oldMonthlyOrders) * scale;
     const sProfit = sSales - (sSales * varRateSum) - fixedTotal - (sOrders * aiPerOrder);
-    const sDelta = sProfit - oldProfit;
+    const sDelta = sProfit - oldProfitCalc;
+    const sCashAfterPayment = sProfit - (financed ? payment : 0);
+    const sIncrementalCashFlow = sDelta - (financed ? payment : 0);
+    const sPayback = financed
+      ? (sIncrementalCashFlow > 0 ? cashRecoveryMonths(cashDueAtSigning, sIncrementalCashFlow, paybackTermMonths, sDelta) : Infinity)
+      : (sDelta > 0 ? investment / sDelta : Infinity);
     return {
       scale,
       sales: sSales,
       profit: sProfit,
       delta: sDelta,
-      payback: sDelta > 0 ? investment / sDelta : Infinity,
-      coverage: payment > 0 ? sProfit / payment : Infinity
+      payback: sPayback,
+      coverage: payment > 0 ? sProfit / payment : Infinity,
+      cashAfterPayment: sCashAfterPayment,
+      incrementalCashFlow: sIncrementalCashFlow
     };
   });
 
-  /* 9. Business Viability Verdict (No internal A/B grade jargon) */
-  const hasData = oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0 && (b.profitMode !== 'actual' || (b.actualProfit !== '' && b.actualProfit !== null && b.actualProfit !== undefined));
-  const relGain = oldProfit > 0 ? delta / oldProfit : (delta >= 200 ? 1 : 0);
+  /* 10. Business Viability Verdict (No internal A/B grade jargon) */
+  const hasData = oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0 && profitComplete;
+  const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
     if (payback <= 24 && relGain >= 0.2 && (!financed || (coverage >= 1.5 && vsOldCash >= 0))) verdict = 'strong';
@@ -276,17 +408,18 @@ function compute(p) {
   }
   const viable = verdict === 'strong' || verdict === 'positive';
 
-  /* 10. Warnings */
+  /* 11. Warnings */
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
-  if (financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
-  if (financed && vsOldCash < 0) warnings.push({ level: 'warn', code: 'cashBelowOld' });
+  if (hasData && financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(0) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });
-  if (oldProfit > oldSales && oldSales > 0) warnings.push({ level: 'warn', code: 'profitExceedsSales' });
-  if (oldProfit < 0) warnings.push({ level: 'warn', code: 'negativeOldProfit' });
+  if (hasData && financed && monthlyIncrementalCashFlow < 0) warnings.push({ level: 'warn', code: 'financeCashFlowNegative' });
+  if (hasData && financed && cashAfter < 0) warnings.push({ level: 'warn', code: 'financeCashAfterNegative' });
+  if (profitComplete && oldProfitCalc > oldSales && oldSales > 0) warnings.push({ level: 'warn', code: 'profitExceedsSales' });
+  if (profitComplete && oldProfitCalc < 0) warnings.push({ level: 'warn', code: 'negativeOldProfit' });
 
   return {
     hasData,
@@ -297,11 +430,12 @@ function compute(p) {
     rationale,
     siteTerms,
     hahaTerms,
-    old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, estimatedAov: oldEstimatedAov, siteFee: oldSiteFee, profit: oldProfit, cost: oldCost, margin: oldMargin, detail: oldDetail, ordersEstimated: oldOrdersEstimated },
-    growth: { orderRaw, orderPct, basketStatus, projectedAov, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
-    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
-    invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, standaloneCashPayback, incrementalCashPayback, selfFunding },
+    old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, siteFee: oldSiteFee, profit: oldProfit, profitComplete, cost: oldCost, margin: oldMargin, detail: oldDetail },
+    growth: { orderRaw, orderPct, basketStatus, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
+    haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
+    invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
+    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standaloneCashPayback, incrementalCashPayback, selfFunding },
+    breakEven: { operating: breakEvenOperating, cashFlow: breakEvenCashFlow },
     stress,
     verdict,
     viable,
@@ -325,7 +459,7 @@ function syncUpliftBase(p, force) {
     keys.every(k => p.uplift[k].accept === 'no' && num(p.uplift[k].pct) === 0 && !p.uplift[k].custom);
   if (legacyZeroDefault) keys.forEach(k => { p.uplift[k].accept = 'partial'; });
 
-  const refresh = !!force || !p.uplift.initialized || Number(p.uplift._baseQ) !== q || legacyZeroDefault;
+  const refresh = !!force || !p.uplift.initialized || Number(p.uplift._baseQ) !== q || legacyZeroDefault || Number(p.uplift._matrixVersion) !== UPLIFT_MATRIX_VERSION;
 
   if (force) {
     keys.forEach(k => {
@@ -345,6 +479,7 @@ function syncUpliftBase(p, force) {
   }
 
   p.uplift._baseQ = q;
+  p.uplift._matrixVersion = UPLIFT_MATRIX_VERSION;
   p.uplift.initialized = true;
   return refresh || !!force;
 }
@@ -371,11 +506,14 @@ function validateStep2(p) {
   const missing = [];
 
   if (!(num(b.monthlySales) > 0)) missing.push('monthlySales');
+  // Monthly Orders and Actual AOV are linked through Monthly Sales; both must
+  // have a usable value before the financial model is considered complete.
+  if (!(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
   if (!(num(b.actualAov) > 0)) missing.push('actualAov');
-  if (!b.ordersEstimated && !(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
   if (!['actual', 'margin', 'detail'].includes(b.profitMode)) missing.push('profitMode');
-  if (b.profitMode === 'actual' && (b.actualProfit === '' || b.actualProfit === null || b.actualProfit === undefined)) missing.push('actualProfit');
-  if (b.profitMode === 'margin' && !(num(b.estMarginPct) >= 0 && num(b.estMarginPct) <= 100)) missing.push('estMarginPct');
+  if (b.profitMode === 'actual' && (b.actualProfit === '' || b.actualProfit === null || b.actualProfit === undefined || !Number.isFinite(Number(b.actualProfit)))) missing.push('actualProfit');
+  if (b.profitMode === 'margin' && !(Number.isFinite(Number(b.estMarginPct)) && num(b.estMarginPct) >= 0 && num(b.estMarginPct) <= 100)) missing.push('estMarginPct');
+  if (b.profitMode === 'detail' && !compute(p).old.profitComplete) missing.push('detailInputs');
 
   if (!['share', 'rent', 'combo', 'none'].includes(p.site.deal)) missing.push('siteDeal');
   if ((p.site.deal === 'share' || p.site.deal === 'combo') && !(num(p.site.share) >= 0 && num(p.site.share) <= 100)) missing.push('siteShare');
@@ -385,7 +523,7 @@ function validateStep2(p) {
 
   if (f.enabled) {
     if (!(num(f.downPct) >= 0 && num(f.downPct) <= 100)) missing.push('downPct');
-    if (!(num(f.term) >= 1 && num(f.term) <= 24)) missing.push('term');
+    if (!(num(f.term) >= 1 && num(f.term) <= 60)) missing.push('term');
     if (!(num(f.apr) >= 0)) missing.push('apr');
     if (!(num(f.docFee) >= 0)) missing.push('docFee');
   }

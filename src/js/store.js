@@ -98,29 +98,49 @@ function normalizeProject(raw) {
   });
 
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
-  p.baseline.estimatedAov = raw.baseline && raw.baseline.estimatedAov !== undefined
-    ? Math.max(0.01, num(p.baseline.estimatedAov) || 2.5)
-    : 2.5;
-  p.baseline.actualAov = raw.baseline && raw.baseline.actualAov !== undefined
-    ? Math.max(0, num(raw.baseline.actualAov))
-    : (num(p.baseline.monthlyOrders) > 0 && num(p.baseline.monthlySales) > 0 ? num(p.baseline.monthlySales) / num(p.baseline.monthlyOrders) : Math.max(0, num(p.baseline.estimatedAov) || 2.5));
-  // Projects without an entered order count start in estimate mode. Preserve
-  // actual order data and the user's explicit mode whenever a value exists.
-  const hasEnteredOrders = p.baseline.monthlyOrders !== '' && p.baseline.monthlyOrders !== null && p.baseline.monthlyOrders !== undefined;
-  p.baseline.ordersEstimated = !hasEnteredOrders || (
-    !!raw.baseline && typeof raw.baseline.ordersEstimated === 'boolean'
-      ? raw.baseline.ordersEstimated
-      : false
-  );
-  if (p.baseline.ordersEstimated && num(p.baseline.monthlyOrders) <= 0 && num(p.baseline.monthlySales) > 0) {
-    p.baseline.monthlyOrders = Math.round(num(p.baseline.monthlySales) / p.baseline.estimatedAov);
+  const rawBaseline = raw.baseline || {};
+  // Legacy estimate-mode metadata is retained for backup compatibility only.
+  p.baseline.estimatedAov = rawBaseline.estimatedAov !== undefined
+    ? Math.max(0.01, num(p.baseline.estimatedAov) || 2)
+    : 2;
+  p.baseline.ordersEstimated = false;
+
+  // Monthly Sales is the fixed anchor. Normalize Monthly Orders and Actual AOV
+  // so imported projects keep their last-edited field and derive the other one.
+  const sales = Math.max(0, num(p.baseline.monthlySales));
+  let orders = Math.max(0, num(p.baseline.monthlyOrders));
+  let aov = Math.max(0, num(p.baseline.actualAov));
+  let aovSource = ['aov', 'orders'].includes(rawBaseline.aovSource)
+    ? rawBaseline.aovSource
+    : (Math.max(0, num(rawBaseline.actualAov)) > 0 ? 'aov' : (Math.max(0, num(rawBaseline.monthlyOrders)) > 0 ? 'orders' : 'aov'));
+  if (sales > 0) {
+    if (aovSource === 'orders' && orders > 0) {
+      aov = round2(sales / orders);
+    } else if (aov > 0) {
+      orders = Math.round(sales / aov);
+    } else if (orders > 0) {
+      aov = round2(sales / orders);
+      aovSource = 'orders';
+    } else {
+      aov = 1.57;
+      orders = Math.round(sales / aov);
+      aovSource = 'aov';
+    }
   }
-  p.baseline.maintenance = Math.max(0, num(p.baseline.maintenance));
+  p.baseline.monthlyOrders = orders > 0 ? orders : '';
+  p.baseline.actualAov = aov > 0 ? aov : 1.57;
+  p.baseline.aovSource = aovSource;
+  if (!['actual', 'margin', 'detail'].includes(p.baseline.profitMode)) p.baseline.profitMode = 'actual';
+  p.baseline.maintenance = p.baseline.maintenance === '' || p.baseline.maintenance === null || p.baseline.maintenance === undefined
+    ? '' : Math.max(0, num(p.baseline.maintenance));
   p.site = Object.assign({}, base.site, raw.site);
+  if (!['share', 'rent', 'combo', 'none'].includes(p.site.deal)) p.site.deal = base.site.deal;
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
   p.uplift.basketAov = Object.assign({}, base.uplift.basketAov, raw.uplift && raw.uplift.basketAov);
   p.uplift.basketAovCustom = Object.assign({}, base.uplift.basketAovCustom, raw.uplift && raw.uplift.basketAovCustom);
-  p.uplift.basketAov.notIncluded = p.uplift.basketAovCustom.notIncluded ? Math.max(0, num(p.uplift.basketAov.notIncluded)) : p.baseline.actualAov;
+  // Not Included always mirrors the computed current AOV; it is not an input.
+  p.uplift.basketAovCustom.notIncluded = false;
+  p.uplift.basketAov.notIncluded = p.baseline.actualAov;
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
     p.uplift[k] = Object.assign({}, base.uplift[k], raw.uplift && raw.uplift[k]);
     if (!['yes', 'partial', 'no', ''].includes(p.uplift[k].accept)) p.uplift[k].accept = base.uplift[k].accept;
@@ -135,6 +155,7 @@ function normalizeProject(raw) {
   p.invest.finalPriceModelId = p.invest.finalPriceModelId || '';
   p.invest.freightAmount = p.invest.freightAmount === '' || p.invest.freightAmount === null || p.invest.freightAmount === undefined ? FREIGHT_FEE : Math.max(0, num(p.invest.freightAmount));
   p.invest.finance = Object.assign({}, base.invest.finance, raw.invest && raw.invest.finance);
+  if (!MODELS.some(m => m.id === p.invest.modelId)) p.invest.modelId = base.invest.modelId;
   return p;
 }
 

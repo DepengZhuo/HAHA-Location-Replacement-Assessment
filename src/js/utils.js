@@ -30,6 +30,7 @@ function signedMoney(v, d) {
   return (n >= 0 ? '+' : '-') + '$' + nf(Math.abs(n), d == null ? 0 : d);
 }
 function pct(v, d) { return nf(v, d == null ? 1 : d) + '%'; }
+function round2(v) { return Math.round((Number(v) || 0) * 100) / 100; }
 function monthsFmt(v) { return isFinite(v) ? nf(v, 1) + ' ' + t('common.mo') : t('common.noPayback'); }
 function todayStr() {
   const d = new Date();

@@ -15,6 +15,7 @@
   .topbar { padding: 0 16px; }
   .storage-warning { padding: 10px 16px; }
   .page-content { padding: 20px 16px 56px; }
+  .finance-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .form-grid, .form-grid-3, .form-grid-4, .uplift-grid, .derived-bar, .kpi-row-4, .rep-two, .rep-stat-row { grid-template-columns: 1fr; }
@@ -24,6 +25,7 @@
   .proposal-paper { padding: 22px 18px; }
   .storage-warning { flex-wrap: wrap; }
   .storage-warning .button { margin-left: 0; }
+  .finance-results, .finance-paybacks { grid-template-columns: 1fr; }
   .step-footer { flex-direction: column; align-items: stretch; }
   .step-footer .button { width: 100%; min-width: 0; }
 }
