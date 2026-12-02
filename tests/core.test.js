@@ -26,6 +26,9 @@ function validProject() {
   p.diag = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0 };
   p.baseline.monthlySales = 3000;
   p.baseline.monthlyOrders = 900;
+  p.baseline.actualAov = 3000 / 900;
+  p.uplift.basketAov.toValidate = 3000 / 900;
+  p.uplift.basketAov.notIncluded = 3000 / 900;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 600;
   return p;
@@ -43,7 +46,7 @@ test('new projects initialize tentative growth recommendations at 50%', () => {
     ['variety', 'basket', 'stock', 'payment'].map(k => p.uplift[k].accept),
     ['partial', 'partial', 'partial', 'partial']
   );
-  assert.equal(m.growth.totalRevenueGrowthPct, 10.1875);
+  assert.equal(m.growth.totalRevenueGrowthPct, 7.5, 'the To Validate AOV default equals the current AOV, so only order growth applies');
 });
 
 test('legacy zero-growth projects migrate to tentative recommendations', () => {
@@ -236,44 +239,14 @@ test('financed cash flow below old profit prevents Strong verdict', () => {
   assert.ok(m.warnings.some(w => w.code === 'cashBelowOld'));
 });
 
-test('break-even growth returns a minimum growth level or a clear capped-unavailable state', () => {
-  const p = validProject();
-  p.site.deal = 'none';
-  p.baseline.profitMode = 'actual';
-  p.baseline.actualProfit = 3500;
-  p.uplift.variety.pct = 20;
-  p.uplift.basket.pct = 10;
-  p.uplift.stock.pct = 0;
-  p.uplift.payment.pct = 0;
-  p.haha.cogsRate = 0;
-  p.haha.processing = 0;
-  p.haha.shrinkage = 0;
-  p.haha.saas = 0;
-  p.haha.sim = 0;
-  p.haha.pos = 0;
-  p.haha.maintenance = 0;
-  p.haha.other = 0;
-  p.haha.aiPerOrder = 0;
-  const m = context.compute(p);
-  assert.equal(m.breakEven.operating.achievable, true);
-  assert.ok(Math.abs(m.breakEven.operating.profit - p.baseline.actualProfit) < 1e-6);
-  assert.ok(m.breakEven.operating.orderPct <= 40);
-  assert.ok(m.breakEven.operating.aovPct <= 25);
-
-  p.uplift.variety.pct = 0;
-  p.uplift.basket.pct = 0;
-  p.baseline.actualProfit = 4000;
-  const capped = context.compute(p);
-  assert.equal(capped.breakEven.operating.achievable, false);
-  assert.equal(capped.breakEven.operating.reason, 'growthCaps');
-});
-
 test('estimated-order projects can validate without manually entered order count', () => {
   const p = validProject();
   p.baseline.monthlyOrders = 0;
   p.baseline.ordersEstimated = true;
   p.baseline.estimatedAov = 3.25;
   assert.equal(context.validateStep2(p).ok, true);
+  p.baseline.actualAov = 0;
+  assert.equal(context.validateStep2(p).ok, false, 'Actual AOV is required because the forecast uses it directly');
 });
 
 
@@ -305,6 +278,7 @@ test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
 
   assert.equal(migrated.schemaVersion, 3);
   assert.equal(migrated.baseline.estimatedAov, 2.5);
+  assert.equal(migrated.baseline.actualAov, 3);
   assert.equal(migrated.baseline.ordersEstimated, false, 'legacy actual orders remain actual');
   assert.equal(migrated.baseline.maintenance, 0);
   assert.equal(migrated.baseline.other, 75);
@@ -323,42 +297,11 @@ test('legacy v2.4 projects receive safe defaults for new v2.5 fields', () => {
   assert.equal(noOrderBaseline.baseline.monthlyOrders, 400);
 });
 
-test('financed cash-flow break-even includes the monthly payment in its target', () => {
-  const p = validProject();
-  p.site.deal = 'none';
-  p.baseline.profitMode = 'actual';
-  p.baseline.actualProfit = 400;
-  p.uplift.variety.pct = 20;
-  p.uplift.basket.pct = 10;
-  p.uplift.stock.pct = 0;
-  p.uplift.payment.pct = 0;
-  p.haha.cogsRate = 90;
-  p.haha.processing = 0;
-  p.haha.shrinkage = 0;
-  p.haha.saas = 0;
-  p.haha.sim = 0;
-  p.haha.pos = 0;
-  p.haha.maintenance = 0;
-  p.haha.other = 0;
-  p.haha.aiPerOrder = 0;
-  p.invest.modelManual = true;
-  p.invest.modelId = 'pro542';
-  p.invest.finalPrice = 600;
-  p.invest.finalPriceModelId = 'pro542';
-  p.invest.freight = false;
-  p.invest.finance = { enabled: true, downPct: 0, term: 12, apr: 0, docFee: 0 };
-  const m = context.compute(p);
-  assert.equal(m.breakEven.cashFlow.achievable, true);
-  assert.ok(Math.abs(m.breakEven.cashFlow.profit - (p.baseline.actualProfit + m.finance.payment)) < 1e-5);
-});
-
-test('loaded sample case reports zero break-even sales growth when zero-growth HAHA profit already exceeds current profit', () => {
+test('loaded sample case calculates projected monthly operating profit', () => {
   const p = context.createSampleProject();
   const m = context.compute(p);
   assert.equal(m.old.profit, 500);
   assert.ok(m.haha.zeroGrowthProfit >= m.old.profit);
-  assert.equal(m.breakEven.operating.achievable, true);
-  assert.equal(m.breakEven.operating.salesPct, 0);
 });
 
 test('startup restores saved projects after calculation helpers load', () => {
@@ -385,4 +328,125 @@ test('startup restores saved projects after calculation helpers load', () => {
   assert.equal(vm.runInContext('app.projects.length', startupContext), 1);
   assert.equal(vm.runInContext('app.projects[0].meta.locationName', startupContext), 'Saved Location');
   assert.equal(vm.runInContext('app.storageError', startupContext), false);
+});
+
+
+test('order growth is never capped and basket AOV uses editable absolute amounts', () => {
+  const p = validProject();
+  p.site.deal = 'none';
+  p.uplift.variety.pct = 60;
+  p.uplift.stock.pct = 30;
+  p.uplift.payment.pct = 20;
+  p.uplift.basket.accept = 'yes';
+  p.uplift.basketAov.supported = 4.25;
+  const m = context.compute(p);
+  assert.equal(m.growth.orderPct, 110);
+  assert.equal(m.haha.monthlyOrders, 1890);
+  assert.equal(m.haha.aov, 4.25);
+  assert.equal(m.haha.sales, 8032.5);
+  assert.equal(Object.hasOwn(m.growth, 'orderCapped'), false);
+  assert.equal(Object.hasOwn(m.growth, 'aovCapped'), false);
+});
+
+test('actual AOV default and Not Included baseline stay synchronized unless customized', () => {
+  const p = context.createBlankProject('AOV defaults');
+  assert.equal(p.baseline.actualAov, 1.57);
+  assert.equal(p.uplift.basketAov.supported, 2.45);
+  assert.equal(p.uplift.basketAov.toValidate, 2.20);
+  p.baseline.actualAov = 2.05;
+  p.uplift.basketAov.notIncluded = 2.05;
+  p.uplift.basket.accept = 'no';
+  p.baseline.monthlySales = 1570;
+  p.baseline.monthlyOrders = 1000;
+  p.baseline.profitMode = 'actual';
+  p.baseline.actualProfit = 200;
+  assert.equal(context.compute(p).growth.estimatedMonthlySalesIncrease, 0);
+  assert.equal(context.compute(p).haha.aov, 2.05);
+});
+
+test('basket monthly sales increase uses projected orders and cannot be positive below Actual AOV', () => {
+  const p = validProject();
+  p.baseline.actualAov = 1.57;
+  p.uplift.basket.accept = 'yes';
+  p.uplift.basketAov.supported = 2.45;
+  p.uplift.variety.pct = 10;
+  let m = context.compute(p);
+  assert.equal(m.growth.estimatedMonthlySalesIncrease, (m.haha.monthlyOrders) * (2.45 - 1.57));
+  p.uplift.basketAov.supported = 1.20;
+  m = context.compute(p);
+  assert.ok(m.growth.estimatedMonthlySalesIncrease < 0);
+});
+
+test('zero or missing operating growth does not invent a zero-month payback', () => {
+  const p = validProject();
+  p.baseline.actualProfit = 100000;
+  p.uplift.variety.pct = 0;
+  p.uplift.stock.pct = 0;
+  p.uplift.payment.pct = 0;
+  p.uplift.basket.accept = 'no';
+  const m = context.compute(p);
+  assert.ok(m.invest.delta <= 0);
+  assert.equal(m.invest.payback, Infinity);
+  p.baseline.monthlyOrders = 0;
+  assert.equal(context.compute(p).hasData, false);
+});
+
+
+test('assessment and report present profit-first bilingual fields without removed modules', () => {
+  const renderContext = { console, Math, Date, isFinite, Number, String, parseFloat,
+    app: { lang: 'en', costExpanded: true },
+    num: value => { const n = Number.parseFloat(value); return Number.isFinite(n) ? n : 0; },
+    stepMissingText: () => '', buildDecisionBullets: () => [], buildConsultativeNextSteps: () => [] };
+  vm.createContext(renderContext);
+  for (const file of ['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, `../src/js/${file}`), 'utf8'), renderContext);
+  }
+  renderContext.project = renderContext.createSampleProject();
+  renderContext.model = renderContext.compute(renderContext.project);
+  let page = vm.runInContext('renderStep2(project)', renderContext);
+  assert.ok(page.indexOf('C. HAHA Operating Costs') < page.indexOf('D. Machine Recommendation'));
+  assert.match(page, /baseline\.actualAov/);
+  assert.match(page, /uplift\.basketAov\.supported/);
+  assert.match(page, /Projected Monthly Net Profit/);
+  assert.doesNotMatch(page, /Break-even Growth Estimate|36-Month Projected Cumulative Cash Flow|AOV Growth Percentage|aovCapped/);
+  const report = vm.runInContext('reportDocumentHtml(project, model)', renderContext);
+  assert.match(report, /Projected Monthly Operating Costs/);
+  assert.match(report, /Estimated Monthly Sales Increase/);
+  assert.match(report, /2026 Micropayment Trends Report/);
+  assert.doesNotMatch(report, /Break-even Growth Estimate|36-Month Projected Cumulative Cash Flow|coverage/);
+  renderContext.project.invest.finance.enabled = true;
+  const financedReport = vm.runInContext('reportDocumentHtml(project, compute(project))', renderContext);
+  assert.match(financedReport, /Cash Due at Signing/);
+  assert.match(financedReport, /Cash After Monthly Payment/);
+  assert.match(financedReport, /Projected Monthly Net Profit/);
+  assert.doesNotMatch(financedReport, /coverage/);
+  renderContext.app.lang = 'zh';
+  page = vm.runInContext('renderStep2(project)', renderContext);
+  assert.match(page, /HAHA 运营成本/);
+  assert.match(page, /预计月净利润/);
+});
+
+test('import normalization preserves edited basket AOV references and the Actual AOV default', () => {
+  const saved = new Map();
+  const localStorage = { setItem(key, value){ saved.set(key, String(value)); }, getItem(key){ return saved.has(key) ? saved.get(key) : null; }, removeItem(key){ saved.delete(key); } };
+  const storeContext = { console, Math, Date, isFinite, Number, String, parseFloat,
+    num: value => { const n = Number.parseFloat(value); return Number.isFinite(n) ? n : 0; },
+    window: { localStorage } };
+  vm.createContext(storeContext);
+  for (const file of ['config.js', 'utils.js', 'store.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, `../src/js/${file}`), 'utf8'), storeContext);
+  }
+  const normalized = storeContext.normalizeProject({
+    meta: { locationName: 'Imported' },
+    baseline: { monthlySales: 1570, monthlyOrders: 1000, actualAov: 1.57, estimatedAov: 1.57 },
+    uplift: { basketAov: { supported: 2.8, toValidate: 2.15, notIncluded: 1.57 }, basketAovCustom: { supported: true, toValidate: true, notIncluded: false } }
+  });
+  assert.equal(normalized.baseline.actualAov, 1.57);
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized.uplift.basketAov)), { supported: 2.8, toValidate: 2.15, notIncluded: 1.57 });
+  assert.equal(normalized.uplift.basketAovCustom.supported, true);
+  vm.runInContext('app.projects = [projectToSave]; app.activeId = projectToSave.id', Object.assign(storeContext, { projectToSave: normalized }));
+  assert.equal(storeContext.saveState(), true);
+  const persisted = JSON.parse(saved.get('haha_replace_v22_projects'));
+  assert.equal(persisted[0].uplift.basketAov.supported, 2.8);
+  assert.equal(storeContext.exportAllPayload().projects[0].baseline.actualAov, 1.57);
 });

@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -175,7 +175,7 @@ document.addEventListener('click', e => {
     const p = getActiveProject();
     if (p) {
       syncUpliftBase(p, true);
-      ['variety', 'basket', 'stock', 'payment'].forEach(k => {
+      ['variety', 'stock', 'payment'].forEach(k => {
         const inp = $(`[data-bind="uplift.${k}.pct"]`);
         if (inp) inp.value = p.uplift[k].pct;
         const grp = $(`[data-seg-group="uplift.${k}.accept"]`);
@@ -256,22 +256,18 @@ document.addEventListener('input', e => {
   setPath(p, path, val);
   if (path === 'baseline.monthlyOrders') {
     p.baseline.ordersEstimated = false;
-    const sales = Math.max(0, num(p.baseline.monthlySales));
-    const orders = Math.max(0, num(p.baseline.monthlyOrders));
-    if (sales > 0 && orders > 0) p.baseline.estimatedAov = sales / orders;
   }
   if (path === 'invest.finalPrice') p.invest.finalPriceModelId = p.invest.modelManual ? p.invest.modelId : compute(p).invest.effectiveModelId;
+  if (path === 'baseline.actualAov' && !p.uplift.basketAovCustom.notIncluded) p.uplift.basketAov.notIncluded = Math.max(0, num(p.baseline.actualAov));
+  if (/^uplift\.basketAov\.(supported|toValidate|notIncluded)$/.test(path)) p.uplift.basketAovCustom[path.split('.')[2]] = true;
   if (path === 'baseline.monthlySales' && p.baseline.ordersEstimated) {
     p.baseline.ordersEstimated = true;
-    const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+    const estimatedAov = Math.max(0.01, num(p.baseline.actualAov) || 1.57);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
     if (ordersInput) ordersInput.value = p.baseline.monthlyOrders;
-  } else if (path === 'baseline.monthlySales' && num(p.baseline.monthlyOrders) > 0) {
-    p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.monthlySales) / num(p.baseline.monthlyOrders));
-  } else if (path === 'baseline.estimatedAov') {
-    p.baseline.ordersEstimated = true;
-    const estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+  } else if (path === 'baseline.actualAov' && p.baseline.ordersEstimated) {
+    const estimatedAov = Math.max(0.01, num(p.baseline.actualAov) || 1.57);
     p.baseline.monthlyOrders = num(p.baseline.monthlySales) > 0 ? Math.round(num(p.baseline.monthlySales) / estimatedAov) : 0;
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
     if (ordersInput) ordersInput.value = p.baseline.monthlyOrders;
@@ -281,7 +277,7 @@ document.addEventListener('input', e => {
   }
 
   // Clear a model-specific deal price when automatic recommendation changes.
-  if (previousAutoModel && !p.invest.modelManual && ['baseline.monthlyOrders', 'baseline.monthlySales', 'baseline.estimatedAov'].includes(path)) {
+  if (previousAutoModel && !p.invest.modelManual && ['baseline.monthlyOrders', 'baseline.monthlySales', 'baseline.estimatedAov', 'baseline.actualAov'].includes(path)) {
     const nextAutoModel = compute(p).invest.effectiveModelId;
     if (nextAutoModel !== previousAutoModel) {
       p.invest.finalPrice = '';
@@ -294,7 +290,7 @@ document.addEventListener('input', e => {
   if (path === 'baseline.monthlySales' && app.view === 'step2') {
     const changed = syncUpliftBase(p, false);
     if (changed) {
-      ['variety', 'basket', 'stock', 'payment'].forEach(k => {
+      ['variety', 'stock', 'payment'].forEach(k => {
         const inp = $(`[data-bind="uplift.${k}.pct"]`);
         if (inp) inp.value = p.uplift[k].pct;
         const grp = $(`[data-seg-group="uplift.${k}.accept"]`);

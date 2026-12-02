@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -19,10 +19,10 @@ function renderStep2(p) {
   const calcLogic = key => `<details class="calc-logic"><summary>${esc(t('s2.logicTitle'))}</summary><div>${formatCalcLogic(t(key))}</div></details>`;
 
   const upliftItems = [
-    { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety', capFlag: 'orderCapped' },
-    { k: 'basket',  t: 's2.up2t', d: 's2.up2d', out: 'upRevBasket',  capFlag: 'aovCapped' },
-    { k: 'stock',   t: 's2.up3t', d: 's2.up3d', out: 'upRevStock',   capFlag: 'orderCapped' },
-    { k: 'payment', t: 's2.up4t', d: 's2.up4d', out: 'upRevPayment', capFlag: 'orderCapped' }
+    { k: 'variety', t: 's2.up1t', d: 's2.up1d', out: 'upRevVariety' },
+    { k: 'basket',  t: 's2.up2t', d: 's2.up2d', out: 'upRevBasket' },
+    { k: 'stock',   t: 's2.up3t', d: 's2.up3d', out: 'upRevStock' },
+    { k: 'payment', t: 's2.up4t', d: 's2.up4d', out: 'upRevPayment' }
   ];
 
   return `
@@ -56,9 +56,8 @@ function renderStep2(p) {
               <input type="number" min="0" step="10" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders)}">
             </div>
             <div class="field">
-              <label data-show="ordersEstimated">${esc(t('s2.estimatedAov'))}</label>
-              <label data-show="ordersActual">${esc(t('s2.actualAov'))}</label>
-              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0.01" step="0.05" data-bind="baseline.estimatedAov" value="${esc(b.estimatedAov)}"></div>
+              <label>${esc(t('s2.actualAov'))}</label>
+              <div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="baseline.actualAov" value="${esc(b.actualAov)}"></div>
             </div>
           </div>
           <div class="order-estimate-control">
@@ -178,40 +177,85 @@ function renderStep2(p) {
               return `
                 <div class="uplift-card">
                   <div class="uplift-head">
-                    <div><h4>${esc(t(item.t))}</h4><p>${esc(t(item.d))}</p></div>
-                    <span class="cap-badge hidden" data-show="${item.capFlag}">${esc(t('s2.capped'))}</span>
+                    <div><h4>${esc(t(item.t))}</h4><p>${esc(t(item.d))}</p>${item.k === 'basket' ? `<div class="field-hint basket-source-note">${esc(t('s2.basketSource'))} <a href="https://www.cantaloupe.com/resource-center/micropayment-trends-report-2026/" target="_blank" rel="noopener noreferrer">${esc(t('s2.basketReport'))}</a></div>` : ''}</div>
+
                   </div>
                   <div class="seg block" data-seg-group="uplift.${item.k}.accept">
                     <button type="button" class="${u.accept === 'yes' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="yes">${esc(t('s2.agreed'))}</button>
                     <button type="button" class="${u.accept === 'partial' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="partial">${esc(t('s2.tentative'))}</button>
                     <button type="button" class="${u.accept === 'no' ? 'on' : ''}" data-set="uplift.${item.k}.accept" data-value="no">${esc(t('s2.notAgreed'))}</button>
                   </div>
-                  <div class="uplift-foot">
-                    <div class="input-wrap" style="width:94px">
-                      <input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}">
-                      <span class="unit">%</span>
+                  ${item.k === 'basket' ? `
+                    <div class="basket-aov-options">
+                      <label>${esc(t('s2.basketSupported'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.supported" value="${esc(p.uplift.basketAov.supported)}"></div></label>
+                      <label>${esc(t('s2.basketToValidate'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.toValidate" value="${esc(p.uplift.basketAov.toValidate)}"></div></label>
+                      <label>${esc(t('s2.basketNotIncluded'))}<div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="uplift.basketAov.notIncluded" value="${esc(p.uplift.basketAov.notIncluded)}"></div></label>
                     </div>
+                    <div class="uplift-impact" data-out="upRevBasket">—</div>
+                  ` : `<div class="uplift-foot">
+                    <div class="input-wrap" style="width:94px"><input type="number" class="has-unit" min="0" step="0.5" data-bind="uplift.${item.k}.pct" value="${esc(u.pct)}"><span class="unit">%</span></div>
                     <div class="uplift-impact" data-out="${item.out}">+$0${t('common.perMonth')}</div>
-                  </div>
+                  </div>`}
                 </div>
               `;
             }).join('')}
           </div>
           <div class="derived-bar">
             <div class="derived-item"><span>${esc(t('s2.projSales'))}</span><strong data-out="projSales">—</strong></div>
-            <div class="derived-item"><span>${esc(t('s2.revUplift'))}</span><strong class="pos" data-out="revUplift">—</strong></div>
+            <div class="derived-item"><span>${esc(t('s2.revUplift'))}</span><strong data-out="revUplift">—</strong><small>${esc(t('s2.basketIncreaseOnly'))}</small></div>
+            <div class="derived-item"><span>${esc(t('s2.actualAov'))} → ${esc(t('s2.projectedAov'))}</span><strong data-out="aovCompare">—</strong></div>
             <div class="derived-item"><span>${esc(t('s2.projDaily'))}</span><strong data-out="projDaily">—</strong></div>
           </div>
           ${calcLogic('s2.logicGrowth')}
         </div>
 
-        <!-- CARD C: Machine Recommendation, Investment & Financing -->
+        <!-- CARD C: HAHA Operating Costs -->
+        <div class="panel">
+          <div class="collapse-header" data-action="toggleCost">
+            <div>
+              <h3 style="margin:0;font-size:16px;font-weight:800">${esc(t('s2.secC'))}</h3>
+              <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">${esc(t('s2.secDd'))}</p>
+            </div>
+            <div class="collapse-summary">
+              <strong data-out="hahaTotalCost">—</strong>
+              <span class="step-tag" id="costArrow">${app.costExpanded ? '▲' : '▼'}</span>
+            </div>
+          </div>
+          <div id="costBody" class="${app.costExpanded ? '' : 'hidden'}">
+            <div class="profit-breakdown" data-out-html="costBreakdown"></div>
+            <div class="divider"></div>
+            <div class="form-grid-3">
+              <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
+              <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
+              <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
+              <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
+              <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
+              <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
+              <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
+              <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
+              <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
+            </div>
+            <div class="extra-costs-wrap">
+              <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
+              ${extraCosts.map((item, index) => `
+                <div class="extra-cost-row">
+                  <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
+                  <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
+                  <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
+                </div>
+              `).join('')}
+            </div>
+            ${calcLogic('s2.logicCosts')}
+          </div>
+        </div>
+
+        <!-- CARD D: Machine Recommendation, Investment & Financing -->
         <div class="panel">
           <div class="panel-head">
-            <div><h3>${esc(t('s2.secC'))}</h3><p>${esc(t('s2.secCd'))}</p></div>
+            <div><h3>${esc(t('s2.secD'))}</h3><p>${esc(t('s2.secDd'))}</p></div>
             <div style="display:flex;align-items:center;gap:8px">
               <button type="button" class="button button-ghost button-small" data-action="autoModel">${esc(t('s2.autoModel'))}</button>
-              <span class="step-tag">C</span>
+              <span class="step-tag">D</span>
             </div>
           </div>
           <p class="field-hint" style="margin:0 0 12px">${esc(t('s2.modelBasis'))}</p>
@@ -268,10 +312,7 @@ function renderStep2(p) {
           </div>
 
           <div class="hidden" data-show="finDisabled">
-            <div class="derived-bar" style="grid-template-columns:1fr 1fr">
-              <div class="derived-item"><span>${esc(t('s2.cashSigning'))}</span><strong data-out="cashSigning">—</strong></div>
-              <div class="derived-item"><span>${esc(t('s2.kpiStandalone'))}</span><strong data-out="kpiStandalone">—</strong></div>
-            </div>
+            <div class="derived-bar"><div class="derived-item"><span>${esc(t('s2.cashPurchase'))}</span><strong data-out="cashPurchase">—</strong></div></div>
           </div>
 
           <div class="hidden" data-show="finEnabled">
@@ -281,57 +322,14 @@ function renderStep2(p) {
               <div class="field"><label>${esc(t('s2.apr'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="invest.finance.apr" value="${esc(f.apr)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.aprHint'))}</span></div>
               <div class="field"><label>${esc(t('s2.docFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="10" data-bind="invest.finance.docFee" value="${esc(f.docFee)}"></div><span class="field-hint">${esc(t('s2.docFeeHint'))}</span></div>
             </div>
-            <div class="derived-bar" style="grid-template-columns:repeat(4,1fr)">
+            <div class="derived-bar finance-results">
               <div class="derived-item"><span>${esc(t('s2.cashSigning'))}</span><strong data-out="cashSigning">—</strong></div>
               <div class="derived-item"><span>${esc(t('s2.monthlyPmt'))}</span><strong data-out="finPayment">—</strong></div>
-              <div class="derived-item"><span>${esc(t('s2.coverage'))}</span><strong data-out="finCoverage" data-tone="finCovTone">—</strong></div>
+              <div class="derived-item"><span>${esc(t('s2.projectedNetProfit'))}</span><strong data-out="projectedNetProfit">—</strong></div>
               <div class="derived-item"><span>${esc(t('s2.cashAfter'))}</span><strong data-out="finCashAfter">—</strong></div>
-            </div>
-            <div class="callout good hidden" data-show="selfFunding">
-              <div class="big">✓</div>
-              <div class="txt" data-out="selfFundText"></div>
             </div>
           </div>
           ${calcLogic('s2.logicFinance')}
-        </div>
-
-        <!-- CARD D: HAHA Operating Costs (Collapsible, Closed by Default) -->
-        <div class="panel">
-          <div class="collapse-header" data-action="toggleCost">
-            <div>
-              <h3 style="margin:0;font-size:16px;font-weight:800">${esc(t('s2.secD'))}</h3>
-              <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">${esc(t('s2.secDd'))}</p>
-            </div>
-            <div class="collapse-summary">
-              <strong data-out="hahaTotalCost">—</strong>
-              <span class="step-tag" id="costArrow">${app.costExpanded ? '▲' : '▼'}</span>
-            </div>
-          </div>
-          <div id="costBody" class="${app.costExpanded ? '' : 'hidden'}">
-            <div class="divider"></div>
-            <div class="form-grid-3">
-              <div class="field"><label>${esc(t('s2.cogs'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.5" data-bind="haha.cogsRate" value="${esc(h.cogsRate)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.cogsHint'))}</span></div>
-              <div class="field"><label>${esc(t('s2.proc'))}</label><div class="input-wrap"><input type="number" class="has-unit" step="0.05" data-bind="haha.processing" value="${esc(h.processing)}"><span class="unit">%</span></div></div>
-              <div class="field"><label>${esc(t('s2.shrink'))}</label><div class="input-wrap"><input type="number" class="has-unit" min="0" step="0.1" data-bind="haha.shrinkage" value="${esc(h.shrinkage)}"><span class="unit">%</span></div><span class="field-hint">${esc(t('s2.shrinkHint'))}</span></div>
-              <div class="field"><label>${esc(t('s2.aiFee'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="0.01" data-bind="haha.aiPerOrder" value="${esc(h.aiPerOrder)}"></div></div>
-              <div class="field"><label>${esc(t('s2.saas'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.saas" value="${esc(h.saas)}"></div></div>
-              <div class="field"><label>${esc(t('s2.sim'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.sim" value="${esc(h.sim)}"></div></div>
-              <div class="field"><label>${esc(t('s2.pos'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.pos" value="${esc(h.pos)}"></div></div>
-              <div class="field"><label>${esc(t('s2.maint'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.maintenance" value="${esc(h.maintenance)}"></div></div>
-              <div class="field"><label>${esc(t('s2.other'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.other" value="${esc(h.other)}"></div><span class="field-hint">${esc(t('s2.otherHint'))}</span></div>
-            </div>
-            <div class="extra-costs-wrap">
-              <div class="extra-costs-head"><strong>${esc(t('s2.additionalCosts'))}</strong><button type="button" class="button button-outline button-small" data-action="addExtraCost">${esc(t('s2.addCost'))}</button></div>
-              ${extraCosts.map((item, index) => `
-                <div class="extra-cost-row">
-                  <div class="field"><label>${esc(t('s2.costName'))}</label><input type="text" data-bind="haha.extraCosts.${index}.name" value="${esc(item.name)}" placeholder="${esc(t('s2.costNamePlaceholder'))}"></div>
-                  <div class="field"><label>${esc(t('s2.monthlyAmount'))}</label><div class="input-wrap"><span class="prefix">$</span><input type="number" class="has-prefix" min="0" step="1" data-bind="haha.extraCosts.${index}.amount" value="${esc(item.amount)}"></div></div>
-                  <button type="button" class="button button-danger button-small" data-action="removeExtraCost" data-index="${index}">${esc(t('s2.removeCost'))}</button>
-                </div>
-              `).join('')}
-            </div>
-            ${calcLogic('s2.logicCosts')}
-          </div>
         </div>
 
         <!-- CARD E: Before vs After, 36-Month Cash Flow & Stress Test -->
@@ -341,44 +339,22 @@ function renderStep2(p) {
             <span class="step-tag">E</span>
           </div>
 
-          <div class="kpi-row-4">
+          <div class="kpi-row-4 profit-focus">
             <div class="kpi-box dark">
               <span>${esc(t('s2.kpiGain'))}</span>
               <strong data-out="kpiGain">—</strong>
-              <small data-out="kpiAnnual">—</small>
-            </div>
-            <div class="kpi-box">
-              <span>${esc(t('s2.kpiStandalone'))}</span>
-              <strong data-out="kpiStandalone">—</strong>
-              <small>${esc(t('s2.kpiStandaloneSub'))}</small>
             </div>
             <div class="kpi-box">
               <span>${esc(t('s2.kpiInc'))}</span>
               <strong data-out="kpiInc">—</strong>
               <small>${esc(t('s2.kpiIncSub'))}</small>
             </div>
-            <div class="kpi-box">
-              <span>${esc(t('s2.kpi3yr'))}</span>
-              <strong data-out="kpi3yr">—</strong>
-              <small>${esc(t('s2.kpi3yrSub'))}</small>
-            </div>
           </div>
 
-          <div class="financial-tables-grid">
-            <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
-            <section class="financial-table-section"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
-          </div>
+          <section class="financial-table-section"><h4>${esc(t('s2.comparisonTitle'))}</h4><div class="table-wrap" data-out-html="cmpTable"></div></section>
+          <section class="financial-table-section growth-scenario"><h4>${esc(t('s2.stressTitle'))}</h4><div class="table-wrap" data-out-html="stressTable"></div></section>
           ${calcLogic('s2.logicReturns')}
 
-          <div style="margin-top:22px">
-            <strong style="font-size:14.5px;display:block;margin-bottom:6px">${esc(t('s2.chartTitle'))}</strong>
-            <div class="chart-legend">
-              <span><i style="background:#8f8f8b"></i>${esc(t('s2.legOld'))}</span>
-              <span><i style="background:#1e7e4e"></i>${esc(t('s2.legNew'))}</span>
-            </div>
-            <div id="cumChartHost"></div>
-            <div class="chart-explain">${esc(t('s2.chartExplain'))}</div>
-          </div>
 
           <div class="callout" id="zeroCallout">
             <div class="big" data-out="zeroProfit">$0</div>
@@ -392,11 +368,7 @@ function renderStep2(p) {
 
           ${calcLogic('s2.logicZeroStress')}
 
-          <div class="break-even-panel">
-            <div class="panel-head"><div><h4>${esc(t('s2.beTitle'))}</h4><p>${esc(t('s2.beSubtitle'))}</p></div></div>
-            <div data-out-html="breakEvenHost"></div>
-            ${calcLogic('s2.logicBreakEven')}
-          </div>
+
           <div class="verdict-box" data-out-html="verdictBox"></div>
           ${calcLogic('s2.logicVerdict')}
           <div class="warn-list" data-out-html="warningsHost"></div>

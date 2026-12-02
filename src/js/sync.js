@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -45,7 +45,7 @@ function syncOutputs() {
   /* STEP 02 LIVE OUTPUTS */
   if (app.view === 'step2') {
     const out = {
-      dAov: m.old.aov > 0 ? money(m.old.aov, 2) : '—',
+      dAov: m.hasData ? money(m.old.aov, 2) : '—',
       dDaily: m.old.monthlyOrders > 0 ? nf(m.old.dailyOrders, 1) + t('common.perDay') : '—',
       dMargin: m.old.sales > 0 ? pct(m.old.margin, 1) : '—',
       modelReason: m.invest.recFrozen
@@ -71,32 +71,26 @@ function syncOutputs() {
         total: money(m.haha.siteFee, 2)
       }),
       upRevVariety: '+' + money(m.growth.varietyRev, 0) + t('common.perMonth'),
-      upRevBasket:  '+' + money(m.growth.basketRev, 0) + t('common.perMonth'),
+      upRevBasket: m.hasData ? (m.growth.basketRev > 0 ? '+' : '') + money(m.growth.basketRev, 0) + t('common.perMonth') : '—',
       upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
       upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
       projSales: m.hasData ? money(m.haha.sales, 0) + t('common.perMonth') : '—',
-      revUplift: m.hasData ? '+' + pct(m.growth.totalRevenueGrowthPct, 1) + ' (+' + money(m.growth.totalRevenueGrowth, 0) + ')' : '—',
+      revUplift: m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) + t('common.perMonth') : '—',
+      aovCompare: m.hasData ? money(m.old.aov, 2) + ' → ' + money(m.haha.aov, 2) : '—',
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
+      cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
-      finCoverage: isFinite(m.finance.coverage) ? nf(m.finance.coverage, 2) + '×' : '—',
-      finCashAfter: money(m.finance.cashAfter, 0) + t('common.perMonth'),
-      selfFundText: t('s2.selfFund', {
-        cov: nf(m.finance.coverage, 2),
-        cash: money(m.finance.cashAfter, 0),
-        vsOld: signedMoney(m.finance.vsOldCash, 0),
-        term: m.finance.months
-      }),
-      hahaTotalCost: money(m.haha.cost, 0) + t('common.perMonth'),
+      projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
+      finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
+
+      hahaTotalCost: m.hasData ? money(m.haha.cost, 0) + t('common.perMonth') : '—',
       kpiGain: m.hasData ? signedMoney(m.invest.delta, 0) : '—',
-      kpiAnnual: m.hasData ? signedMoney(m.invest.annualDelta, 0) + t('common.perYear') : '—',
-      kpiStandalone: m.hasData ? monthsFmt(m.invest.standalonePayback) : '—',
-      kpiInc: m.hasData ? monthsFmt(m.invest.payback) : '—',
-      kpi3yr: m.hasData ? signedMoney(m.invest.threeYearNet, 0) : '—',
-      zeroProfit: money(m.haha.zeroGrowthProfit, 0),
+      kpiInc: m.hasData ? (m.invest.total > 0 && m.invest.delta > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')) : '—',
+      zeroProfit: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
       zeroText: t('s2.zeroText', {
-        v: money(m.haha.zeroGrowthProfit, 0),
-        gap: signedMoney(m.haha.zeroGrowthProfit - m.old.profit, 0)
+        v: m.hasData ? money(m.haha.zeroGrowthProfit, 0) : '—',
+        gap: m.hasData ? signedMoney(m.haha.zeroGrowthProfit - m.old.profit, 0) : '—'
       })
     };
 
@@ -110,8 +104,9 @@ function syncOutputs() {
       const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
       if (ordersInput) ordersInput.value = m.old.monthlyOrders;
     }
-    const aovInput = $('[data-bind="baseline.estimatedAov"]');
-    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.estimatedAov;
+    const aovInput = $('[data-bind="baseline.actualAov"]');
+    if (aovInput && document.activeElement !== aovInput) aovInput.value = p.baseline.actualAov;
+    ['supported','toValidate','notIncluded'].forEach(k => { const input = $(`[data-bind="uplift.basketAov.${k}"]`); if (input && document.activeElement !== input) input.value = p.uplift.basketAov[k]; });
     const finalPriceInput = $('[data-bind="invest.finalPrice"]');
     if (finalPriceInput && document.activeElement !== finalPriceInput) finalPriceInput.value = m.invest.equipment;
     const freightInput = $('[data-bind="invest.freightAmount"]');
@@ -126,11 +121,8 @@ function syncOutputs() {
       dealHasShare: p.site.deal === 'share' || p.site.deal === 'combo',
       dealHasRent: p.site.deal === 'rent' || p.site.deal === 'combo',
       overrideDeal: !!p.site.overrideDeal,
-      orderCapped: m.growth.orderCapped,
-      aovCapped: m.growth.aovCapped,
       finEnabled: !!p.invest.finance.enabled,
       finDisabled: !p.invest.finance.enabled,
-      selfFunding: m.finance.selfFunding,
       hiddenRepairRisk: m.hiddenRepairRisk,
       ordersEstimated: !!p.baseline.ordersEstimated,
       ordersActual: !p.baseline.ordersEstimated
@@ -140,14 +132,9 @@ function syncOutputs() {
       if (flags[k] !== undefined) el.classList.toggle('hidden', !flags[k]);
     });
 
-    const covEl = $('[data-tone="finCovTone"]');
-    if (covEl) {
-      covEl.classList.toggle('pos', m.finance.coverage >= 1.25);
-      covEl.classList.toggle('neg', m.finance.coverage < 1.25);
-    }
-
     const zc = $('#zeroCallout');
     if (zc) {
+      zc.classList.toggle('hidden', !m.hasData);
       zc.classList.toggle('good', m.haha.zeroGrowthProfit >= m.old.profit);
       zc.classList.toggle('warn', m.haha.zeroGrowthProfit < m.old.profit);
     }
@@ -160,6 +147,17 @@ function syncOutputs() {
       if (rec) rec.classList.toggle('hidden', id !== m.invest.recModelId);
     });
 
+    const costHost = $('[data-out-html="costBreakdown"]');
+    if (costHost) {
+      const rows = [
+        ['s2.costProjectedSales', m.haha.sales], ['s2.costProduct', m.haha.cogs],
+        ['s2.costLocation', m.haha.siteFee], ['s2.costProcessing', m.haha.processing],
+        ['s2.costSoftware', Math.max(0, num(p.haha.saas)) + Math.max(0, num(p.haha.sim)) + Math.max(0, num(p.haha.pos)) + m.haha.ai],
+        ['s2.costOther', m.haha.shrinkage + Math.max(0, num(p.haha.maintenance)) + Math.max(0, num(p.haha.other)) + m.haha.extraCostTotal]
+      ];
+      costHost.innerHTML = `<table class="table cost-breakdown-table"><tbody>${rows.map(([key,value], index) => `<tr><td>${esc(t(key))}</td><td class="r">${index === 0 ? (m.hasData ? money(value, 0) : '—') : (m.hasData ? '−' + money(value, 0) : '—')}</td></tr>`).join('')}<tr class="total"><td>${esc(t('s2.costTotal'))}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td></tr><tr class="primary"><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r ${m.haha.profit >= 0 ? 'pos' : 'neg'}">${m.hasData ? money(m.haha.profit, 0) : '—'}</td></tr></tbody></table>`;
+    }
+
     /* Comparison table */
     const cmpHost = $('[data-out-html="cmpTable"]');
     if (cmpHost) {
@@ -167,12 +165,12 @@ function syncOutputs() {
         <table class="table">
           <thead><tr><th>${esc(t('s2.metric'))}</th><th class="r">${esc(t('s2.cur'))}</th><th class="r">${esc(t('s2.haha'))}</th><th class="r">${esc(t('s2.chg'))}</th></tr></thead>
           <tbody>
-            <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${nf(m.old.monthlyOrders, 0)}</td><td class="r">${nf(m.haha.monthlyOrders, 0)}</td><td class="r">+${pct(m.growth.orderPct, 1)}</td></tr>
-            <tr><td>${esc(t('s2.rAov'))}</td><td class="r">${money(m.old.aov, 2)}</td><td class="r">${money(m.haha.aov, 2)}</td><td class="r">${signedMoney(m.haha.aov - m.old.aov, 2)}</td></tr>
-            <tr><td>${esc(t('s2.rSales'))}</td><td class="r">${money(m.old.sales, 0)}</td><td class="r">${money(m.haha.sales, 0)}</td><td class="r pos">${signedMoney(m.growth.totalRevenueGrowth, 0)}</td></tr>
-            <tr class="total"><td>${esc(t('s2.rCost'))}</td><td class="r">${money(m.old.cost, 0)}</td><td class="r">${money(m.haha.cost, 0)}</td><td class="r">${signedMoney(m.haha.cost - m.old.cost, 0)}</td></tr>
-            <tr class="primary"><td>${esc(t('s2.rProfit'))}</td><td class="r">${money(m.old.profit, 0)}</td><td class="r">${money(m.haha.profit, 0)}</td><td class="r ${m.invest.delta >= 0 ? 'pos' : 'neg'}">${signedMoney(m.invest.delta, 0)}</td></tr>
-            <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${pct(m.old.margin, 1)}</td><td class="r">${pct(m.haha.margin, 1)}</td><td class="r">${(m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1)} ${esc(t('s2.pts'))}</td></tr>
+            <tr><td>${esc(t('s2.rSales'))}</td><td class="r">${m.hasData ? money(m.old.sales, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.sales, 0) : '—'}</td><td class="r ${m.growth.totalRevenueGrowth >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.growth.totalRevenueGrowth, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rOrders'))}</td><td class="r">${m.hasData ? nf(m.old.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? nf(m.haha.monthlyOrders, 0) : '—'}</td><td class="r">${m.hasData ? '+' + nf(m.haha.monthlyOrders - m.old.monthlyOrders, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rAov'))}</td><td class="r">${m.hasData ? money(m.old.aov, 2) : '—'}</td><td class="r">${m.hasData ? money(m.haha.aov, 2) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.haha.aov - m.old.aov, 2) : '—'}</td></tr>
+            <tr class="total"><td>${esc(t('s2.rCost'))}</td><td class="r">${m.hasData ? money(m.old.cost, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.cost, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(m.haha.cost - m.old.cost, 0) : '—'}</td></tr>
+            <tr class="primary"><td>${esc(t('s2.rProfit'))}</td><td class="r">${m.hasData ? money(m.old.profit, 0) : '—'}</td><td class="r">${m.hasData ? money(m.haha.profit, 0) : '—'}</td><td class="r ${m.invest.delta >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.invest.delta, 0) : '—'}</td></tr>
+            <tr><td>${esc(t('s2.rMargin'))}</td><td class="r">${m.hasData ? pct(m.old.margin, 1) : '—'}</td><td class="r">${m.hasData ? pct(m.haha.margin, 1) : '—'}</td><td class="r">${m.hasData ? (m.haha.margin - m.old.margin >= 0 ? '+' : '') + nf(m.haha.margin - m.old.margin, 1) + ' ' + esc(t('s2.pts')) : '—'}</td></tr>
           </tbody>
         </table>
       `;
@@ -183,40 +181,20 @@ function syncOutputs() {
     if (stHost) {
       stHost.innerHTML = `
         <table class="table">
-          <thead><tr><th>%</th><th class="r">${esc(t('rep.profit'))}</th><th class="r">${esc(t('rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th>${m.finance.enabled ? `<th class="r">${esc(t('s2.cov'))}</th>` : ''}</tr></thead>
+          <thead><tr><th>%</th><th class="r">${esc(t('rep.profit'))}</th><th class="r">${esc(t('rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
           <tbody>
             ${m.stress.map(st => `
               <tr>
                 <td>${nf(st.scale * 100, 0)}%</td>
-                <td class="r">${money(st.profit, 0)}</td>
-                <td class="r ${st.delta >= 0 ? 'pos' : 'neg'}">${signedMoney(st.delta, 0)}</td>
-                <td class="r">${esc(monthsFmt(st.payback))}</td>
-                ${m.finance.enabled ? `<td class="r">${isFinite(st.coverage) ? nf(st.coverage, 2) + '×' : '—'}</td>` : ''}
+                <td class="r">${m.hasData ? money(st.profit, 0) : '—'}</td>
+                <td class="r ${st.delta >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(st.delta, 0) : '—'}</td>
+                <td class="r">${m.hasData && st.delta > 0 && m.invest.total > 0 ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
       `;
     }
-
-    /* Break-even growth results */
-    const beHost = $('[data-out-html="breakEvenHost"]');
-    if (beHost) {
-      const beLine = (title, result) => {
-        if (!result) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t('s2.beNotApplicable'))}</span></div>`;
-        if (!result.achievable) return `<div class="be-item"><strong>${esc(title)}</strong><span>${esc(t(result.reason === 'noData' ? 's2.beNoData' : 's2.beUnavailable'))}</span></div>`;
-        const alreadyMet = result.salesPct <= 0.0001;
-        return `<div class="be-item"><strong>${esc(title)}</strong>
-          <div class="be-sales-result"><div><span>${esc(t('s2.beSales'))}</span><b>${pct(result.salesPct, 1)}</b></div></div>
-          ${alreadyMet ? `<small class="be-note">${esc(t('s2.beAlreadyMet'))}</small>` : ''}
-        </div>`;
-      };
-      beHost.innerHTML = `<div class="break-even-grid">${beLine(t('s2.beOperating'), m.breakEven.operating)}${m.finance.enabled ? beLine(t('s2.beCashFlow'), m.breakEven.cashFlow) : ''}</div>`;
-    }
-
-    /* 36-Month SVG Chart */
-    const chartHost = $('#cumChartHost');
-    if (chartHost) chartHost.innerHTML = cumulativeSvg(m, 680, 215);
 
     /* Decision Verdict Box */
     const vHost = $('[data-out-html="verdictBox"]');
@@ -252,13 +230,12 @@ function syncOutputs() {
           <div class="rail-label">${esc(t('r2.title'))}</div>
           <div style="margin-bottom:10px"><span class="status-badge ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span></div>
           <div class="rail-label" style="margin-top:12px;margin-bottom:2px">${esc(t('r2.gain'))}</div>
-          <div class="rail-big ${m.invest.delta >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.invest.delta, 0) : '—'}</div>
-          <div class="rail-sub">${m.hasData ? signedMoney(m.invest.annualDelta, 0) + t('common.perYear') : ''}</div>
+          <div class="rail-big ${m.hasData && m.invest.delta > 0 ? 'pos' : m.hasData && m.invest.delta < 0 ? 'neg' : ''}">${m.hasData ? signedMoney(m.invest.delta, 0) + esc(t('common.perMonth')) : '—'}</div>
           <div class="rail-div"></div>
-          <div class="rail-row"><span>${esc(t('r2.inc'))}</span><strong>${m.hasData ? esc(monthsFmt(m.invest.payback)) : '—'}</strong></div>
-          <div class="rail-row"><span>${esc(t('r2.threeYr'))}</span><strong>${m.hasData ? signedMoney(m.invest.threeYearNet, 0) : '—'}</strong></div>
-          <div class="rail-row"><span>${esc(t('r2.netInv'))}</span><strong>${money(m.invest.total, 0)}</strong></div>
-          <div class="rail-row"><span>${esc(t('r2.model'))}</span><strong>${esc(m.invest.model.name)}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.currentProfit'))}</span><strong>${m.hasData ? money(m.old.profit, 0) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.projectedProfit'))}</span><strong>${m.hasData ? money(m.haha.profit, 0) : '—'}</strong></div>
+          <div class="rail-row"><span>${esc(t('r2.inc'))}</span><strong>${m.hasData && m.invest.total > 0 && m.invest.delta > 0 ? esc(monthsFmt(m.invest.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</strong></div>
+          <div class="rail-note">${esc(t('s2.paybackExplain'))}</div>
         </div>
       `;
     }

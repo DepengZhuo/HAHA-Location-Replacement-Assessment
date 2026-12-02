@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -56,7 +56,8 @@ function createBlankProject(locationName) {
       monthlySales: '',
       monthlyOrders: '',
       ordersEstimated: true,
-      estimatedAov: 2.5,
+      estimatedAov: 1.57,
+      actualAov: 1.57,
       profitMode: 'actual', // 'actual' | 'margin' | 'detail'
       actualProfit: '',
       estMarginPct: 28,
@@ -81,6 +82,8 @@ function createBlankProject(locationName) {
       _baseQ: 0,
       variety: { accept: 'partial', pct: 0, custom: false },
       basket:  { accept: 'partial', pct: 0, custom: false },
+      basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 1.57 },
+      basketAovCustom: { supported: false, toValidate: false, notIncluded: false },
       stock:   { accept: 'partial', pct: 0, custom: false },
       payment: { accept: 'partial', pct: 0, custom: false }
     },
@@ -138,6 +141,7 @@ function createSampleProject() {
   p.baseline.ordersEstimated = false;
   p.baseline.profitMode = 'actual';
   p.baseline.actualProfit = 500;
+  p.baseline.actualAov = 2.50;
   p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
   p.uplift = {
     initialized: true,
@@ -145,7 +149,9 @@ function createSampleProject() {
     variety: { accept: 'yes', pct: 12, custom: false },
     basket:  { accept: 'yes', pct: 10, custom: false },
     stock:   { accept: 'yes', pct: 8, custom: false },
-    payment: { accept: 'yes', pct: 5, custom: false }
+    payment: { accept: 'yes', pct: 5, custom: false },
+    basketAov: { supported: 2.45, toValidate: 2.20, notIncluded: 2.50 },
+    basketAovCustom: { supported: false, toValidate: false, notIncluded: false }
   };
   p.invest.modelId = 'pro542';
   p.invest.modelManual = false;

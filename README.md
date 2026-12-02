@@ -1,6 +1,6 @@
 # HAHA 点位替换评估工具
 
-**版本：2.5｜运营商点位替换评估**
+**版本：2.6｜运营商点位替换评估**
 
 本工具面向北美无人零售运营商及 HAHA 销售团队，用于评估现有点位是否适合更换设备，对比现有设备与 HAHA 方案的经营表现，并测算投资、融资、回本周期及压力情景。
 
@@ -11,6 +11,15 @@
 ---
 
 
+## v2.6 产品体验更新
+
+- 以预计月净利润增量、当前设备月净利润、HAHA 预计月净利润和预计升级投资回收期作为主要展示。
+- 新项目 Actual AOV 默认 $1.57；多件购买 AOV 默认 Supported $2.45、To Validate $2.20、Not Included 与 Actual AOV 同步，均可调整。$2.45 仅指 Cantaloupe《2026 Micropayment Trends Report》中的自动售货机无现金交易客单价，不代表所有交易的综合客单价。
+- 订单增长不再设 40% 上限，客单价由所选金额决定，不再设 25% 上限。明显偏高的输入会提示核实，但不会被截断。
+- 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量单独说明，不会重复加到总销售额。
+- 成本模块列出预计月销售额、商品成本、场地费、支付手续费、软件 / SIM / AI、其他成本、月总运营成本和预计月净利润。
+- 盈亏平衡增长与 36 个月累计现金流图已从主要页面及客户报告移除。
+
 ## v2.5 更新说明
 
 - 旧设备成本明细增加月均维修 / 维护费用；该费用只在 Itemized Old Costs 模式中扣除。使用 Actual Monthly Net Profit 时，维修费用应已包含在实际净利润口径内，不会再次扣除。
@@ -18,7 +27,7 @@
 - 机型推荐后可编辑最终成交价；运费仍默认勾选且默认为 $250，但金额可编辑。
 - Estimated Orders 改为使用可编辑的 Estimated AOV 计算；当月销售额或估算客单价变化时，估算订单数同步更新。手动输入订单数会切换为实际订单模式。
 - Verdict 在融资情况下增加现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；其他等级会显示现金流风险提示。
-- 新增 Operating Break-even Growth；启用融资时同时展示 Cash-flow Break-even Growth。界面与报告仅展示达到盈亏平衡所需的总销售额增长率；若 0% 增长时 HAHA 已达到或超过旧设备利润，会明确说明无需额外增长。
+- 旧版曾显示盈亏平衡增长；该区块已从主要页面和客户报告移除。底层计算函数仍保留。
 - 每个评估模块增加可展开的 Calculation Logic，说明关键输入和公式；不改变原有视觉主题与整体布局。
 
 ## 1. 如何运行项目
@@ -167,7 +176,7 @@ node --test tests/core.test.js
 
 ```text
 现有设备日均订单 = 月订单数 ÷ 30
-现有设备客单价 AOV = 月销售额 ÷ 月订单数
+Actual AOV = 用户录入的当前设备实际平均客单价
 ```
 
 AOV 指每笔订单的平均销售金额，不等于每单商品件数。
@@ -175,10 +184,10 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 如果运营商不知道月订单数，工具可以按以下公式估算：
 
 ```text
-估算月订单数 = ROUND(月销售额 ÷ 估算客单价)
+估算月订单数 = ROUND(月销售额 ÷ Actual AOV)
 ```
 
-估算客单价默认为 $2.50，但用户可以编辑。修改月销售额或估算客单价时，估算订单数会自动更新。手动录入月订单数后，工具切换为实际订单模式。报告会标记估算订单数据；有条件时应替换为后台真实订单数据。
+新项目 Actual AOV 默认为 $1.57，可编辑。使用估算订单数时，修改月销售额或 Actual AOV 会同步重算订单数。手动录入月订单数后，工具切换为实际订单模式。报告会标记估算订单数据；有条件时应替换为后台真实订单数据。
 
 ### 现有设备利润的三种录入方式
 
@@ -242,7 +251,7 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 | 增长驱动 | 类型 | 代表的经营改善 |
 |---|---|---|
 | 商品品类扩展（Product Variety） | 订单增长 | 增加顾客需要的商品，吸引更多订单 |
-| 多件购买 / 客单价提升（Basket Size） | 客单价增长 | 顾客每笔订单购买更多商品或更高金额的组合 |
+| 多件购买（Multi-Item Baskets） | 预计客单价 | 通过 Supported、To Validate、Not Included 选择可编辑的预计客单价 |
 | 减少缺货（Reduced Stockouts） | 订单增长 | 提高商品可售率，挽回因缺货流失的订单 |
 | 支付体验改善（Payment Experience） | 订单增长 | 让支付更方便，减少顾客放弃购买 |
 
@@ -262,23 +271,23 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 象限 4：低销售额 + 低评估分
 ```
 
-推荐表中的数值是“完全认可（Yes）”时的参考上限。默认选择“部分认可（Tentative）”，按参考值的 50% 作为初始建议值。
+上表只列出三项订单增长驱动的参考百分比；默认选择“部分认可（Tentative）”时使用参考值的 50%。多件购买不再用增长百分比计算，而是通过 Supported、To Validate、Not Included 选择可编辑的预计客单价。
 
-| 象限 | 商品品类扩展 | 多件购买 / 客单价 | 减少缺货 | 支付体验改善 |
-|---|---:|---:|---:|---:|
-| 象限 1 | 12% | 10% | 8% | 5% |
-| 象限 2 | 7% | 5% | 5% | 3% |
-| 象限 3 | 10% | 8% | 7% | 4% |
-| 象限 4 | 4% | 3% | 3% | 2% |
+| 象限 | 商品品类扩展 | 减少缺货 | 支付体验改善 |
+|---|---:|---:|---:|
+| 象限 1 | 12% | 8% | 5% |
+| 象限 2 | 7% | 5% | 3% |
+| 象限 3 | 10% | 7% | 4% |
+| 象限 4 | 4% | 3% | 2% |
 
 **默认“部分认可”对应的建议值：**
 
-| 象限 | 商品品类扩展 | 多件购买 / 客单价 | 减少缺货 | 支付体验改善 |
-|---|---:|---:|---:|---:|
-| 象限 1 | 6% | 5% | 4% | 2.5% |
-| 象限 2 | 3.5% | 2.5% | 2.5% | 1.5% |
-| 象限 3 | 5% | 4% | 3.5% | 2% |
-| 象限 4 | 2% | 1.5% | 1.5% | 1% |
+| 象限 | 商品品类扩展 | 减少缺货 | 支付体验改善 |
+|---|---:|---:|---:|
+| 象限 1 | 6% | 4% | 2.5% |
+| 象限 2 | 3.5% | 2.5% | 1.5% |
+| 象限 3 | 5% | 3.5% | 2% |
+| 象限 4 | 2% | 1.5% | 1% |
 
 三种客户确认状态的含义：
 
@@ -290,42 +299,19 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。
 
 > **特别说明：** 四象限推荐值是项目内部的规划假设，用于让销售与运营商有一个可讨论、可调整的起点；它们不是来自独立行业统计的平均增长率。不能把建议值描述成“行业通常能增长这么多”，也不能将其当成保证结果。
 
-### 增长上限
+### 订单与客单价假设
 
-三项订单增长驱动合并计算，最高为 40%：
+商品种类、库存可得性、支付便利性影响预计月订单量，可直接输入非负增长百分比；系统不设固定增长上限。明显偏高的假设会提示核实，但保留原值。
 
-```text
-订单原始增长率 = 商品品类扩展 % + 减少缺货 % + 支付体验改善 %
-
-最终订单增长率 = min(订单原始增长率, 40%)
-```
-
-如果三项相加超过 40%，系统按比例缩减每一项：
+多件购买通过 Supported、To Validate、Not Included 三种状态选择预计客单价，默认参考值分别为 $2.45、$2.20，并与 Actual AOV 同步。三项金额都可编辑。$2.45 仅是 Cantaloupe《2026 Micropayment Trends Report》中的自动售货机无现金交易平均客单价参考。
 
 ```text
-比例缩放系数 = 40% ÷ 订单原始增长率
-每项实际采用增长率 = 每项输入增长率 × 比例缩放系数
+预计月订单量 = 当前月订单量 × (1 + 商品种类 + 库存可得性 + 支付便利性增长)
+预计月销售额 = 预计月订单量 × 预计客单价
+多件购买月销售额增量 = (预计客单价 − 实际客单价) × 预计月订单量
 ```
 
-多件购买 / 客单价增长单独限制在 25%：
-
-```text
-最终客单价增长率 = min(输入的客单价增长率, 25%)
-```
-
-### 预测销售额
-
-```text
-预测月订单数 = 现有月订单数 × (1 + 最终订单增长率)
-
-预测客单价 = 现有客单价 × (1 + 最终客单价增长率)
-
-预测月销售额 = 预测月订单数 × 预测客单价
-```
-
-订单增长和客单价增长会复合计算，因此最终销售额增长率可能高于各项输入百分比的简单相加。
-
-三项订单增长驱动的收入影响，以现有销售额为基数，并使用比例缩放后的增长率计算。客单价增长带来的收入影响，则按预测订单数乘以客单价变化计算。
+多件购买增量用于说明客单价变化的影响，已包含在预计月销售额中，不会重复相加。Not Included 时使用 Actual AOV，增量为 $0。
 
 ## 4.4 自动推荐机型
 
@@ -479,23 +465,13 @@ APR 为 0% 时：
 文件手续费在签约时支付，不计入贷款本金。
 
 ```text
-月供覆盖倍数 = HAHA 月净利润 ÷ 月供
-支付月供后现金 = HAHA 月净利润 − 月供
-相对现有设备的现金差额 = 支付月供后现金 − 现有设备月净利润
-```
-
-只有同时满足以下条件，才显示“可由经营现金流覆盖月供”的提示：
-- 已启用融资。
-- 月供大于 0。
-- HAHA 月净利润能够覆盖月供。
-- 月利润增量为正。
-- 支付月供后的现金不低于现有设备月净利润。
+界面以签约时需支付金额、每月贷款月供、HAHA 预计月净利润和扣除月供后的预计月现金展示融资结果。既有业务判断计算保持不变。
 
 三年净收益中计入的融资成本，为前 36 个月内实际支付的利息加文件手续费。
 
 ## 4.9 盈亏平衡增长率
 
-工具按同一个比例系数放大当前已选的增长假设，寻找使 HAHA 月净利润达到现有设备月净利润的最小增长水平。界面和报告仅展示达到盈亏平衡所需的总销售额增长率。若 HAHA 在 0% 增长时已经达到或超过旧设备利润，则显示 0%，并提示无需额外增长。启用融资后，现金流盈亏平衡还要求 HAHA 月净利润扣除月供后不低于现有设备月净利润。计算仍遵守订单增长 40%、客单价增长 25% 的上限；无法在上限内达到目标时，显示无法实现。
+此区块已从客户页面和导出报告中移除。底层财务计算仍保留，不参与主要经营结果展示。
 
 ## 4.10 压力测试
 
@@ -528,12 +504,12 @@ APR 为 0% 时：
 
 ## 4.11 最终结论规则
 
-最终结论综合考虑数据完整性、月利润增量、增量回本周期、相对收益，以及启用融资时的月供覆盖倍数。
+最终结论综合考虑数据完整性、月利润增量、升级投资回收期、相对收益，以及启用融资时的付款可行性和现金流。
 
 | 结论 | 条件 |
 |---|---|
-| Strong（较强） | 有完整数据；月利润增量 > 0；增量回本 ≤ 24 个月；相对收益 ≥ 20%；若启用融资，月供覆盖倍数 ≥ 1.5 倍 |
-| Positive（积极） | 有完整数据；月利润增量 > 0；增量回本 ≤ 36 个月；若启用融资，月供覆盖倍数 ≥ 1.2 倍 |
+| Strong（较强） | 有完整数据；月利润增量 > 0；增量回本 ≤ 24 个月；相对收益 ≥ 20%；启用融资时满足原有融资付款及现金流判断 |
+| Positive（积极） | 有完整数据；月利润增量 > 0；增量回本 ≤ 36 个月；启用融资时满足原有融资判断 |
 | Conditional（有条件可行） | 有完整数据；月利润增量 > 0；增量回本 ≤ 48 个月，但未达到更高等级条件 |
 | Defer（暂缓） | 其他情况，包括月利润增量不为正 |
 
@@ -640,7 +616,7 @@ README.md           项目说明文档
 
 # HAHA Location Replacement Assessment
 
-**Version: 2.5 · Operator Replacement Assessment**
+**Version: 2.6 · Operator Replacement Assessment**
 
 A browser-based assessment tool for North American vending operators and HAHA sales teams. It helps evaluate whether an existing vending location is a reasonable candidate for equipment replacement, compare the current machine with a proposed HAHA setup, and review investment, financing, and downside scenarios.
 
@@ -781,7 +757,7 @@ All monthly order calculations use a **30-day month**:
 
 ```text
 Current daily orders = Current monthly orders ÷ 30
-Current AOV = Current monthly sales ÷ Current monthly orders
+Actual AOV = Entered actual average order value
 ```
 
 AOV is average sales dollars per order. It is not average items per order.
@@ -792,7 +768,7 @@ If the operator does not know monthly order count, the app can estimate it using
 Estimated monthly orders = round(Monthly sales ÷ Estimated AOV)
 ```
 
-Estimated AOV defaults to $2.50 but is editable. Estimated orders update whenever Monthly Sales or Estimated AOV changes. Manually entering Monthly Orders switches the project to actual-order mode. The report flags estimated order data; replace it with actual backend order data when available.
+New projects default Actual AOV to $1.57. When orders are estimated, they are recalculated from Monthly Sales ÷ Actual AOV. Manually entering Monthly Orders switches the project to actual-order mode. The report flags estimated order data; replace it with actual backend order data when available.
 
 ### Current-machine profit methods
 
@@ -855,52 +831,27 @@ The app contains four optional growth drivers:
 | Driver | Type | What it represents |
 |---|---|---|
 | Product variety | Order growth | More relevant products can attract additional orders |
-| Basket size | AOV growth | Customers buy more items or higher-value combinations per order |
+| Multi-Item Baskets | Projected AOV | Select an editable AOV for Supported, To Validate, or Not Included |
 | Reduced stockouts | Order growth | Better availability may recover missed orders |
 | Payment experience | Order growth | Easier payment may reduce abandoned purchases |
 
-The reference values depend on the current monthly-sales band and Step 01 score quadrant. For each driver:
+Order-growth reference values depend on the current monthly-sales band and Step 01 score quadrant. Agreed uses 100%, Tentative uses 50%, and Not Agreed uses 0% of the reference. Users can edit the order-growth percentages directly. The report identifies the selected status and entered percentage. Basket AOV is selected separately as an editable dollar amount.
 
-- **Agreed:** applies 100% of the quadrant reference value.
-- **Tentative:** applies 50% of the quadrant reference value (the default starting point).
-- **Not Agreed:** applies 0%.
-- **Custom:** a manually edited percentage is used as entered.
+### Order growth and basket AOV
 
-These percentages are planning assumptions, not guaranteed growth. The report identifies the accepted status and applied percentage.
+Product variety, reduced stockouts, and payment convenience contribute to order growth. Growth inputs are non-negative and are used as entered without fixed percentage caps. Unusually high assumptions trigger a validation note but are not truncated.
 
-### Growth caps
-
-Three order-growth drivers are combined and capped at 40%:
+Multi-Item Baskets keeps the Supported, To Validate, and Not Included choices. Their editable default AOVs are $2.45, $2.20, and the Actual AOV baseline, respectively. The $2.45 reference is specifically Cantaloupe's reported average cashless vending ticket in its 2026 Micropayment Trends Report; it does not represent all transaction types or guarantee a location result.
 
 ```text
-Raw order growth = Variety % + Reduced-stockout % + Payment %
-Applied order growth = min(Raw order growth, 40%)
-```
-
-If the raw total exceeds 40%, each order-growth driver is reduced proportionally:
-
-```text
-Pro-rata scale factor = 40% ÷ Raw order growth
-Applied driver % = Entered driver % × Pro-rata scale factor
-```
-
-Basket-size growth is capped separately at 25%:
-
-```text
-Applied AOV growth = min(Entered basket-size growth, 25%)
-```
-
-### Projected sales
-
-```text
-Projected monthly orders = Current monthly orders × (1 + Applied order growth)
-Projected AOV = Current AOV × (1 + Applied AOV growth)
+Projected monthly orders = Current monthly orders × (1 + total order growth)
+Projected AOV = AOV selected for Multi-Item Baskets
 Projected monthly sales = Projected monthly orders × Projected AOV
+Estimated monthly sales increase from baskets =
+  (Projected AOV − Actual AOV) × Projected monthly orders
 ```
 
-Because order growth and AOV growth compound, total sales growth can be greater than the sum of the entered percentages.
-
-The revenue impact shown for the three order drivers is based on the current sales baseline and their pro-rata-adjusted percentages. Basket-size revenue impact is calculated using projected order count multiplied by the change in AOV.
+Not Included uses Actual AOV and reports $0 basket-driven increase. The basket-driven sales increase is already part of Projected monthly sales and is not added again.
 
 ## 4.4 Automatic model recommendation
 
@@ -1054,23 +1005,17 @@ Monthly payment = Principal ÷ Term
 The documentation fee is paid at signing and is not included in the loan principal.
 
 ```text
-Monthly payment coverage = HAHA monthly net profit ÷ Monthly payment
 Cash after payment = HAHA monthly net profit − Monthly payment
 Cash difference vs. current machine = Cash after payment − Current monthly net profit
 ```
 
-The self-funding indicator is shown only when all conditions are true:
-- Financing is enabled.
-- Monthly payment is greater than zero.
-- HAHA monthly net profit covers the payment.
-- Incremental monthly profit is positive.
-- Cash after payment is at least the current machine's monthly net profit.
+The interface shows Cash Due at Signing, Monthly Payment, HAHA Projected Monthly Net Profit, and Cash After Monthly Payment. Loan terms and the established verdict calculation are unchanged.
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the documentation fee.
 
 ## 4.9 Break-even growth
 
-The app applies one proportional scale factor to the growth assumptions currently selected by the user and finds the minimum level at which HAHA monthly net profit reaches current-machine monthly net profit. The interface and report display only the required total sales growth. If HAHA already matches or exceeds current-machine profit at 0% growth, the result is 0% with a note that no additional growth is needed. When financing is enabled, cash-flow break-even also requires HAHA profit after the monthly payment to meet current-machine profit. The existing 40% order-growth and 25% AOV-growth caps still apply; if the target cannot be reached within the caps, the app reports that it is not achievable.
+This section has been removed from the customer assessment page and exported report. The underlying calculation remains available internally and is not part of the primary presentation.
 
 ## 4.10 Stress test
 
@@ -1079,8 +1024,8 @@ The stress test models 100%, 80%, and 60% of projected sales and projected order
 For each scenario:
 
 ```text
-Stress sales = Projected sales × Scenario %
-Stress orders = Projected orders × Scenario %
+Stress sales = Current sales + (Projected sales − Current sales) × Scenario %
+Stress orders = Current orders + (Projected orders − Current orders) × Scenario %
 
 Stress net profit = Stress sales
                   − Stress sales × Variable cost rate
@@ -1103,12 +1048,12 @@ The stress table shows both HAHA monthly net profit and the difference versus ke
 
 ## 4.11 Final verdict rules
 
-The verdict considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment coverage and cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply but show a cash-flow warning.
+The verdict calculation considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment feasibility and cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply but show a cash-flow warning.
 
 | Verdict | Conditions |
 |---|---|
-| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and if financed, payment coverage ≥ 1.5× plus cash after payment must be at least current-machine monthly profit |
-| Positive | Data available; incremental profit > 0; incremental payback ≤ 36 months; and if financed, payment coverage ≥ 1.2× |
+| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and, if financed, the existing payment feasibility and cash-flow checks pass |
+| Positive | Data available; incremental profit > 0; incremental payback ≤ 36 months; and the existing financing checks pass when financed |
 | Conditional | Data available; incremental profit > 0; incremental payback ≤ 48 months, but the stronger criteria are not met |
 | Defer | Other cases, including no positive incremental profit |
 

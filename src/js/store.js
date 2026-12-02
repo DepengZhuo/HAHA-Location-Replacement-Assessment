@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -98,7 +98,12 @@ function normalizeProject(raw) {
   });
 
   p.baseline = Object.assign({}, base.baseline, raw.baseline);
-  p.baseline.estimatedAov = Math.max(0.01, num(p.baseline.estimatedAov) || 2.5);
+  p.baseline.estimatedAov = raw.baseline && raw.baseline.estimatedAov !== undefined
+    ? Math.max(0.01, num(p.baseline.estimatedAov) || 2.5)
+    : 2.5;
+  p.baseline.actualAov = raw.baseline && raw.baseline.actualAov !== undefined
+    ? Math.max(0, num(raw.baseline.actualAov))
+    : (num(p.baseline.monthlyOrders) > 0 && num(p.baseline.monthlySales) > 0 ? num(p.baseline.monthlySales) / num(p.baseline.monthlyOrders) : Math.max(0, num(p.baseline.estimatedAov) || 2.5));
   // Projects without an entered order count start in estimate mode. Preserve
   // actual order data and the user's explicit mode whenever a value exists.
   const hasEnteredOrders = p.baseline.monthlyOrders !== '' && p.baseline.monthlyOrders !== null && p.baseline.monthlyOrders !== undefined;
@@ -113,6 +118,9 @@ function normalizeProject(raw) {
   p.baseline.maintenance = Math.max(0, num(p.baseline.maintenance));
   p.site = Object.assign({}, base.site, raw.site);
   p.uplift = Object.assign({}, base.uplift, raw.uplift);
+  p.uplift.basketAov = Object.assign({}, base.uplift.basketAov, raw.uplift && raw.uplift.basketAov);
+  p.uplift.basketAovCustom = Object.assign({}, base.uplift.basketAovCustom, raw.uplift && raw.uplift.basketAovCustom);
+  p.uplift.basketAov.notIncluded = p.uplift.basketAovCustom.notIncluded ? Math.max(0, num(p.uplift.basketAov.notIncluded)) : p.baseline.actualAov;
   ['variety', 'basket', 'stock', 'payment'].forEach(k => {
     p.uplift[k] = Object.assign({}, base.uplift[k], raw.uplift && raw.uplift[k]);
     if (!['yes', 'partial', 'no', ''].includes(p.uplift[k].accept)) p.uplift[k].accept = base.uplift[k].accept;
@@ -171,7 +179,7 @@ function getActiveProject() {
 function backupProjectPayload(p) {
   return {
     schemaVersion: 3,
-    appVersion: '2.5',
+    appVersion: '2.6',
     exportedAt: new Date().toISOString(),
     project: p
   };
@@ -180,7 +188,7 @@ function backupProjectPayload(p) {
 function exportAllPayload() {
   return {
     schemaVersion: 3,
-    appVersion: '2.5',
+    appVersion: '2.6',
     exportedAt: new Date().toISOString(),
     projects: app.projects
   };

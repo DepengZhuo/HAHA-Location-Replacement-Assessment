@@ -101,7 +101,14 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .freight-label input { margin: 0; }
 .freight-inline { grid-template-columns: minmax(0, 1fr); min-height: 40px; }
 .investment-cost-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.financial-tables-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.profit-focus { grid-template-columns: minmax(0, 1.5fr) minmax(220px, .7fr); }
+.basket-aov-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.basket-aov-options label { display: grid; gap: 5px; font-size: 10px; color: var(--muted); }
+.profit-breakdown { margin: 12px 0; }
+.cost-breakdown-table tr.primary td { font-weight: 800; font-size: 14px; border-top: 2px solid var(--line); }
+.finance-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rail-note { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #aaa; }
 .financial-table-section { min-width: 0; }
 .financial-table-section h4 { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: #454545; }
 .financial-table-section .table { table-layout: auto; }
@@ -123,7 +130,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 900px) {
   .sidebar { width: 256px; }
   .main-area { margin-left: 0; }
-  .financial-tables-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+  .financial-tables-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .financial-table-section .table th, .financial-table-section .table td { padding-inline: 4px; font-size: 10px; }
   .rep-investment-tables { grid-template-columns: minmax(0, 1fr); }
 }
@@ -139,6 +146,7 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
   .rep-title { font-size: 23px; }
   .baseline-input-grid { grid-template-columns: minmax(0, 1fr); }
   .financial-tables-grid { grid-template-columns: minmax(0, 1fr); }
+  .basket-aov-options, .finance-results, .profit-focus { grid-template-columns: minmax(0, 1fr); }
   .financial-table-section .table th, .financial-table-section .table td { padding-inline: 7px; font-size: 11px; }
   .order-estimate-control { align-items: flex-start; flex-direction: column; gap: 5px; }
 }

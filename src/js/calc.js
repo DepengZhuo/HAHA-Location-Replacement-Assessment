@@ -1,5 +1,5 @@
 /* =====================================================================
-   HAHA Location Replacement Assessment v2.5
+   HAHA Location Replacement Assessment v2.6
    ===================================================================== */
 'use strict';
 
@@ -77,7 +77,7 @@ function compute(p) {
   const oldEstimatedAov = Math.max(0.01, num(b.estimatedAov) || 2.5);
   const oldOrdersEstimated = !!b.ordersEstimated;
   const oldDailyOrders = oldMonthlyOrders / 30;
-  const oldAov = oldMonthlyOrders > 0 ? oldSales / oldMonthlyOrders : 0;
+  const oldAov = Math.max(0, num(b.actualAov));
 
   // Growth recommendation quadrant: current monthly sales + Step 1 score.
   const highRev = oldSales >= REVENUE_LINE;
@@ -111,37 +111,33 @@ function compute(p) {
   }
   const oldMargin = oldSales > 0 ? (oldProfit / oldSales) * 100 : 0;
 
-  /* 4. Growth Consensus with Exact Pro-Rata Cap Scaling */
+  /* 4. Growth assumptions */
   const up = p.uplift;
   const vPct = Math.max(0, num(up.variety.pct));
   const sPct = Math.max(0, num(up.stock.pct));
   const pPct = Math.max(0, num(up.payment.pct));
-  const bPct = Math.max(0, num(up.basket.pct));
 
   const orderRaw = vPct + sPct + pPct;
-  const orderCapped = orderRaw > 40;
-  const orderPct = clamp(orderRaw, 0, 40);
-  const orderScale = orderRaw > 0 ? (orderPct / orderRaw) : 1;
-
-  const aovCapped = bPct > 25;
-  const aovPct = clamp(bPct, 0, 25);
+  const orderPct = orderRaw;
+  const basketValues = up.basketAov || {};
+  const basketStatus = up.basket.accept === 'yes' ? 'supported' : up.basket.accept === 'partial' ? 'toValidate' : 'notIncluded';
+  const projectedAov = basketStatus === 'notIncluded' ? oldAov : Math.max(0, num(basketValues[basketStatus]));
 
   const hahaMonthlyOrders = oldMonthlyOrders * (1 + orderPct / 100);
   const hahaDailyOrders = hahaMonthlyOrders / 30;
-  const hahaAov = oldAov * (1 + aovPct / 100);
+  const hahaAov = projectedAov;
   const hahaSales = hahaMonthlyOrders * hahaAov;
 
-  const varietyRev = ((vPct * orderScale) / 100) * oldSales;
-  const stockRev   = ((sPct * orderScale) / 100) * oldSales;
-  const paymentRev = ((pPct * orderScale) / 100) * oldSales;
-  const basketRev  = hahaMonthlyOrders * (hahaAov - oldAov);
+  const varietyRev = (vPct / 100) * oldSales;
+  const stockRev   = (sPct / 100) * oldSales;
+  const paymentRev = (pPct / 100) * oldSales;
+  const basketRev  = basketStatus === 'notIncluded' ? 0 : hahaMonthlyOrders * (hahaAov - oldAov);
   const totalRevenueGrowth = hahaSales - oldSales;
   const totalRevenueGrowthPct = oldSales > 0 ? (totalRevenueGrowth / oldSales) * 100 : 0;
   const appliedPct = {
-    variety: vPct * orderScale,
-    basket: aovPct,
-    stock: sPct * orderScale,
-    payment: pPct * orderScale
+    variety: vPct,
+    stock: sPct,
+    payment: pPct
   };
 
   /* 5. HAHA P&L */
@@ -223,39 +219,6 @@ function compute(p) {
   const threeYearNet = delta * 36 - investment - financingCost36;
   const roi3 = investment > 0 ? (threeYearNet / investment) * 100 : 0;
 
-  /* Break-even growth: proportionally scale only the growth assumptions selected by the user. */
-  function evaluateGrowthScale(scale) {
-    const beOrderPct = clamp(orderRaw * scale, 0, 40);
-    const beAovPct = clamp(bPct * scale, 0, 25);
-    const beOrders = oldMonthlyOrders * (1 + beOrderPct / 100);
-    const beAov = oldAov * (1 + beAovPct / 100);
-    const beSales = beOrders * beAov;
-    const beProfit = beSales * (1 - varRateSum) - fixedTotal - (beOrders * aiPerOrder);
-    return { orderPct: beOrderPct, aovPct: beAovPct, orders: beOrders, aov: beAov, sales: beSales, profit: beProfit, salesPct: oldSales > 0 ? (beSales / oldSales - 1) * 100 : 0 };
-  }
-  function findBreakEven(targetProfit) {
-    if (!(oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0)) return { achievable: false, reason: 'noData' };
-    const start = evaluateGrowthScale(0);
-    if (start.profit >= targetProfit) return Object.assign({ achievable: true, scale: 0 }, start);
-    let high = 1;
-    let highResult = evaluateGrowthScale(high);
-    for (let i = 0; i < 30 && highResult.profit < targetProfit; i++) {
-      high *= 2;
-      highResult = evaluateGrowthScale(high);
-    }
-    const capResult = evaluateGrowthScale(1e12);
-    if (capResult.profit < targetProfit) return { achievable: false, reason: 'growthCaps' };
-    let low = 0;
-    for (let i = 0; i < 70; i++) {
-      const mid = (low + high) / 2;
-      if (evaluateGrowthScale(mid).profit >= targetProfit) high = mid;
-      else low = mid;
-    }
-    return Object.assign({ achievable: true, scale: high }, evaluateGrowthScale(high));
-  }
-  const breakEvenOperating = findBreakEven(oldProfit);
-  const breakEvenCashFlow = financed ? findBreakEven(oldProfit + payment) : null;
-
   /* 8. Stress Test: realize 100% / 80% / 60% of projected growth above baseline. */
   const stress = [1, 0.8, 0.6].map(scale => {
     const sSales = oldSales + (hahaSales - oldSales) * scale;
@@ -273,7 +236,7 @@ function compute(p) {
   });
 
   /* 9. Business Viability Verdict (No internal A/B grade jargon) */
-  const hasData = oldSales > 0 && oldMonthlyOrders > 0;
+  const hasData = oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0 && (b.profitMode !== 'actual' || (b.actualProfit !== '' && b.actualProfit !== null && b.actualProfit !== undefined));
   const relGain = oldProfit > 0 ? delta / oldProfit : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
@@ -286,8 +249,7 @@ function compute(p) {
   /* 10. Warnings */
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
-  if (orderCapped) warnings.push({ level: 'warn', code: 'orderCap' });
-  if (aovCapped) warnings.push({ level: 'warn', code: 'aovCap' });
+  if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
   if (financed && vsOldCash < 0) warnings.push({ level: 'warn', code: 'cashBelowOld' });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(0) } });
@@ -306,11 +268,10 @@ function compute(p) {
     siteTerms,
     hahaTerms,
     old: { sales: oldSales, monthlyOrders: oldMonthlyOrders, dailyOrders: oldDailyOrders, aov: oldAov, estimatedAov: oldEstimatedAov, siteFee: oldSiteFee, profit: oldProfit, cost: oldCost, margin: oldMargin, detail: oldDetail, ordersEstimated: oldOrdersEstimated },
-    growth: { orderRaw, orderPct, orderScale, aovPct, orderCapped, aovCapped, appliedPct, varietyRev, stockRev, paymentRev, basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
+    growth: { orderRaw, orderPct, basketStatus, projectedAov, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, standalonePayback, threeYearNet, roi3 },
     finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, totalPaid, totalInterest, financingCost36, coverage, cashAfter, vsOldCash, selfFunding },
-    breakEven: { operating: breakEvenOperating, cashFlow: breakEvenCashFlow },
     stress,
     verdict,
     viable,
@@ -380,9 +341,8 @@ function validateStep2(p) {
   const missing = [];
 
   if (!(num(b.monthlySales) > 0)) missing.push('monthlySales');
-  if (b.ordersEstimated) {
-    if (!(num(b.estimatedAov) > 0)) missing.push('estimatedAov');
-  } else if (!(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
+  if (!(num(b.actualAov) > 0)) missing.push('actualAov');
+  if (!b.ordersEstimated && !(num(b.monthlyOrders) > 0)) missing.push('monthlyOrders');
   if (!['actual', 'margin', 'detail'].includes(b.profitMode)) missing.push('profitMode');
   if (b.profitMode === 'actual' && (b.actualProfit === '' || b.actualProfit === null || b.actualProfit === undefined)) missing.push('actualProfit');
   if (b.profitMode === 'margin' && !(num(b.estMarginPct) >= 0 && num(b.estMarginPct) <= 100)) missing.push('estMarginPct');
@@ -524,22 +484,22 @@ function buildDecisionBullets(m) {
   if (m.hasData && m.invest.delta > 0) {
     list.push(t('vReason.gain', {
       delta: signedMoney(m.invest.delta, 0),
-      annual: signedMoney(m.invest.annualDelta, 0),
-      standalone: monthsFmt(m.invest.standalonePayback),
-      inc: monthsFmt(m.invest.payback)
+      inc: m.invest.total > 0 ? monthsFmt(m.invest.payback) : t('s2.paybackUnavailable')
     }));
-    list.push(t('vReason.3yr', { net3: signedMoney(m.invest.threeYearNet, 0), inv: money(m.invest.total, 0) }));
-    if (m.finance.enabled && isFinite(m.finance.coverage)) {
-      list.push(t('vReason.fin', { pmt: money(m.finance.payment, 2), cov: nf(m.finance.coverage, 2), vsOld: signedMoney(m.finance.vsOldCash, 0) }));
+    if (m.finance.enabled && m.finance.payment > 0) {
+      list.push(t('vReason.fin', {
+        profit: money(m.haha.profit, 0),
+        pmt: money(m.finance.payment, 2),
+        cash: money(m.finance.cashAfter, 0),
+        vsOld: signedMoney(m.finance.vsOldCash, 0)
+      }));
     } else {
       list.push(t('vReason.downside', { down: money(m.stress[2].profit, 0) }));
     }
   } else {
     list.push(t('vReason.neg'));
   }
-  if (m.hiddenRepairRisk) {
-    list.push(t('s2.hiddenRiskText'));
-  }
+  if (m.hiddenRepairRisk) list.push(t('s2.hiddenRiskText'));
   return list;
 }
 
