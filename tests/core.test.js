@@ -691,7 +691,9 @@ test('print CSS protects table headers, groups and the final section', () => {
   const fs = require('fs');
   const printCss = fs.readFileSync('src/css/print.css', 'utf8');
   const reportCss = fs.readFileSync('src/css/report.css', 'utf8');
-  assert.match(printCss, /@page \{ size: A4 portrait; margin: 14mm 12mm; \}/);
+  assert.match(printCss, /@page \{ size: A4 portrait; margin: 0; \}/);
+  assert.match(printCss, /padding: 14mm 12mm !important/);
+  assert.match(printCss, /box-decoration-break: clone/);
   assert.doesNotMatch(printCss, /\.rep-sec \{ break-inside: avoid/);
   assert.match(printCss, /\.rep-table thead \{ display: table-header-group; \}/);
   assert.match(printCss, /\.rep-fin-group \{ break-inside: avoid; page-break-inside: avoid; \}/);
