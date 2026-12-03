@@ -626,7 +626,9 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.match(report, /Calculation Basis/);
   assert.match(report, /Estimated Monthly Amount/);
   assert.match(report, /Growth Realization/);
-  assert.match(report, /Monthly Incremental Cash Flow/);
+  assert.equal(count(/Monthly Incremental Cash Flow/g), 1);
+  assert.match(report, /rep-stress-table/);
+  assert.match(report, /rep-base-row/);
   assert.match(report, /43\.36%/);
   assert.match(report, /\+\$650/);
   assert.match(report, /rep-final-sec/);

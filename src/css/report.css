@@ -121,6 +121,12 @@
 .rep-table tbody tr.total td { background: transparent; border-top: 2px solid #222; border-bottom: 0; font-weight: 800; }
 .rep-table tbody tr.rep-emphasis td { background: #f4f4f2; font-weight: 800; }
 .rep-fin-table tbody tr.total td { background: #f4f4f2; }
+.rep-stress-table { table-layout: fixed; }
+.rep-stress-table th:nth-child(1), .rep-stress-table td:nth-child(1) { width: 24%; }
+.rep-stress-table th:nth-child(2), .rep-stress-table td:nth-child(2) { width: 44%; }
+.rep-stress-table th:nth-child(3), .rep-stress-table td:nth-child(3) { width: 32%; }
+.rep-stress-table tbody td:first-child { font-weight: 700; }
+.rep-stress-table tbody tr.rep-base-row td { background: #f7f7f5; }
 .rep-basis { color: #666; font-size: 11px; }
 .rep-fin-group { break-inside: avoid; page-break-inside: avoid; }
 .rep-deploy-bar {

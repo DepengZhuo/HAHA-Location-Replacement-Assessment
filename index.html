@@ -1405,6 +1405,12 @@ input[type="checkbox"] { accent-color: #111; width: 16px; height: 16px; cursor: 
 .rep-table tbody tr.total td { background: transparent; border-top: 2px solid #222; border-bottom: 0; font-weight: 800; }
 .rep-table tbody tr.rep-emphasis td { background: #f4f4f2; font-weight: 800; }
 .rep-fin-table tbody tr.total td { background: #f4f4f2; }
+.rep-stress-table { table-layout: fixed; }
+.rep-stress-table th:nth-child(1), .rep-stress-table td:nth-child(1) { width: 24%; }
+.rep-stress-table th:nth-child(2), .rep-stress-table td:nth-child(2) { width: 44%; }
+.rep-stress-table th:nth-child(3), .rep-stress-table td:nth-child(3) { width: 32%; }
+.rep-stress-table tbody td:first-child { font-weight: 700; }
+.rep-stress-table tbody tr.rep-base-row td { background: #f7f7f5; }
 .rep-basis { color: #666; font-size: 11px; }
 .rep-fin-group { break-inside: avoid; page-break-inside: avoid; }
 .rep-deploy-bar {
@@ -5117,10 +5123,10 @@ function reportDocumentHtml(p, m) {
         <section class="rep-table-block growth-scenario">
           <h4 class="rep-table-title">${esc(t('rep.stressTitle'))}</h4>
           <div class="rep-table-sub">${esc(t('rep.stressSub'))}</div>
-          <table class="table rep-table">
-            <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t(f.enabled ? 'rep.monthlyIncrementalCashFlow' : 'rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <table class="table rep-table rep-stress-table">
+            <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
             <tbody>
-              ${m.stress.map(st => `<tr><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(f.enabled ? st.incrementalCashFlow : st.delta, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
+              ${m.stress.map(st => `<tr${st.scale === 1 ? ' class="rep-base-row"' : ''}><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
             </tbody>
           </table>
         </section>

@@ -145,10 +145,10 @@ function reportDocumentHtml(p, m) {
         <section class="rep-table-block growth-scenario">
           <h4 class="rep-table-title">${esc(t('rep.stressTitle'))}</h4>
           <div class="rep-table-sub">${esc(t('rep.stressSub'))}</div>
-          <table class="table rep-table">
-            <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t(f.enabled ? 'rep.monthlyIncrementalCashFlow' : 'rep.delta'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <table class="table rep-table rep-stress-table">
+            <thead><tr><th>${esc(t('rep.growthRealization'))}</th><th class="r">${esc(t(f.enabled ? 's2.cashAfter' : 'rep.profit'))}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
             <tbody>
-              ${m.stress.map(st => `<tr><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData ? signedMoney(f.enabled ? st.incrementalCashFlow : st.delta, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
+              ${m.stress.map(st => `<tr${st.scale === 1 ? ' class="rep-base-row"' : ''}><td>${nf(st.scale * 100, 0)}%</td><td class="r">${m.hasData ? money(f.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td><td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td></tr>`).join('')}
             </tbody>
           </table>
         </section>
