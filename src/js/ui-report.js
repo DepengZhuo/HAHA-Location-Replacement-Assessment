@@ -15,6 +15,11 @@ function reportDocumentHtml(p, m) {
     ? money(m.finance.requiredMonthlySales, 0) + t('rep.perMonth')
     : t('common.na');
 
+  const fml = key => `<span class="rep-formula">${esc(t(key))}</span>`;
+  const metricRow = (label, value, formulaKey, cls) =>
+    `<tr${cls ? ` class="${cls}"` : ''}><td>${esc(label)}${formulaKey ? fml(formulaKey) : ''}</td><td class="r">${value}</td></tr>`;
+  const groupRow = (labelKey, note) =>
+    `<tr class="rep-group-row"><td colspan="2"><strong>${esc(t(labelKey))}</strong>${note ? `<span class="rep-formula">${esc(note)}</span>` : ''}</td></tr>`;
   const upRows = [
     { k: 'variety', label: t('s2.up1t'), rev: m.growth.varietyRev },
     { k: 'basket',  label: t('s2.up2t'), rev: m.growth.estimatedMonthlySalesIncrease },
@@ -22,10 +27,11 @@ function reportDocumentHtml(p, m) {
     { k: 'payment', label: t('s2.up4t'), rev: m.growth.paymentRev }
   ].map(r => {
     const u = p.uplift[r.k];
-    const lbl = u.custom ? t('common.custom') : (u.accept === 'yes' ? t('s2.agreed') : u.accept === 'partial' ? t('s2.tentative') : t('s2.notAgreed'));
-    const assumption = `${nf(m.growth.appliedPct[r.k], 1)}%`;
-    const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}`;
-    return `<tr><td>${esc(r.label)}</td><td>${esc(lbl)}</td><td class="r">${assumption}</td><td class="r">${impact}</td></tr>`;
+    const status = u.custom ? t('common.custom') : (u.accept === 'yes' ? t('s2.agreed') : u.accept === 'partial' ? t('s2.tentative') : t('s2.notAgreed'));
+    const type = r.k === 'basket' ? t('s2.upTypeAov') : t('s2.upTypeOrder');
+    const rate = `+${nf(m.growth.appliedPct[r.k], 1)}%`;
+    const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}${t('rep.perMonth')}`;
+    return `<tr><td><strong>${esc(r.label)}</strong>${`<span class="rep-formula">${esc(status)}</span>`}</td><td>${esc(type)}</td><td class="r"><span class="rep-formula">${rate}</span><br><strong>${impact}</strong></td></tr>`;
   }).join('');
 
   return `
@@ -84,19 +90,24 @@ function reportDocumentHtml(p, m) {
         ${m.hiddenRepairRisk ? `<div class="rep-alert"><strong>${esc(t('s2.hiddenRiskTitle'))}:</strong> ${esc(t('s2.hiddenRiskText'))}</div>` : ''}
       </div>
 
-      <!-- 02 · Before vs. After Economics & Cash Flow -->
+      <!-- 02 · Estimated Growth Opportunity -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec2'))}</h3>
         <table class="table" style="margin-bottom:14px">
-          <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.clientView'))}</th><th class="r">${esc(t('rep.assumption'))}</th><th class="r">${esc(t('rep.monthlyImpact'))}</th></tr></thead>
+          <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.growthType'))}</th><th class="r">${esc(t('rep.estimatedImpact'))}</th></tr></thead>
           <tbody>
             ${upRows}
-            <tr class="total"><td colspan="2">${esc(t('s2.basketSalesIncrease'))}</td><td class="r">${m.hasData ? pct(m.growth.aovPct, 1) : '—'}</td><td class="r">${m.hasData ? (m.growth.estimatedMonthlySalesIncrease > 0 ? '+' : '') + money(m.growth.estimatedMonthlySalesIncrease, 0) : '—'}</td></tr>
+            <tr class="total">
+              <td colspan="2">${esc(t('s2.totalSalesGrowth'))}</td>
+              <td class="r">
+                <div><span class="rep-formula-inline">${esc(t('rep.growthRate'))}:</span> <strong>${m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—'}</strong></div>
+                <div><span class="rep-formula-inline">${esc(t('rep.estimatedSalesIncrease'))}:</span> <strong>${m.hasData ? (m.growth.totalRevenueGrowth > 0 ? '+' : '') + money(m.growth.totalRevenueGrowth, 0) + t('rep.perMonth') : '—'}</strong></div>
+              </td>
+            </tr>
           </tbody>
         </table>
-        <div class="rep-note">${esc(t('rep.growthAssumptionNote'))}</div>
-        ${m.hasData ? `<div class="rep-note"><strong>${esc(t('s2.totalSalesGrowth'))}:</strong> ${pct(m.growth.totalRevenueGrowthPct, 2)}</div>` : ''}
 
+        <div class="rep-subh">${esc(t('rep.economicsSub'))}</div>
         <table class="table" style="margin:12px 0">
           <thead><tr><th>${esc(t('s2.projectedCosts'))}</th><th class="r">${esc(t('rep.monthlyAmount'))}</th></tr></thead>
           <tbody>
@@ -138,16 +149,39 @@ function reportDocumentHtml(p, m) {
         <h3>${esc(t('s3.sec3'))}</h3>
         <div>
           <table class="table">
+            ${groupRow('rep.groupInvestment')}
             <tr><td>${esc(t('rep.msrp'))} · ${esc(m.invest.model.name)}</td><td class="r">${money(m.invest.equipmentMsrp, 0)}</td></tr>
-            <tr><td>${esc(t('rep.finalPrice'))}</td><td class="r">${money(m.invest.equipment, 0)}</td></tr>
-            <tr><td>${esc(t('rep.freight'))}</td><td class="r">${money(m.invest.freight, 0)}</td></tr>
-            <tr><td>${esc(t('rep.install'))}</td><td class="r">${money(m.invest.install, 0)}</td></tr>
-            <tr><td>${esc(t('rep.removal'))}</td><td class="r">${money(m.invest.removal, 0)}</td></tr>
-            <tr><td>${esc(t('s2.tradeIn'))}</td><td class="r">${m.invest.tradeIn > 0 ? '-' + money(m.invest.tradeIn, 0) : money(0, 0)}</td></tr>
-            <tr class="total"><td>${esc(t(f.enabled ? 's2.totalProjectCost' : 's2.cashPurchase'))}</td><td class="r">${money(m.invest.total, 0)}</td></tr>
-            <tr><td>${esc(t('s2.payMethod'))}</td><td class="r">${f.enabled ? esc(t('rep.financeLine', { months: m.finance.months, apr: nf(m.finance.apr, 2), payment: money(m.finance.payment, 2) })) : esc(t('s2.cash'))}</td></tr>
-            ${f.enabled ? `<tr><td>${esc(t('s2.financeEligibleAmount'))}</td><td class="r">${money(m.finance.eligibleAmount,0)}</td></tr><tr><td>${esc(t('s2.downPayment'))}</td><td class="r">${money(m.finance.down,2)}</td></tr><tr><td>${esc(t('s2.nonFinancedProjectCosts'))}</td><td class="r">${money(m.finance.nonFinancedProjectCosts,0)}</td></tr><tr><td>${esc(t('s2.amountFinanced'))}</td><td class="r">${money(m.finance.amountFinanced,2)}</td></tr><tr><td>${esc(t('s2.totalInterest'))}</td><td class="r">${money(m.finance.totalInterest,2)}</td></tr><tr><td>${esc(t('s2.docFee'))}</td><td class="r">${money(m.finance.docFee,2)}</td></tr><tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment,2)}</td></tr><tr><td>${esc(t('s2.cashSigning'))}</td><td class="r">${money(m.finance.initialCashOutlay,2)}</td></tr><tr><td>${esc(t('s2.monthlyPmt'))}</td><td class="r">${money(m.finance.payment,2)}</td></tr><tr><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr><tr><td>${esc(t('s2.cashAfter'))}</td><td class="r">${m.hasData ? money(m.finance.cashAfter,0) : '—'}</td></tr><tr><td>${esc(t('s2.stressIncrementalCashFlow'))}</td><td class="r">${m.hasData ? signedMoney(m.finance.monthlyIncrementalCashFlow,0) : '—'}</td></tr>` : ''}
-            ${f.enabled ? `<tr><td>${esc(t('s2.requiredSalesFinancing'))}</td><td class="r">${esc(requiredSalesText)}</td></tr><tr><td>${esc(t('s2.kpiStandaloneFinanced'))}</td><td class="r">${esc(financePaybackText(m, m.finance.standalonePayback))}</td></tr><tr><td>${esc(t('s2.kpiIncFinanced'))}</td><td class="r">${esc(financePaybackText(m, m.finance.incrementalPayback))}</td></tr>` : `<tr><td>${esc(t('s2.kpiStandalone'))}</td><td class="r">${esc(paybackText(m, m.invest.standalonePayback))}</td></tr><tr><td>${esc(t('s2.kpiInc'))}</td><td class="r">${esc(paybackText(m, m.invest.payback))}</td></tr>`}
+            ${metricRow(t('rep.finalPrice'), money(m.invest.equipment, 0), 'rep.fmlFinalEquipmentPrice')}
+            ${metricRow(t('rep.freight'), money(m.invest.freight, 0))}
+            ${metricRow(t('rep.install'), money(m.invest.install, 0))}
+            ${metricRow(t('rep.removal'), money(m.invest.removal, 0))}
+            ${metricRow(t('s2.tradeIn'), m.invest.tradeIn > 0 ? '-' + money(m.invest.tradeIn, 0) : money(0, 0))}
+            ${metricRow(t('s2.totalProjectCost'), money(m.invest.total, 0), 'rep.fmlTotalProjectInvestment', 'total')}
+
+            ${f.enabled ? `
+              ${groupRow('rep.groupFinancing', `${m.finance.months} ${t('common.months')} · ${nf(m.finance.apr, 2)}% APR`)}
+              ${metricRow(t('s2.financeEligibleAmount'), money(m.finance.eligibleAmount, 0), 'rep.fmlFinanceEligible')}
+              ${metricRow(t('s2.downPayment'), money(m.finance.down, 2), 'rep.fmlDownPayment')}
+              ${metricRow(t('s2.nonFinancedProjectCosts'), money(m.finance.nonFinancedProjectCosts, 0), 'rep.fmlNonFinanced')}
+              ${metricRow(t('rep.amountFinanced'), money(m.finance.amountFinanced, 2), 'rep.fmlAmountFinanced')}
+              ${metricRow(t('s2.monthlyPmt'), money(m.finance.payment, 2), 'rep.fmlMonthlyPayment')}
+
+              ${groupRow('rep.groupFinanceCosts')}
+              ${metricRow(t('s2.totalInterest'), money(m.finance.totalInterest, 2), 'rep.fmlTotalInterest')}
+              ${metricRow(t('s2.docFee'), money(m.finance.docFee, 2), 'rep.fmlDocFee')}
+              ${metricRow(t('s2.financeTotalInvestment'), money(m.finance.totalInvestment, 2), 'rep.fmlFinanceTotal', 'total')}
+            ` : ''}
+
+            ${groupRow('rep.groupCashFlow')}
+            ${f.enabled ? metricRow(t('s2.cashSigning'), money(m.finance.initialCashOutlay, 2), 'rep.fmlCashDue') : ''}
+            ${metricRow(t('rep.estimatedNetProfit'), m.hasData ? money(m.haha.profit, 0) : '—', 'rep.fmlEstimatedNetProfit')}
+            ${f.enabled ? metricRow(t('rep.cashAfterPayment'), m.hasData ? money(m.finance.cashAfter, 0) : '—', 'rep.fmlCashAfter') : ''}
+            ${f.enabled ? metricRow(t('rep.monthlyIncrementalCashFlow'), m.hasData ? signedMoney(m.finance.monthlyIncrementalCashFlow, 0) : '—', 'rep.fmlIncrementalCashFlow') : ''}
+
+            ${groupRow('rep.groupInvestmentReturn')}
+            ${f.enabled ? metricRow(t('rep.requiredMonthlySales'), esc(requiredSalesText), 'rep.fmlRequiredSales') : ''}
+            ${metricRow(t('rep.standalonePayback'), esc(f.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback)), f.enabled ? 'rep.fmlStandaloneFinance' : 'rep.fmlStandaloneCash')}
+            ${metricRow(t('rep.incrementalPayback'), esc(f.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback)), f.enabled ? 'rep.fmlIncrementalFinance' : 'rep.fmlIncrementalCash')}
           </table>
         </div>
       </div>

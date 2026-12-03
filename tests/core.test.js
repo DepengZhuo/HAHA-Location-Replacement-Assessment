@@ -597,6 +597,63 @@ test('report uses percentage growth and finance investment payback labels', () =
   assert.doesNotMatch(report, /\$2\.45|\$2\.20|Cantaloupe/);
 });
 
+test('report groups investment, financing, cash flow and return with inline formulas', () => {
+  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
+  ctx.project = ctx.createSampleProject();
+  ctx.model = ctx.compute(ctx.project);
+  const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  const count = re => (report.match(re) || []).length;
+
+  assert.match(report, /02 · Estimated Growth Opportunity/);
+  assert.match(report, /03 · Investment &amp; Financial Outlook/);
+  assert.equal(count(/Product Variety/g), 1);
+  assert.equal(count(/Multi-Item Baskets/g), 1);
+  assert.equal(count(/Stockout Recovery/g), 1);
+  assert.equal(count(/Payment Convenience/g), 1);
+  assert.equal(count(/Total Estimated Sales Growth/g), 1);
+  assert.match(report, /Growth Type/);
+  assert.match(report, /Estimated Impact/);
+  assert.match(report, /Growth Rate:/);
+  assert.match(report, /Estimated Sales Increase:/);
+  assert.doesNotMatch(report, /Default growth assumptions/);
+  assert.doesNotMatch(report, /Projected/);
+
+  const order = [
+    '<strong>Project Investment</strong>',
+    '<strong>Financing Structure</strong>',
+    '<strong>Financing Costs</strong>',
+    '<strong>Cash Flow</strong>',
+    '<strong>Investment Return</strong>'
+  ].map(s => report.indexOf(s));
+  assert.ok(order.every(i => i >= 0), 'all financial groups render');
+  assert.deepEqual(order.slice().sort((a, b) => a - b), order);
+
+  assert.match(report, /Equipment MSRP − Discount/);
+  assert.match(report, /Equipment Price \+ Freight \+ Installation \+ Removal − Trade-in/);
+  assert.match(report, /Finance Eligible Amount × Down Payment %/);
+  assert.match(report, /MAX\(0, Total Project Investment − Finance Eligible Amount\)/);
+  assert.match(report, /Amortized from Finance Principal, APR, and term/);
+  assert.match(report, /Total Project Investment \+ Total Interest \+ Documentation Fee/);
+  assert.match(report, /Down Payment \+ Non-financed Project Costs \+ Documentation Fee/);
+  assert.match(report, /Estimated Sales − Total Operating Costs/);
+  assert.match(report, /\(Monthly Payment \+ Fixed Monthly Costs\) ÷ Contribution Margin/);
+  assert.match(report, /Finance Total Investment ÷ Estimated Net Profit/);
+  assert.match(report, /Finance Total Investment ÷ Incremental Monthly Profit/);
+  assert.doesNotMatch(report, /Calculation Methodology/);
+
+  ctx.project.invest.finance.enabled = false;
+  ctx.model = ctx.compute(ctx.project);
+  const cash = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  assert.match(cash, /Standalone Payback/);
+  assert.match(cash, /Incremental Payback/);
+  assert.match(cash, /Total Project Investment ÷ Estimated Net Profit/);
+  assert.match(cash, /Total Project Investment ÷ Incremental Monthly Profit/);
+  assert.doesNotMatch(cash, /Finance Eligible Amount/);
+  assert.doesNotMatch(cash, /Amount Financed/);
+  assert.doesNotMatch(cash, /Required Monthly Sales/);
+  assert.doesNotMatch(cash, /Cash Due at Signing/);
+});
+
 test('store normalization removes legacy basket AOV benchmarks and refreshes the matrix', () => {
   const storage = new Map();
   const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js'], {
