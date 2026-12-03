@@ -49,11 +49,11 @@ function reportDocumentHtml(p, m) {
 
       <!-- Executive Summary (No duplicate Key Figures table) -->
       <div class="rep-sec" style="margin-top:0">
-        <h3>${esc(t('s3.exec'))}</h3>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
-          <span class="status-badge ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
-          <strong style="font-size:15px">${esc(headline)}</strong>
+        <div class="rep-sec-head">
+          <h3>${esc(t('s3.exec'))}</h3>
+          <span class="rep-status-tag ${m.verdict}">${esc(t('verdict.' + m.verdict))}</span>
         </div>
+        <div class="rep-headline">${esc(headline)}</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">
           ${esc(m.invest.model.name)} · ${esc(t('rep.msrp'))}: ${money(m.invest.equipmentMsrp, 0)} · ${esc(t('rep.finalPrice'))}: <strong>${money(m.invest.equipment, 0)}</strong> · ${esc(t('r2.netInv'))}: <strong>${money(m.invest.total, 0)}</strong>
         </div>
@@ -69,7 +69,7 @@ function reportDocumentHtml(p, m) {
         ${m.warnings.length ? `<div class="rep-alert"><strong>${esc(t('rep.validationNotes'))}</strong><ul>${m.warnings.map(w => `<li>${esc(t('warn.' + w.code, w.vars))}</li>`).join('')}</ul></div>` : ''}
       </div>
 
-      <!-- 01 · Site & Diagnostic Overview -->
+      <!-- 02 · Site & Diagnostic Overview -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec1'))}</h3>
         <div class="rep-two">
@@ -89,7 +89,7 @@ function reportDocumentHtml(p, m) {
         ${m.hiddenRepairRisk ? `<div class="rep-alert"><strong>${esc(t('s2.hiddenRiskTitle'))}:</strong> ${esc(t('s2.hiddenRiskText'))}</div>` : ''}
       </div>
 
-      <!-- 02 · Estimated Growth Opportunity -->
+      <!-- 03 · Estimated Growth Opportunity -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec2'))}</h3>
 
@@ -154,7 +154,7 @@ function reportDocumentHtml(p, m) {
         </section>
       </div>
 
-      <!-- 03 · Investment, Financing & Stress Test -->
+      <!-- 04 · Investment, Financing & Stress Test -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec3'))}</h3>
         <div>
@@ -205,7 +205,7 @@ function reportDocumentHtml(p, m) {
         </div>
       </div>
 
-      <!-- 04 · Next Steps & Assessment Notes (NO Sign-Off lines) -->
+      <!-- 05 · Next Steps & Assessment Notes (NO Sign-Off lines) -->
       <div class="rep-sec${f.enabled ? ' rep-final-sec' : ''}">
         <h3>${esc(t('s3.sec4'))}</h3>
         <div class="rep-subh">${esc(t('s3.nextSub'))}</div>

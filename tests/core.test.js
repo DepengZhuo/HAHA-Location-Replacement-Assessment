@@ -604,8 +604,14 @@ test('report groups investment, financing, cash flow and return with inline form
   const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
   const count = re => (report.match(re) || []).length;
 
-  assert.match(report, /02 · Estimated Growth Opportunity/);
-  assert.match(report, /03 · Investment &amp; Financial Outlook/);
+  assert.match(report, /01 · Executive Summary/);
+  assert.match(report, /02 · Site &amp; Diagnostic Overview/);
+  assert.match(report, /03 · Estimated Growth Opportunity/);
+  assert.match(report, /04 · Investment &amp; Financial Outlook/);
+  assert.match(report, /05 · Next Steps &amp; Assessment Notes/);
+  assert.match(report, /rep-sec-head/);
+  assert.match(report, /rep-status-tag positive/);
+  assert.match(report, /Positive Financial Outlook/);
   assert.equal(count(/Product Variety/g), 1);
   assert.equal(count(/Multi-Item Baskets/g), 1);
   assert.equal(count(/Stockout Recovery/g), 1);
