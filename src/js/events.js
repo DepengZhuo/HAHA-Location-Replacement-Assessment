@@ -261,7 +261,7 @@ document.addEventListener('input', e => {
     syncBaselineAov(p, baselineLink);
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
     if (ordersInput && document.activeElement !== ordersInput) {
-      ordersInput.value = p.baseline.monthlyOrders > 0 ? round2(p.baseline.monthlyOrders) : '';
+      ordersInput.value = p.baseline.monthlyOrders > 0 ? Math.round(p.baseline.monthlyOrders) : '';
     }
     const aovInput = $('[data-bind="baseline.actualAov"]');
     if (aovInput && document.activeElement !== aovInput) {
@@ -303,6 +303,27 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-bind]');
   if (!el) return;
+  // Normalize the two linked number fields on blur/change. The input handler
+  // has already updated the model; this only removes temporary decimals.
+  if (el.dataset.bind === 'baseline.monthlyOrders') {
+    const p = getActiveProject();
+    if (!p) return;
+    const next = Math.max(0, Math.round(num(el.value)));
+    setPath(p, 'baseline.monthlyOrders', next);
+    syncBaselineAov(p, 'orders');
+    el.value = next;
+    const aovInput = $('[data-bind="baseline.actualAov"]');
+    if (aovInput) aovInput.value = round2(p.baseline.actualAov);
+    p.updatedAt = new Date().toISOString();
+    saveState();
+    syncOutputs();
+    return;
+  }
+  if (el.dataset.bind === 'baseline.actualAov') {
+    const p = getActiveProject();
+    if (p) el.value = p.baseline.actualAov > 0 ? round2(p.baseline.actualAov) : '';
+    return;
+  }
   if (el.type === 'checkbox' || el.tagName === 'SELECT') {
     const p = getActiveProject();
     if (!p) return;
@@ -312,6 +333,28 @@ document.addEventListener('change', e => {
     syncOutputs();
   }
 });
+
+/* Number inputs change on wheel in some browsers without a reliable input
+   event. Handle the order field explicitly so it always steps by one whole
+   order and recalculates AOV. */
+document.addEventListener('wheel', e => {
+  const el = e.target.closest('[data-bind="baseline.monthlyOrders"]');
+  if (!el || !e.deltaY) return;
+  e.preventDefault();
+  const p = getActiveProject();
+  if (!p) return;
+  const next = steppedOrder(el.value, e.deltaY);
+  el.value = next;
+  setPath(p, 'baseline.monthlyOrders', next);
+  syncBaselineAov(p, 'orders');
+  const aovInput = $('[data-bind="baseline.actualAov"]');
+  if (aovInput && document.activeElement !== aovInput) {
+    aovInput.value = round2(p.baseline.actualAov);
+  }
+  p.updatedAt = new Date().toISOString();
+  saveState();
+  syncOutputs();
+}, { passive: false });
 
 /* Escape key closes modal */
 document.addEventListener('keydown', e => {

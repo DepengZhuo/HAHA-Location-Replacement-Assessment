@@ -72,13 +72,14 @@ function createBlankProject(locationName) {
       profitMode: 'actual', // 'actual' | 'margin' | 'detail'
       actualProfit: '',
       estMarginPct: 28,
-      cogsRate: '',
-      cashlessShare: '',
-      cardFee: '',
-      readerFee: '',
-      platform: '',
-      maintenance: '',
-      other: ''
+      // 8-input mode defaults (all editable; site fee is synced from Site Agreement).
+      cogsRate: 45,
+      cashlessShare: 70,
+      cardFee: 5.95,
+      readerFee: 9.95,
+      platform: 15,
+      other: 50,
+      maintenance: 50
     },
     site: {
       deal: 'share', // 'share' | 'rent' | 'combo' | 'none'

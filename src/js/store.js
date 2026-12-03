@@ -115,18 +115,24 @@ function normalizeProject(raw) {
     : (Math.max(0, num(rawBaseline.actualAov)) > 0 ? 'aov' : (Math.max(0, num(rawBaseline.monthlyOrders)) > 0 ? 'orders' : 'aov'));
   if (sales > 0) {
     if (aovSource === 'orders' && orders > 0) {
-      aov = round2(sales / orders);
+      orders = Math.round(orders);
+      aov = sales / orders;
     } else if (aov > 0) {
-      // Keep the exact quotient so AOV growth compounds correctly.
-      orders = sales / aov;
+      orders = Math.round(sales / aov);
+      if (orders > 0) aov = sales / orders;
     } else if (orders > 0) {
-      aov = round2(sales / orders);
+      orders = Math.round(orders);
+      aov = sales / orders;
       aovSource = 'orders';
     } else {
       aov = 1.57;
-      orders = sales / aov;
+      orders = Math.round(sales / aov);
+      if (orders > 0) aov = sales / orders;
       aovSource = 'aov';
     }
+  } else {
+    orders = Math.round(orders);
+    if (!(aov > 0)) aov = 1.57;
   }
   p.baseline.monthlyOrders = orders > 0 ? orders : '';
   p.baseline.actualAov = aov > 0 ? aov : 1.57;

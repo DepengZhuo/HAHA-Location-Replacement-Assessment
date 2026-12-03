@@ -133,13 +133,19 @@ test('projected orders, projected AOV and projected sales are internally consist
   closeTo(m.growth.totalRevenueGrowth, m.haha.sales - m.old.sales, 1e-9);
 });
 
-test('sample uses the linked Actual AOV $1.57 instead of a hard-coded order/AOV pair', () => {
+test('sample uses integer orders and a rebased Actual AOV displayed as $1.57', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
+  const m = ctx.compute(p);
   assert.equal(p.baseline.monthlySales, 1500);
-  assert.equal(p.baseline.actualAov, 1.57);
-  closeTo(p.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
-  closeTo(ctx.compute(p).old.monthlyOrders, 1500 / 1.57, 1e-9);
+  assert.equal(p.baseline.monthlyOrders, 955);
+  assert.ok(Number.isInteger(p.baseline.monthlyOrders));
+  assert.equal(ctx.round2(p.baseline.actualAov), 1.57);
+  closeTo(p.baseline.actualAov, 1500 / 955, 1e-9);
+  assert.equal(m.old.monthlyOrders, 955);
+  assert.equal(m.old.aov, p.baseline.actualAov);
+  assert.equal(ctx.round2(m.old.aov), 1.57);
+  assert.equal(m.old.siteFee, 150);
 });
 
 test('Monthly Sales anchors bidirectional Monthly Orders and Actual AOV sync', () => {
@@ -148,24 +154,45 @@ test('Monthly Sales anchors bidirectional Monthly Orders and Actual AOV sync', (
   p.baseline.monthlySales = 1500;
 
   ctx.syncBaselineAov(p, 'sales');
-  assert.equal(p.baseline.actualAov, 1.57);
-  closeTo(p.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
+  assert.equal(p.baseline.monthlyOrders, 955);
+  assert.ok(Number.isInteger(p.baseline.monthlyOrders));
+  assert.equal(ctx.round2(p.baseline.actualAov), 1.57);
+  closeTo(p.baseline.actualAov, 1500 / 955, 1e-9);
 
   p.baseline.monthlyOrders = 750;
   ctx.syncBaselineAov(p, 'orders');
   assert.equal(p.baseline.actualAov, 2);
   assert.equal(p.baseline.aovSource, 'orders');
 
+  // Editing sales always derives integer orders from the current AOV.
   p.baseline.monthlySales = 1600;
   ctx.syncBaselineAov(p, 'sales');
-  assert.equal(p.baseline.monthlyOrders, 750);
-  assert.equal(p.baseline.actualAov, 2.13);
+  assert.equal(p.baseline.monthlyOrders, 800);
+  assert.equal(p.baseline.actualAov, 2);
 
   p.baseline.actualAov = 1.57;
   ctx.syncBaselineAov(p, 'aov');
-  closeTo(p.baseline.monthlyOrders, 1600 / 1.57, 1e-9);
-  assert.equal(p.baseline.actualAov, 1.57);
+  assert.equal(p.baseline.monthlyOrders, 1019);
+  assert.ok(Number.isInteger(p.baseline.monthlyOrders));
+  closeTo(p.baseline.actualAov, 1600 / 1019, 1e-9);
+  assert.equal(ctx.round2(p.baseline.actualAov), 1.57);
   assert.equal(p.baseline.aovSource, 'aov');
+
+  // A decimal order edit is rounded before AOV is recalculated.
+  p.baseline.monthlyOrders = 764.6;
+  ctx.syncBaselineAov(p, 'orders');
+  assert.equal(p.baseline.monthlyOrders, 765);
+  closeTo(p.baseline.actualAov, 1600 / 765, 1e-9);
+
+  // Required example: $1,200 ÷ $1.57 rounds to 764 orders; AOV rebases to
+  // $1,200 ÷ 764 ≈ 1.5707 and displays as $1.57.
+  const example = ctx.createBlankProject('Example');
+  example.baseline.monthlySales = 1200;
+  example.baseline.actualAov = 1.57;
+  ctx.syncBaselineAov(example, 'aov');
+  assert.equal(example.baseline.monthlyOrders, 764);
+  closeTo(example.baseline.actualAov, 1200 / 764, 1e-9);
+  assert.equal(ctx.round2(example.baseline.actualAov), 1.57);
 });
 
 test('clearing AOV or orders stays incomplete instead of inventing a value', () => {
@@ -184,6 +211,99 @@ test('clearing AOV or orders stays incomplete instead of inventing a value', () 
   assert.equal(m.old.dailyOrders, 0);
   assert.equal(m.hasData, false);
   assert.ok(ctx.validateStep2(q).missing.includes('monthlyOrders'));
+});
+
+test('8 Inputs uses complete editable defaults and the $1,200 validation case', () => {
+  const ctx = calcContext();
+  const p = ctx.createBlankProject('8 Inputs');
+  assert.equal(p.baseline.cogsRate, 45);
+  assert.equal(p.baseline.cashlessShare, 70);
+  assert.equal(p.baseline.cardFee, 5.95);
+  assert.equal(p.baseline.readerFee, 9.95);
+  assert.equal(p.baseline.platform, 15);
+  assert.equal(p.baseline.other, 50);
+  assert.equal(p.baseline.maintenance, 50);
+
+  p.baseline.monthlySales = 1200;
+  p.baseline.profitMode = 'detail';
+  p.site = { deal: 'share', share: 10, rent: 0, overrideDeal: false, hahaShare: 10, hahaRent: 0 };
+  ctx.syncBaselineAov(p, 'sales');
+  let m = ctx.compute(p);
+  assert.equal(p.baseline.monthlyOrders, 764);
+  assert.equal(m.old.detail.cogs, 540);
+  assert.equal(m.old.detail.commission, 120);
+  closeTo(m.old.detail.processing, 49.98, 1e-9);
+  assert.equal(m.old.detail.reader, 9.95);
+  assert.equal(m.old.detail.platform, 15);
+  assert.equal(m.old.detail.other, 50);
+  assert.equal(m.old.detail.maintenance, 50);
+  closeTo(m.old.cost, 834.93, 1e-9);
+  closeTo(m.old.profit, 365.07, 1e-9);
+  closeTo(m.old.margin, 30.4225, 1e-9);
+
+  // Site fee and cashless processing stay synchronized with their inputs.
+  p.site.share = 20;
+  closeTo(ctx.compute(p).old.detail.commission, 240, 1e-9);
+  p.site.share = 10;
+  p.baseline.cashlessShare = 50;
+  closeTo(ctx.compute(p).old.detail.processing, 35.7, 1e-9);
+
+  // Empty is incomplete; an explicit 0 is a valid input.
+  p.baseline.readerFee = '';
+  m = ctx.compute(p);
+  assert.equal(m.old.profitComplete, false);
+  p.baseline.readerFee = 0;
+  assert.equal(ctx.compute(p).old.profitComplete, true);
+});
+
+test('sample has complete 8-input defaults and the expected site fee', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  assert.equal(p.baseline.profitMode, 'actual');
+  assert.equal(p.baseline.actualProfit, 375);
+  assert.equal(p.baseline.cogsRate, 45);
+  assert.equal(p.baseline.cashlessShare, 70);
+  assert.equal(p.baseline.cardFee, 5.95);
+  assert.equal(p.baseline.readerFee, 9.95);
+  assert.equal(p.baseline.platform, 15);
+  assert.equal(p.baseline.other, 50);
+  assert.equal(p.baseline.maintenance, 50);
+
+  p.baseline.profitMode = 'detail';
+  const m = ctx.compute(p);
+  assert.equal(m.old.profitComplete, true);
+  assert.equal(m.old.siteFee, 150);
+  assert.equal(m.old.detail.cogs, 675);
+  closeTo(m.old.detail.processing, 62.475, 1e-9);
+});
+
+test('wheel-style order steps stay integer and recalculate Actual AOV', () => {
+  const ctx = calcContext();
+  const p = ctx.createBlankProject('Wheel');
+  p.baseline.monthlySales = 1200;
+  p.baseline.monthlyOrders = 764;
+  ctx.syncBaselineAov(p, 'orders');
+  closeTo(p.baseline.actualAov, 1200 / 764, 1e-9);
+
+  assert.equal(ctx.steppedOrder(764, -1), 765);
+  assert.equal(ctx.steppedOrder(764, 1), 763);
+  p.baseline.monthlyOrders = ctx.steppedOrder(764, -1);
+  ctx.syncBaselineAov(p, 'orders');
+  assert.equal(p.baseline.monthlyOrders, 765);
+  assert.ok(Number.isInteger(p.baseline.monthlyOrders));
+  closeTo(p.baseline.actualAov, 1200 / 765, 1e-9);
+});
+
+test('order counts stay integers for all auto-calculation paths', () => {
+  const ctx = calcContext();
+  const p = ctx.createBlankProject('Integer Orders');
+  for (const [sales, aov] of [[1200, 1.57], [1500, 1.57], [999, 2], [2222, 2.45]]) {
+    p.baseline.monthlySales = sales;
+    p.baseline.actualAov = aov;
+    ctx.syncBaselineAov(p, 'aov');
+    assert.ok(Number.isInteger(p.baseline.monthlyOrders), `${sales}/${aov} produced a fractional order count`);
+    assert.ok(p.baseline.monthlyOrders >= 0);
+  }
 });
 
 test('sample finance uses total investment and rounds both finance paybacks up', () => {
@@ -283,6 +403,14 @@ test('Step 2 renders the four editable percentage cards and no basket AOV inputs
   assert.doesNotMatch(page, /uplift\.basketAov\./);
   assert.doesNotMatch(page, /basket-aov-options/);
   assert.match(page, /Reset Growth Assumptions/);
+  assert.match(page, /step="1"\s+data-bind="baseline\.monthlyOrders"/);
+  assert.match(page, /data-bind="baseline\.cogsRate"[^>]*value="45"/);
+  assert.match(page, /data-bind="baseline\.cashlessShare"[^>]*value="70"/);
+  assert.match(page, /data-bind="baseline\.cardFee"[^>]*value="5.95"/);
+  assert.match(page, /data-bind="baseline\.readerFee"[^>]*value="9.95"/);
+  assert.match(page, /data-bind="baseline\.platform"[^>]*value="15"/);
+  assert.match(page, /data-bind="baseline\.other"[^>]*value="50"/);
+  assert.match(page, /data-bind="baseline\.maintenance"[^>]*value="50"/);
 });
 
 test('report uses percentage growth and finance investment payback labels', () => {
@@ -340,7 +468,9 @@ test('store normalization removes legacy basket AOV benchmarks and refreshes the
     meta: { locationName: 'Default AOV' },
     baseline: { monthlySales: 1500, monthlyOrders: '', actualAov: 1.57 }
   });
-  closeTo(aovDefault.baseline.monthlyOrders, 1500 / 1.57, 1e-9);
+  assert.equal(aovDefault.baseline.monthlyOrders, 955);
+  assert.ok(Number.isInteger(aovDefault.baseline.monthlyOrders));
+  closeTo(aovDefault.baseline.actualAov, 1500 / 955, 1e-9);
 });
 
 test('dashboard average payback excludes unavailable projects and shows the count', () => {
@@ -358,6 +488,60 @@ test('dashboard average payback excludes unavailable projects and shows the coun
   const html = vm.runInContext('renderDashboard()', ctx);
   assert.match(html, /Average of 1 projects/);
   assert.doesNotMatch(html, /Infinity|NaN/);
+});
+
+test('finance tooltips and Calculation Logic match the implemented formulas', () => {
+  const ctx = calcContext();
+  assert.equal(
+    ctx.t('s2.incrementalFinancedHelp'),
+    "Months required for HAHA's additional monthly profit over the current machine to recover the full project investment."
+  );
+  assert.equal(
+    ctx.t('s2.standaloneFinancedHelp'),
+    "Months required for HAHA's monthly net profit to recover the full project investment."
+  );
+  assert.match(ctx.t('s2.logicFinance'), /Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement/);
+  assert.match(ctx.t('s2.logicFinance'), /old machine profit is a comparison baseline/);
+  assert.match(ctx.t('s2.logicGrowth'), /28% order growth \+ 12% AOV growth/);
+  assert.match(ctx.t('s2.logicGrowth'), /43\.36%/);
+  assert.match(ctx.t('s2.logicBaseline'), /whole units/);
+  assert.match(ctx.t('s2.logicProfit'), /Incomplete/);
+  assert.doesNotMatch(ctx.t('s2.logicCosts'), /Fixed costs include fixed site rent/);
+
+  ctx.app.lang = 'zh';
+  assert.equal(
+    ctx.t('s2.incrementalFinancedHelp'),
+    'HAHA 每月比旧机器多赚的钱，需要多少个月才能覆盖全部项目投资。'
+  );
+  assert.equal(
+    ctx.t('s2.standaloneFinancedHelp'),
+    'HAHA 全部月净利润覆盖全部项目投资所需的月份。'
+  );
+  assert.match(ctx.t('s2.logicFinance'), /旧机器原有利润仅作为对比基准/);
+});
+
+test('report and dashboard use the same computed monthly profit improvement', () => {
+  const ctx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'ui-step2.js', 'ui-report.js']);
+  ctx.project = ctx.createSampleProject();
+  ctx.model = ctx.compute(ctx.project);
+  const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
+  assert.match(report, /\+\$316\/mo/);
+  assert.match(report, /\$2,150/);
+  assert.match(report, /\$691/);
+
+  const storage = new Map();
+  const dashCtx = loadContext(['config.js', 'utils.js', 'i18n.js', 'calc.js', 'store.js', 'ui-pages.js'], {
+    window: { localStorage: {
+      setItem: (key, value) => storage.set(key, String(value)),
+      getItem: key => storage.has(key) ? storage.get(key) : null,
+      removeItem: key => storage.delete(key)
+    } }
+  });
+  const sample = dashCtx.createSampleProject();
+  const model = dashCtx.compute(sample);
+  vm.runInContext('app.projects = [__sample]; app.activeId = __sample.id;', Object.assign(dashCtx, { __sample: sample }));
+  const dashboard = vm.runInContext('renderDashboard()', dashCtx);
+  assert.ok(dashboard.includes(dashCtx.signedMoney(model.invest.delta, 0)));
 });
 
 test('existing model recommendation, validation and export behavior remains intact', () => {
@@ -390,6 +574,7 @@ test('existing model recommendation, validation and export behavior remains inta
   vm.runInContext('app.projects = [__p]; app.activeId = __p.id;', Object.assign(exportCtx, { __p: normalized }));
   assert.equal(exportCtx.saveState(), true);
   const payload = exportCtx.exportAllPayload();
-  assert.equal(payload.projects[0].baseline.actualAov, 1.57);
+  assert.equal(exportCtx.round2(payload.projects[0].baseline.actualAov), 1.57);
+  assert.equal(payload.projects[0].baseline.monthlyOrders, 955);
   assert.equal(payload.appVersion, '2.7');
 });

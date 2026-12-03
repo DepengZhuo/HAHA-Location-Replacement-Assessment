@@ -114,7 +114,7 @@ function syncOutputs() {
     // focus from the field the user is currently editing.
     const ordersInput = $('[data-bind="baseline.monthlyOrders"]');
     if (ordersInput && document.activeElement !== ordersInput) {
-      ordersInput.value = m.old.monthlyOrders > 0 ? round2(m.old.monthlyOrders) : '';
+      ordersInput.value = m.old.monthlyOrders > 0 ? Math.round(m.old.monthlyOrders) : '';
     }
     const aovInput = $('[data-bind="baseline.actualAov"]');
     if (aovInput && document.activeElement !== aovInput) {

@@ -58,7 +58,7 @@ function renderStep2(p) {
             </div>
             <div class="field">
               <label>${esc(t('s2.mOrders'))}${infoTip(t('s2.mOrders'), 's2.mOrdersHelp')}</label>
-              <input type="number" min="0" step="0.01" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders === '' || b.monthlyOrders === null || b.monthlyOrders === undefined ? '' : round2(b.monthlyOrders))}">
+              <input type="number" min="0" step="1" data-bind="baseline.monthlyOrders" value="${esc(b.monthlyOrders === '' || b.monthlyOrders === null || b.monthlyOrders === undefined ? '' : Math.round(b.monthlyOrders))}">
             </div>
             <div class="field">
               <label>${esc(t('s2.actualAov'))}${infoTip(t('s2.actualAov'), 's2.aovHelp')}</label>

@@ -18,7 +18,7 @@
 - 不再使用隐藏的估算客单价生成订单数；AOV 默认值和联动结果都在页面上可见。月销售额为 0 时净利率显示 —；月订单数或 AOV 为 0 时按未完成处理，不产生除零错误。
 - B 区最终增长矩阵：商品种类 12% / 6% / 0%（订单增长）；多件购买 12% / 6% / 0%（客单价增长）；缺货挽回 8% / 4% / 0%（订单增长）；支付便利性 8% / 4% / 0%（订单增长）。四项均 Supported 时合计贡献 40%，其中订单增长 28%、客单价增长 12%；按复合计算，最终销售增长为 43.36%，不设上限。
 - 多件购买改为百分比增长，不再使用 $2.45 / $2.20 / Actual AOV 固定金额基准。四项增长百分比都可以单独编辑。
-- 样例使用 $1,500 月销售额、Actual AOV $1.57、$375 实际月净利润；月订单数通过 AOV 联动计算。四项均 Supported 时：订单增长 28%，客单价增长 12%，预计月销售额 $2,150.40，总预计销售额增长 43.36%。
+- 样例使用 $1,500 月销售额、Actual AOV $1.57、$375 实际月净利润；月订单数通过 AOV 联动计算并取整为 955 单。四项均 Supported 时：订单增长 28%，客单价增长 12%，预计月销售额 $2,150.40，总预计销售额增长 43.36%。
 - 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量不重复加到总销售额。
 - C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式展示 Finance Total Investment（净项目成本，含运费，+ 总利息 + Documentation Fee）。
 - Finance Payback 统一使用“融资总投资成本 ÷ 利润”：单机融资回本 = 融资总投资成本 ÷ HAHA 月净利润；增量融资回本 = 融资总投资成本 ÷ 月利润增量；两者均向上取整为完整月份。首付和扣除月供后的现金流不参与这两个回本指标。
@@ -189,12 +189,13 @@ A 区三个核心指标：
 月销售额：用户输入，作为固定锚点
 Actual AOV：默认 $1.57，可编辑
 
-改 Actual AOV -> 月订单数 = 月销售额 ÷ Actual AOV（计算保留完整精度，界面显示两位小数）
-改 月订单数   -> Actual AOV = 月销售额 ÷ 月订单数（保留两位小数）
-改 月销售额   -> 保持最后编辑的一项，重算另一项
+改 Actual AOV -> 月订单数 = ROUND(月销售额 ÷ Actual AOV)，订单数始终为整数
+                 随后 Actual AOV 按“月销售额 ÷ 月订单数”反算，界面显示两位小数
+改 月订单数   -> 月销售额不变，Actual AOV = 月销售额 ÷ 月订单数（显示两位小数）
+改 月销售额   -> 根据当前 Actual AOV 重算整数订单数；Actual AOV 再按整数订单反算
 ```
 
-AOV 指每笔订单的平均销售金额，不等于每单商品件数。由 AOV 反算订单数时保留完整精度用于增长计算，避免 43.36% 这类复合结果被四舍五入破坏；界面输入框显示两位小数。Actual AOV 默认值和联动结果都在 A 区可见，不再使用隐藏的估算客单价。月销售额为 0 时，实际净利率显示为 —；月订单数或 AOV 为 0 时，相关指标按未完成处理，不产生除零错误。A 区三个指标始终调用同一套计算结果，切换利润录入方式或修改对应输入后立即更新。
+AOV 指每笔订单的平均销售金额，不等于每单商品件数。月订单数始终为整数；由 AOV 反算时四舍五入，再按整数订单反算 Actual AOV，界面显示两位小数。例如 $1,200 ÷ $1.57 得到 764 单，反算 AOV 约为 $1.5707，显示 $1.57。月销售额为 0 时，实际净利率显示为 —；月订单数或 AOV 为 0 时，相关指标按未完成处理，不产生除零错误。A 区三个指标始终调用同一套计算结果，切换利润录入方式或修改对应输入后立即更新。
 
 ### 现有设备利润的三种录入方式
 
@@ -230,6 +231,21 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。由 AOV
 ```
 
 无现金支付占比是用于计算支付手续费的参数，不是单独的一项成本。
+
+8 Inputs 默认值（新建项目和 Sample 相同，均可编辑）：
+
+| 成本项目 | 默认值 |
+|---|---:|
+| Product Cost (COGS) | 45% |
+| Cashless Share | 70% |
+| Card Processing Fee | 5.95% |
+| Card Reader Fee | $9.95/month |
+| Platform / Telemetry | $15/month |
+| Other / Restocking | $50/month |
+| Maintenance / Repair | $50/month |
+| Site Fee | 从 Site Agreement 自动同步 |
+
+默认验证案例：月销售额 $1,200、Site Revenue Share 10% 时，Product Cost $540、Site Fee $120、Processing $49.98、Reader $9.95、Platform $15、Other $50、Maintenance $50，Total Costs $834.93，Monthly Net Profit $365.07，Net Profit Margin 30.42%。
 
 “其他 / 补货成本”应包含尚未单独列出的补货人工、交通和其他运营开支。如果维修 / 维护费用已填写在独立字段中，应从其他成本中扣除，避免重复计算。不要重复计算场地费或刷卡手续费。
 
@@ -297,7 +313,7 @@ AOV 指每笔订单的平均销售金额，不等于每单商品件数。由 AOV
 
 四项都 Supported 时，订单增长 28%、客单价增长 12%，合计贡献 40%。订单与客单价按复合计算，总销售增长为 **43.36%**，不会被强制限制为 40%，也没有其他增长率上限。
 
-样例：$1,500 月销售额、Actual AOV $1.57、月订单数通过 AOV 联动计算；四项均 Supported 时，预计月销售额 $2,150.40，总销售增长 43.36%。
+样例：$1,500 月销售额、Actual AOV $1.57、月订单数通过 AOV 联动计算并取整为 955 单；四项均 Supported 时，预计月销售额 $2,150.40，总销售增长 43.36%。
 
 ## 4.4 自动推荐机型
 
@@ -755,13 +771,14 @@ Actual Net Profit Margin = Actual Monthly Net Profit ÷ Monthly Sales
 Monthly Sales: user-entered fixed anchor
 Actual AOV: editable, default $1.57
 
-Edit Actual AOV -> Monthly Orders = Monthly Sales ÷ Actual AOV
-                     (full precision is kept for calculations; the input displays 2 decimals)
-Edit Monthly Orders -> Actual AOV = Monthly Sales ÷ Monthly Orders (2 decimals)
-Edit Monthly Sales -> keep the last-edited side fixed and recalculate the other
+Edit Actual AOV -> Monthly Orders = ROUND(Monthly Sales ÷ Actual AOV); orders stay whole
+                     then Actual AOV = Monthly Sales ÷ Monthly Orders, displayed to 2 decimals
+Edit Monthly Orders -> Monthly Sales stays fixed; Actual AOV = Monthly Sales ÷ Monthly Orders
+Edit Monthly Sales -> recalculate integer orders from the current Actual AOV,
+                      then rebase Actual AOV to the rounded order count
 ```
 
-AOV is average sales dollars per order. It is not average items per order. When orders are derived from AOV, the exact quotient is kept for growth calculations so a compound result like 43.36% is not broken by rounding; the input field displays two decimals. The default AOV and the linked result are visible in Section A; the app no longer invents an order count from a hidden estimated AOV. When Monthly Sales is 0, the margin shows —; when Monthly Orders or AOV is 0, the related metrics are incomplete, with no division-by-zero error. The three core metrics always use the same calculation result and update immediately when the profit mode or its input changes.
+AOV is average sales dollars per order. It is not average items per order. Monthly Orders is always a whole number: deriving it from AOV rounds the result, then Actual AOV is rebased to Monthly Sales ÷ Orders and displayed to two decimals. For example, $1,200 ÷ $1.57 gives 764 orders, AOV rebases to about $1.5707 and displays as $1.57. The default AOV and the linked result are visible in Section A; the app does not invent an order count from a hidden estimated AOV. When Monthly Sales is 0, the margin shows —; when Monthly Orders or AOV is 0, the related metrics are incomplete, with no division-by-zero error. The three core metrics always use the same calculation result and update immediately when the profit mode or its input changes.
 
 ### Current-machine profit methods
 
@@ -796,6 +813,21 @@ Current net profit = Current sales − Current costs
 ```
 
 The cashless share is a driver used to calculate card processing; it is not a separate cost.
+
+8 Inputs defaults (same for new projects and the Sample; all editable):
+
+| Cost item | Default |
+|---|---:|
+| Product Cost (COGS) | 45% |
+| Cashless Share | 70% |
+| Card Processing Fee | 5.95% |
+| Card Reader Fee | $9.95/month |
+| Platform / Telemetry | $15/month |
+| Other / Restocking | $50/month |
+| Maintenance / Repair | $50/month |
+| Site Fee | Synced from Site Agreement |
+
+Validation case: monthly sales $1,200 with a 10% Site Revenue Share gives Product Cost $540, Site Fee $120, Processing $49.98, Reader Fee $9.95, Platform Fee $15, Other / Restocking $50, Maintenance / Repair $50, Total Costs $834.93, Monthly Net Profit $365.07, and Net Profit Margin 30.42%.
 
 The Other / Restocking field should include restocking labor, travel, and other costs not separately listed. If Maintenance / Repair is entered in its own field, remove it from Other / Restocking to avoid double-counting. Do not double-count site fees or card fees.
 
@@ -858,7 +890,7 @@ Basket-driven monthly sales increase =
 
 With all four drivers Supported, order growth is 28%, AOV growth is 12%, and the combined contribution is 40%. Order and AOV growth compound, so total sales growth is **43.36%**. It is not capped at 40%, and no other growth cap is applied.
 
-For the sample: $1,500 monthly sales, Actual AOV $1.57, and Monthly Orders derived through the AOV link. With all four drivers Supported, projected monthly sales are $2,150.40 and total sales growth is 43.36%. The basket-driven sales increase is already part of projected monthly sales and is not added again.
+For the sample: $1,500 monthly sales, Actual AOV $1.57, and Monthly Orders derived through the AOV link and rounded to 955. With all four drivers Supported, projected monthly sales are $2,150.40 and total sales growth is 43.36%. The basket-driven sales increase is already part of projected monthly sales and is not added again.
 
 ## 4.4 Automatic model recommendation
 

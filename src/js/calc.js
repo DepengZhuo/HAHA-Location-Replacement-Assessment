@@ -10,6 +10,10 @@ function num(v) {
 }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 function round1(v) { return Math.round(v * 10) / 10; }
+function steppedOrder(value, deltaY) {
+  const current = Math.round(num(value));
+  return Math.max(0, current + (deltaY < 0 ? 1 : -1));
+}
 
 /* Monthly Sales is the fixed anchor. Monthly Orders and Actual AOV are the
    two linked fields:
@@ -30,24 +34,31 @@ function syncBaselineAov(p, source) {
 
   if (source === 'aov') {
     b.aovSource = 'aov';
-    // Keep the exact quotient so the 12% AOV growth compounds correctly.
-    b.monthlyOrders = sales > 0 && aov > 0 ? sales / aov : 0;
+    b.monthlyOrders = sales > 0 && aov > 0 ? Math.round(sales / aov) : 0;
+    // Rebase AOV to the rounded order count; display keeps two decimals.
+    if (b.monthlyOrders > 0) b.actualAov = sales / b.monthlyOrders;
   } else if (source === 'orders') {
     b.aovSource = 'orders';
-    if (sales > 0 && orders > 0) b.actualAov = round2(sales / orders);
+    b.monthlyOrders = Math.round(orders);
+    if (sales > 0 && b.monthlyOrders > 0) b.actualAov = sales / b.monthlyOrders;
   } else if (source === 'sales') {
-    if (b.aovSource === 'orders' && orders > 0 && sales > 0) {
-      b.actualAov = round2(sales / orders);
-    } else if (aov > 0) {
+    // Editing Monthly Sales always derives orders from the current AOV first;
+    // it never preserves an older order count. AOV is then rebased to the
+    // rounded order count.
+    if (sales > 0 && aov > 0) {
       b.aovSource = 'aov';
-      b.monthlyOrders = sales > 0 ? sales / aov : 0;
-    } else if (orders > 0 && sales > 0) {
+      b.monthlyOrders = Math.round(sales / aov);
+      if (b.monthlyOrders > 0) b.actualAov = sales / b.monthlyOrders;
+    } else if (sales > 0 && orders > 0) {
       b.aovSource = 'orders';
-      b.actualAov = round2(sales / orders);
+      b.monthlyOrders = Math.round(orders);
+      b.actualAov = sales / b.monthlyOrders;
     } else {
       b.monthlyOrders = 0;
     }
   }
+  // Orders are always whole units.
+  if (b.monthlyOrders > 0) b.monthlyOrders = Math.round(b.monthlyOrders);
 }
 
 function paybackText(m, months) {
@@ -133,7 +144,8 @@ function compute(p) {
   // syncBaselineAov()/normalization. Compute uses the stored values directly:
   // a cleared field stays incomplete instead of silently inventing a value.
   const oldAov = storedAov;
-  const oldMonthlyOrders = storedOrders;
+  // Orders are always whole units, including for imported/malformed data.
+  const oldMonthlyOrders = Math.round(storedOrders);
   const oldDailyOrders = oldMonthlyOrders > 0 ? oldMonthlyOrders / 30 : 0;
 
   // Growth recommendation quadrant: current monthly sales + Step 1 score.
