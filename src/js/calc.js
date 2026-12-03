@@ -318,10 +318,8 @@ function compute(p) {
   const rawTotalInterest = financed ? Math.max(0, payment * finMonths - principal) : 0;
   const totalInterest = rawTotalInterest < 1e-9 ? 0 : rawTotalInterest;
   const financeTotalInvestment = financed ? investment + totalInterest + docFee : investment;
-  const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfitCalc;
-  const monthlyIncrementalCashFlow = delta - (financed ? payment : 0);
   // Finance investment paybacks use the full invested cost (net project cost +
   // total interest + doc fee), not down payment or after-payment cash flow.
   // Keep full precision; display formatting is handled by monthsFmt().
@@ -344,7 +342,6 @@ function compute(p) {
     const sProfit = sSales - (sSales * varRateSum) - fixedTotal - (sOrders * aiPerOrder);
     const sDelta = sProfit - oldProfitCalc;
     const sCashAfterPayment = sProfit - (financed ? payment : 0);
-    const sIncrementalCashFlow = sDelta - (financed ? payment : 0);
     const sCapital = financed ? financeTotalInvestment : investment;
     const sPayback = sDelta > 0 ? sCapital / sDelta : Infinity;
     return {
@@ -353,9 +350,7 @@ function compute(p) {
       profit: sProfit,
       delta: sDelta,
       payback: sPayback,
-      coverage: payment > 0 ? sProfit / payment : Infinity,
-      cashAfterPayment: sCashAfterPayment,
-      incrementalCashFlow: sIncrementalCashFlow
+      cashAfterPayment: sCashAfterPayment
     };
   });
 
@@ -372,8 +367,8 @@ function compute(p) {
   const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (payback <= 24 && relGain >= 0.2 && (!financed || (coverage >= 1.5 && vsOldCash >= 0))) verdict = 'strong';
-    else if (payback <= 36 && (!financed || coverage >= 1.2)) verdict = 'positive';
+    if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
+    else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
   }
   const viable = verdict === 'strong' || verdict === 'positive';
@@ -382,11 +377,9 @@ function compute(p) {
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
-  if (hasData && financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });
-  if (hasData && financed && monthlyIncrementalCashFlow < 0) warnings.push({ level: 'warn', code: 'financeCashFlowNegative' });
   if (hasData && financed && cashAfter < 0) warnings.push({ level: 'warn', code: 'financeCashAfterNegative' });
   if (profitComplete && oldProfitCalc > oldSales && oldSales > 0) warnings.push({ level: 'warn', code: 'profitExceedsSales' });
   if (profitComplete && oldProfitCalc < 0) warnings.push({ level: 'warn', code: 'negativeOldProfit' });
@@ -404,7 +397,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
+    finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, cashAfter, vsOldCash, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
     viable,

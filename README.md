@@ -32,7 +32,7 @@
 - HAHA 保留现有 Maintenance Reserve 与 Other / Restocking 费用字段；另支持通过 **+ Add Cost** 添加任意名称的月度固定成本，例如保险、电费等。
 - 机型推荐后可编辑最终成交价；运费仍默认勾选且默认为 $250，但金额可编辑。
 - Estimated Orders 改为使用可编辑的 Estimated AOV 计算；v2.7 最终版改为显式 Actual AOV 字段，并与月订单数通过月销售额双向联动。
-- Verdict 在融资情况下增加现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；其他等级会显示现金流风险提示。
+- Verdict 在融资情况下保留现金流约束：若 HAHA 扣除月供后的月现金低于旧设备当前月净利润，不会评为 Strong；月供覆盖率与月增量现金流指标已移除。
 - v2.7 最终版已彻底删除盈亏平衡模块。
 - 每个评估模块增加可展开的 Calculation Logic，说明关键输入和公式；不改变原有视觉主题与整体布局。
 
@@ -484,7 +484,7 @@ APR 为 0% 时：
 
 默认只有机器设备价格参与分期；运费、安装费、拆除费等项目费用由客户在签约时现付。Trade-in 继续抵扣项目总投资，但不降低融资本金；当 Trade-in 使项目总投资低于机器价格时，非融资金额保持为 0，超出的抵扣用于冲减签约现金支出。
 
-Documentation Fee 在签约时支付，不计入融资本金；若融资方案已把该费用计入融资本金，则不应再次作为签约现金支出。月供已包含利息，月增量现金流只扣除月供，不再重复扣除总利息。
+Documentation Fee 在签约时支付，不计入融资本金；若融资方案已把该费用计入融资本金，则不应再次作为签约现金支出。月供已包含利息，计算中不再重复扣除总利息。
 
 Finance Total Investment 用于计算两个融资回本周期；首付款、签约现金支出不参与回本计算。月供和融资期间现金流仍单独展示。
 
@@ -518,7 +518,7 @@ Finance Total Investment 用于计算两个融资回本周期；首付款、签�
 
 固定成本包含每月固定运营费用、用户添加的额外月度成本及固定场地租金。
 
-压力测试表同时展示 HAHA 月净利润及其相对于现有设备的利润差。启用融资时，表内展示扣除月供后的预计月现金和扣除月供后的月增量现金流；若为负数，页面会显示融资现金流风险提示。
+压力测试表同时展示 HAHA 月净利润及其相对于现有设备的利润差。启用融资时，表内展示扣除月供后的预计月现金和预计回本周期。
 
 ## 4.10 最终结论规则
 
@@ -1074,7 +1074,7 @@ Monthly payment = Finance Principal ÷ Term
 
 Only the machine price is finance-eligible by default; freight, installation, removal, and other project costs are paid at signing. Trade-in continues to reduce Total Project Investment but does not reduce Finance Principal. If trade-in pushes the project total below the machine price, non-financed project costs stay at zero and the excess credit offsets signing cash.
 
-The Documentation Fee is paid at signing and is not included in the Finance Principal. If a financing structure already includes the fee in the principal, do not count it again as signing cash. The monthly payment already contains interest; monthly incremental cash flow deducts the payment, not the total interest a second time.
+The Documentation Fee is paid at signing and is not included in the Finance Principal. If a financing structure already includes the fee in the principal, do not count it again as signing cash. The monthly payment already contains interest; calculations do not deduct the total interest a second time.
 
 Finance Total Investment is used for the two finance paybacks. Down Payment and Cash Due at Signing are not used in those payback calculations. The monthly payment and financing-period cash flow remain separate displays.
 
@@ -1108,15 +1108,15 @@ Variable cost rate includes:
 
 Fixed costs include monthly fixed operating costs, all user-added additional monthly costs, and fixed site rent.
 
-The stress table shows HAHA monthly net profit and the difference versus keeping the current machine. When financing is enabled it shows cash after the monthly payment and monthly incremental cash flow after payment. A negative value triggers the financing cash-flow warning.
+The stress table shows HAHA monthly net profit and the difference versus keeping the current machine. When financing is enabled it shows cash after the monthly payment and estimated payback.
 
 ## 4.10 Final verdict rules
 
-The verdict calculation considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) payment feasibility and cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply but show a cash-flow warning.
+The verdict calculation considers data completeness, incremental profit, incremental payback, relative gain, and (when financing is enabled) cash-flow comparison. If HAHA profit after the monthly payment is below current-machine monthly profit, Strong is not allowed; Positive and Conditional may still apply. A cash-after-payment warning is shown separately only when net profit does not cover the payment.
 
 | Verdict | Conditions |
 |---|---|
-| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and, if financed, the existing payment feasibility and cash-flow checks pass |
+| Strong | Data available; incremental profit > 0; incremental payback ≤ 24 months; relative gain ≥ 20%; and, if financed, the cash-flow comparison passes |
 | Positive | Data available; incremental profit > 0; incremental payback ≤ 36 months; and the existing financing checks pass when financed |
 | Conditional | Data available; incremental profit > 0; incremental payback ≤ 48 months, but the stronger criteria are not met |
 | Defer | Other cases, including no positive incremental profit |

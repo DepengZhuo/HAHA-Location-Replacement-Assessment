@@ -192,7 +192,6 @@ function reportDocumentHtml(p, m) {
               ${f.enabled ? metricRow(t('s2.cashSigning'), money(m.finance.initialCashOutlay, 2), 'rep.fmlCashDue') : ''}
               ${metricRow(t('rep.estimatedNetProfit'), m.hasData ? money(m.haha.profit, 0) : '—', 'rep.fmlEstimatedNetProfit')}
               ${f.enabled ? metricRow(t('rep.cashAfterPayment'), m.hasData ? money(m.finance.cashAfter, 0) : '—', 'rep.fmlCashAfter') : ''}
-              ${f.enabled ? metricRow(t('rep.monthlyIncrementalCashFlow'), m.hasData ? signedMoney(m.finance.monthlyIncrementalCashFlow, 0) : '—', 'rep.fmlIncrementalCashFlow') : ''}
             </tbody>
 
             <tbody class="rep-fin-group">

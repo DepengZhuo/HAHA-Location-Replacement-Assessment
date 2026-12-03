@@ -2315,7 +2315,6 @@ const STR = {
     's2.up4t': '04 · Payment Convenience', 's2.up4d': 'Tap-to-unlock checkout may reduce payment friction and contribute to estimated sales growth (orders).',
     's2.growthOverlapHelp': 'Order growth uses Product Variety, Stockout Recovery, and Payment Convenience. Multi-Item Baskets changes AOV separately. The four Supported values contribute 40% in total (28% orders + 12% AOV); growth is compounded, not capped.',
     'rep.modelMismatch': 'Selected model: {selected}. Current order volume indicates {recommended} at {orders} orders/day; confirm capacity before purchase.',
-    's2.stressIncrementalCashFlow': 'Monthly Incremental Cash Flow After Payment',
     's2.yes100': 'Supported', 's2.part50': 'To validate', 's2.no0': 'Not included',
     's2.agreed': 'Supported', 's2.tentative': 'To validate', 's2.notAgreed': 'Not included',
     's2.modelBasis': 'Automatic model sizing uses current observed orders/day. Forecast growth is shown separately as a capacity-planning signal; it does not automatically upgrade the recommended model.',
@@ -2361,7 +2360,6 @@ const STR = {
     's2.amountFinanced': 'Finance Principal',
     's2.totalInterest': 'Total Interest',
     's2.monthlyPmt': 'Monthly Payment',
-    's2.coverage': 'Estimated Monthly Net Profit',
     's2.cov': 'Cov',
     's2.pts': 'pts',
     's2.cashAfter': 'Cash After Monthly Payment',
@@ -2482,9 +2480,7 @@ const STR = {
 
     'warn.highGrowthAssumption': 'One or more growth assumptions are unusually high. Confirm them with the operator before relying on this projection.',
     'warn.noSales': 'Enter Monthly Sales and Monthly Orders in Section A to compute full ROI.',
-    'warn.coverageLow': 'Estimated monthly net profit may leave limited room after the estimated monthly payment. Review the payment against the estimated monthly cash after payment.',
     'warn.cashBelowOld': 'Estimated cash after the monthly financing payment is below current-machine profit.',
-    'warn.financeCashFlowNegative': 'Monthly incremental cash flow after the loan payment is negative; review the monthly payment coverage under the current assumptions.',
     'warn.financeCashAfterNegative': 'HAHA monthly net profit does not cover the estimated loan payment; financing creates negative monthly cash after payment.',
     'warn.profitExceedsSales': 'Entered old-machine net profit exceeds monthly sales. Confirm that both figures use the same monthly period and accounting basis.',
     'warn.forecastCapacity': 'At an estimated {orders} orders/day, capacity needs may move from {current} to {forecast}. The current model sizing uses observed demand; review peak volume when comparing options.',
@@ -2568,7 +2564,6 @@ const STR = {
     'rep.amountFinanced': 'Amount Financed',
     'rep.estimatedNetProfit': 'Estimated Net Profit',
     'rep.cashAfterPayment': 'Cash After Payment',
-    'rep.monthlyIncrementalCashFlow': 'Monthly Incremental Cash Flow',
     'rep.requiredMonthlySales': 'Required Monthly Sales',
     'rep.standalonePayback': 'Standalone Payback',
     'rep.incrementalPayback': 'Incremental Payback',
@@ -2585,7 +2580,6 @@ const STR = {
     'rep.fmlCashDue': 'MAX(0, Down Payment + Non-financed Project Costs + Documentation Fee − Excess Trade-in Credit)',
     'rep.fmlEstimatedNetProfit': 'Estimated Sales − Total Operating Costs',
     'rep.fmlCashAfter': 'Estimated Net Profit − Monthly Payment',
-    'rep.fmlIncrementalCashFlow': 'Cash After Payment − Current Monthly Profit',
     'rep.fmlRequiredSales': '(Monthly Payment + Fixed Monthly Costs) ÷ Contribution Margin',
     'rep.fmlStandaloneFinance': 'Finance Total Investment ÷ Estimated Net Profit',
     'rep.fmlIncrementalFinance': 'Finance Total Investment ÷ Incremental Monthly Profit',
@@ -2867,7 +2861,6 @@ const STR = {
     's2.up4t': '04 · 支付便利性', 's2.up4d': '便捷的刷卡或移动支付体验可能减少支付阻力，并支持预计订单量增长。',
     's2.growthOverlapHelp': '订单增长由商品种类、缺货挽回和支付便利性三项组成；多件购买单独影响客单价。四项 Supported 合计贡献 40%（订单 28% + 客单价 12%），增长按复合计算，不设上限。',
     'rep.modelMismatch': '当前选择：{selected}。按当前订单量 {orders} 单/天，系统建议 {recommended}；采购前请确认容量是否匹配。',
-    's2.stressIncrementalCashFlow': '扣除月供后的月增量现金流',
     's2.yes100': '有依据', 's2.part50': '待验证', 's2.no0': '不纳入',
     's2.agreed': '有依据', 's2.tentative': '待验证', 's2.notAgreed': '不纳入',
     's2.modelBasis': '自动推荐机型按当前实际日均订单量确定。预测增长仅用于评估未来容量风险，不会自动升级推荐机型。',
@@ -2905,7 +2898,6 @@ const STR = {
     's2.docFeeHint': '如有签约手续费，请填写实际金额。',
     's2.cashSigning': '签约时现金支出',
     's2.monthlyPmt': '每月月供',
-    's2.coverage': '预计月净利润',
     's2.cov': '覆盖',
     's2.pts': '个百分点',
     's2.cashAfter': '扣除月供后的预计月现金',
@@ -3027,9 +3019,7 @@ const STR = {
 
     'warn.highGrowthAssumption': '有一项或多项增长假设明显偏高，请先与运营商核实后再参考预测结果。',
     'warn.noSales': '请在 A 区输入月销售额和月订单数，以生成完整 ROI 测算。',
-    'warn.coverageLow': '扣除预计月供后剩余空间可能较少，请结合扣除月供后的预计月现金审慎评估。',
     'warn.cashBelowOld': '扣除月供后的预计现金低于现有设备月利润。',
-    'warn.financeCashFlowNegative': '扣除月供后的月增量现金流为负；请按当前假设复核月供覆盖能力。',
     'warn.financeCashAfterNegative': 'HAHA 月净利润不足以覆盖预计月供；融资后的月现金流为负。',
     'warn.profitExceedsSales': '录入的旧机月净利润高于月销售额，请确认两个数字的统计周期和口径一致。',
     'warn.forecastCapacity': '按预计日均 {orders} 单测算，容量需求可能从 {current} 提升至 {forecast}。当前机型匹配依据为已观察到的需求；比较方案时可核实高峰订单量。',
@@ -3113,7 +3103,6 @@ const STR = {
     'rep.amountFinanced': '贷款金额',
     'rep.estimatedNetProfit': '预计净利润',
     'rep.cashAfterPayment': '扣除月供后现金',
-    'rep.monthlyIncrementalCashFlow': '月增量现金流',
     'rep.requiredMonthlySales': '所需月销售额',
     'rep.standalonePayback': '单机回本周期',
     'rep.incrementalPayback': '增量回本周期',
@@ -3130,7 +3119,6 @@ const STR = {
     'rep.fmlCashDue': 'MAX(0, 首付款 + 非融资金额 + Documentation Fee − 超出部分的 Trade-in 抵扣)',
     'rep.fmlEstimatedNetProfit': '预计销售额 − 总运营成本',
     'rep.fmlCashAfter': '预计净利润 − 月供',
-    'rep.fmlIncrementalCashFlow': '扣除月供后现金 − 现有设备月利润',
     'rep.fmlRequiredSales': '(月供 + 固定月成本) ÷ 贡献利润率',
     'rep.fmlStandaloneFinance': '融资总投资成本 ÷ 预计净利润',
     'rep.fmlIncrementalFinance': '融资总投资成本 ÷ 月利润增量',
@@ -3488,10 +3476,8 @@ function compute(p) {
   const rawTotalInterest = financed ? Math.max(0, payment * finMonths - principal) : 0;
   const totalInterest = rawTotalInterest < 1e-9 ? 0 : rawTotalInterest;
   const financeTotalInvestment = financed ? investment + totalInterest + docFee : investment;
-  const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfitCalc;
-  const monthlyIncrementalCashFlow = delta - (financed ? payment : 0);
   // Finance investment paybacks use the full invested cost (net project cost +
   // total interest + doc fee), not down payment or after-payment cash flow.
   // Keep full precision; display formatting is handled by monthsFmt().
@@ -3514,7 +3500,6 @@ function compute(p) {
     const sProfit = sSales - (sSales * varRateSum) - fixedTotal - (sOrders * aiPerOrder);
     const sDelta = sProfit - oldProfitCalc;
     const sCashAfterPayment = sProfit - (financed ? payment : 0);
-    const sIncrementalCashFlow = sDelta - (financed ? payment : 0);
     const sCapital = financed ? financeTotalInvestment : investment;
     const sPayback = sDelta > 0 ? sCapital / sDelta : Infinity;
     return {
@@ -3523,9 +3508,7 @@ function compute(p) {
       profit: sProfit,
       delta: sDelta,
       payback: sPayback,
-      coverage: payment > 0 ? sProfit / payment : Infinity,
-      cashAfterPayment: sCashAfterPayment,
-      incrementalCashFlow: sIncrementalCashFlow
+      cashAfterPayment: sCashAfterPayment
     };
   });
 
@@ -3542,8 +3525,8 @@ function compute(p) {
   const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
-    if (payback <= 24 && relGain >= 0.2 && (!financed || (coverage >= 1.5 && vsOldCash >= 0))) verdict = 'strong';
-    else if (payback <= 36 && (!financed || coverage >= 1.2)) verdict = 'positive';
+    if (payback <= 24 && relGain >= 0.2 && (!financed || vsOldCash >= 0)) verdict = 'strong';
+    else if (payback <= 36) verdict = 'positive';
     else if (payback <= 48) verdict = 'conditional';
   }
   const viable = verdict === 'strong' || verdict === 'positive';
@@ -3552,11 +3535,9 @@ function compute(p) {
   const warnings = [];
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
-  if (hasData && financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
   if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });
-  if (hasData && financed && monthlyIncrementalCashFlow < 0) warnings.push({ level: 'warn', code: 'financeCashFlowNegative' });
   if (hasData && financed && cashAfter < 0) warnings.push({ level: 'warn', code: 'financeCashAfterNegative' });
   if (profitComplete && oldProfitCalc > oldSales && oldSales > 0) warnings.push({ level: 'warn', code: 'profitExceedsSales' });
   if (profitComplete && oldProfitCalc < 0) warnings.push({ level: 'warn', code: 'negativeOldProfit' });
@@ -3574,7 +3555,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
+    finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, cashAfter, vsOldCash, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
     viable,
@@ -5170,7 +5151,6 @@ function reportDocumentHtml(p, m) {
               ${f.enabled ? metricRow(t('s2.cashSigning'), money(m.finance.initialCashOutlay, 2), 'rep.fmlCashDue') : ''}
               ${metricRow(t('rep.estimatedNetProfit'), m.hasData ? money(m.haha.profit, 0) : '—', 'rep.fmlEstimatedNetProfit')}
               ${f.enabled ? metricRow(t('rep.cashAfterPayment'), m.hasData ? money(m.finance.cashAfter, 0) : '—', 'rep.fmlCashAfter') : ''}
-              ${f.enabled ? metricRow(t('rep.monthlyIncrementalCashFlow'), m.hasData ? signedMoney(m.finance.monthlyIncrementalCashFlow, 0) : '—', 'rep.fmlIncrementalCashFlow') : ''}
             </tbody>
 
             <tbody class="rep-fin-group">
@@ -5415,16 +5395,14 @@ function syncOutputs() {
     const stHost = $('[data-out-html="stressTable"]');
     if (stHost) {
       const stressProfitHeader = m.finance.enabled ? t('s2.cashAfter') : t('rep.profit');
-      const stressDeltaHeader = m.finance.enabled ? t('s2.stressIncrementalCashFlow') : t('rep.delta');
       stHost.innerHTML = `
         <table class="table">
-          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(stressDeltaHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
           <tbody>
             ${m.stress.map(st => `
               <tr>
                 <td>${nf(st.scale * 100, 0)}%</td>
                 <td class="r">${m.hasData ? money(m.finance.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td>
-                <td class="r ${(m.finance.enabled ? st.incrementalCashFlow : st.delta) >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.finance.enabled ? st.incrementalCashFlow : st.delta, 0) : '—'}</td>
                 <td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
               </tr>
             `).join('')}

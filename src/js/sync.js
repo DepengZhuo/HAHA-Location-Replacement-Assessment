@@ -194,16 +194,14 @@ function syncOutputs() {
     const stHost = $('[data-out-html="stressTable"]');
     if (stHost) {
       const stressProfitHeader = m.finance.enabled ? t('s2.cashAfter') : t('rep.profit');
-      const stressDeltaHeader = m.finance.enabled ? t('s2.stressIncrementalCashFlow') : t('rep.delta');
       stHost.innerHTML = `
         <table class="table">
-          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(stressDeltaHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
+          <thead><tr><th>${esc(t('rep.stress'))}</th><th class="r">${esc(stressProfitHeader)}</th><th class="r">${esc(t('rep.payback'))}</th></tr></thead>
           <tbody>
             ${m.stress.map(st => `
               <tr>
                 <td>${nf(st.scale * 100, 0)}%</td>
                 <td class="r">${m.hasData ? money(m.finance.enabled ? st.cashAfterPayment : st.profit, 0) : '—'}</td>
-                <td class="r ${(m.finance.enabled ? st.incrementalCashFlow : st.delta) >= 0 ? 'pos' : 'neg'}">${m.hasData ? signedMoney(m.finance.enabled ? st.incrementalCashFlow : st.delta, 0) : '—'}</td>
                 <td class="r">${m.hasData && Number.isFinite(st.payback) ? esc(monthsFmt(st.payback)) : (m.hasData ? esc(t('s2.paybackUnavailable')) : '—')}</td>
               </tr>
             `).join('')}

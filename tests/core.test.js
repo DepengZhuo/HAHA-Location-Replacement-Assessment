@@ -338,9 +338,13 @@ test('sample finance uses total investment, one-decimal paybacks, and required s
     1e-9
   );
   closeTo(m.finance.requiredMonthlySales, 1130.6556449261695, 1e-6);
-  closeTo(m.finance.coverage, m.haha.profit / m.finance.payment, 1e-9);
   closeTo(m.finance.cashAfter, m.haha.profit - m.finance.payment, 1e-9);
-  closeTo(m.finance.monthlyIncrementalCashFlow, m.invest.delta - m.finance.payment, 1e-9);
+  assert.equal(m.finance.coverage, undefined);
+  assert.equal(m.stress[0].coverage, undefined);
+  assert.equal(m.finance.monthlyIncrementalCashFlow, undefined);
+  assert.equal(m.stress[0].incrementalCashFlow, undefined);
+  assert.equal(m.warnings.some(w => w.code === 'financeCashFlowNegative'), false);
+  assert.equal(m.warnings.some(w => w.code === 'coverageLow'), false);
   closeTo(m.stress[0].cashAfterPayment, m.haha.profit - m.finance.payment, 1e-9);
 });
 
@@ -536,7 +540,7 @@ test('stress test uses the same projected P&L and finance payback basis', () => 
   const m = ctx.compute(p);
   closeTo(m.stress[0].profit, m.haha.profit, 1e-8);
   closeTo(m.stress[0].delta, m.invest.delta, 1e-8);
-  closeTo(m.stress[0].incrementalCashFlow, m.finance.monthlyIncrementalCashFlow, 1e-8);
+  assert.equal(m.stress[0].incrementalCashFlow, undefined);
   closeTo(m.stress[0].payback, m.finance.incrementalPayback, 1e-9);
   assert.ok(m.stress[2].profit < m.stress[1].profit);
   assert.ok(m.stress[1].profit < m.stress[0].profit);
@@ -626,7 +630,7 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.match(report, /Calculation Basis/);
   assert.match(report, /Estimated Monthly Amount/);
   assert.match(report, /Growth Realization/);
-  assert.equal(count(/Monthly Incremental Cash Flow/g), 1);
+  assert.equal(count(/Monthly Incremental Cash Flow/g), 0);
   assert.match(report, /rep-stress-table/);
   assert.match(report, /rep-base-row/);
   assert.match(report, /43\.36%/);
