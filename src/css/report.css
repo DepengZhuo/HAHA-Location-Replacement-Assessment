@@ -80,6 +80,11 @@
 .rep-group-row td { padding: 8px 9px !important; background: #f4f4f2 !important; border-top: 1px solid #ddd; border-bottom: 1px solid #e5e5e1; }
 .rep-group-row strong { font-size: 11px; letter-spacing: .45px; text-transform: uppercase; color: #333; }
 .rep-group-row .rep-formula { display: inline; margin: 0 0 0 6px; text-transform: none; letter-spacing: 0; }
+.rep-growth-table thead th { padding: 9px 10px; background: #111; color: #fff; border-bottom: 0; font-size: 10.5px; letter-spacing: 0; text-transform: none; }
+.rep-growth-table thead th.r { text-align: right; }
+.rep-growth-table tbody td { padding: 11px 10px; border-bottom: 1px solid #e4e4e1; font-size: 12px; }
+.rep-growth-table tbody tr:hover td { background: transparent; }
+.rep-growth-table tbody tr.total td { padding-top: 13px; background: transparent; border-top: 2px solid #222; border-bottom: 0; font-weight: 800; }
 .rep-deploy-bar {
   margin-top: 10px;
   padding: 9px 12px;

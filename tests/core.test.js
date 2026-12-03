@@ -611,10 +611,14 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.equal(count(/Stockout Recovery/g), 1);
   assert.equal(count(/Payment Convenience/g), 1);
   assert.equal(count(/Total Estimated Sales Growth/g), 1);
-  assert.match(report, /Growth Type/);
-  assert.match(report, /Estimated Impact/);
-  assert.match(report, /Growth Rate:/);
-  assert.match(report, /Estimated Sales Increase:/);
+  assert.match(report, /Assumption Status/);
+  assert.match(report, /Estimated Monthly Sales Increase/);
+  assert.match(report, /43\.36%/);
+  assert.match(report, /\+\$650/);
+  assert.doesNotMatch(report, /Growth Type/);
+  assert.doesNotMatch(report, /Estimated Impact/);
+  assert.doesNotMatch(report, /Growth Rate:/);
+  assert.doesNotMatch(report, /Estimated Sales Increase:/);
   assert.doesNotMatch(report, /Default growth assumptions/);
   assert.doesNotMatch(report, /Projected/);
 

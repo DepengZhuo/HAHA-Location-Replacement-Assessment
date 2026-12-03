@@ -28,10 +28,9 @@ function reportDocumentHtml(p, m) {
   ].map(r => {
     const u = p.uplift[r.k];
     const status = u.custom ? t('common.custom') : (u.accept === 'yes' ? t('s2.agreed') : u.accept === 'partial' ? t('s2.tentative') : t('s2.notAgreed'));
-    const type = r.k === 'basket' ? t('s2.upTypeAov') : t('s2.upTypeOrder');
-    const rate = `+${nf(m.growth.appliedPct[r.k], 1)}%`;
-    const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}${t('rep.perMonth')}`;
-    return `<tr><td><strong>${esc(r.label)}</strong>${`<span class="rep-formula">${esc(status)}</span>`}</td><td>${esc(type)}</td><td class="r"><span class="rep-formula">${rate}</span><br><strong>${impact}</strong></td></tr>`;
+    const assumption = `${nf(m.growth.appliedPct[r.k], 1)}%`;
+    const impact = !m.hasData ? '—' : `${r.rev > 0 ? '+' : ''}${money(r.rev, 0)}`;
+    return `<tr><td>${esc(r.label)}</td><td>${esc(status)}</td><td class="r">${assumption}</td><td class="r">${impact}</td></tr>`;
   }).join('');
 
   return `
@@ -93,16 +92,14 @@ function reportDocumentHtml(p, m) {
       <!-- 02 · Estimated Growth Opportunity -->
       <div class="rep-sec">
         <h3>${esc(t('s3.sec2'))}</h3>
-        <table class="table" style="margin-bottom:14px">
-          <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.growthType'))}</th><th class="r">${esc(t('rep.estimatedImpact'))}</th></tr></thead>
+        <table class="table rep-growth-table" style="margin-bottom:14px">
+          <thead><tr><th>${esc(t('rep.growthDriver'))}</th><th>${esc(t('rep.clientView'))}</th><th class="r">${esc(t('rep.assumption'))}</th><th class="r">${esc(t('rep.monthlyImpact'))}</th></tr></thead>
           <tbody>
             ${upRows}
             <tr class="total">
               <td colspan="2">${esc(t('s2.totalSalesGrowth'))}</td>
-              <td class="r">
-                <div><span class="rep-formula-inline">${esc(t('rep.growthRate'))}:</span> <strong>${m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—'}</strong></div>
-                <div><span class="rep-formula-inline">${esc(t('rep.estimatedSalesIncrease'))}:</span> <strong>${m.hasData ? (m.growth.totalRevenueGrowth > 0 ? '+' : '') + money(m.growth.totalRevenueGrowth, 0) + t('rep.perMonth') : '—'}</strong></div>
-              </td>
+              <td class="r">${m.hasData ? nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—'}</td>
+              <td class="r">${m.hasData ? (m.growth.totalRevenueGrowth > 0 ? '+' : '') + money(m.growth.totalRevenueGrowth, 0) : '—'}</td>
             </tr>
           </tbody>
         </table>
