@@ -196,7 +196,7 @@ function reportDocumentHtml(p, m) {
 
             <tbody class="rep-fin-group">
               ${groupRow('rep.groupInvestmentReturn')}
-              ${f.enabled ? metricRow(t('rep.requiredMonthlySales'), esc(requiredSalesText), 'rep.fmlRequiredSales') : ''}
+              ${metricRow(t('rep.threeYearNet'), m.hasData ? money(m.invest.threeYearNet, 2) : '—', 'rep.fmlThreeYearNet')}
               ${metricRow(t('rep.standalonePayback'), esc(f.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback)), f.enabled ? 'rep.fmlStandaloneFinance' : 'rep.fmlStandaloneCash')}
               ${metricRow(t('rep.incrementalPayback'), esc(f.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback)), f.enabled ? 'rep.fmlIncrementalFinance' : 'rep.fmlIncrementalCash')}
             </tbody>

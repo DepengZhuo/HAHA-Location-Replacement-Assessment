@@ -338,6 +338,8 @@ test('sample finance uses total investment, one-decimal paybacks, and required s
     1e-9
   );
   closeTo(m.finance.requiredMonthlySales, 1130.6556449261695, 1e-6);
+  assert.equal(m.finance.financingCost36, 50);
+  closeTo(m.invest.threeYearNet, 6589.7872, 1e-6);
   closeTo(m.finance.cashAfter, m.haha.profit - m.finance.payment, 1e-9);
   assert.equal(m.finance.coverage, undefined);
   assert.equal(m.stress[0].coverage, undefined);
@@ -663,7 +665,10 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.match(report, /Total Project Investment \+ Total Interest \+ Documentation Fee/);
   assert.match(report, /Down Payment \+ Non-financed Project Costs \+ Documentation Fee/);
   assert.match(report, /Estimated Sales − Total Operating Costs/);
-  assert.match(report, /\(Monthly Payment \+ Fixed Monthly Costs\) ÷ Contribution Margin/);
+  assert.match(report, /3-Year Estimated Net Gain/);
+  assert.match(report, /Incremental Monthly Profit × 36 − Total Project Investment − Financing Cost Within 36 Months/);
+  assert.match(report, /\$6,589\.79/);
+  assert.doesNotMatch(report, /\(Monthly Payment \+ Fixed Monthly Costs\) ÷ Contribution Margin/);
   assert.match(report, /Finance Total Investment ÷ Estimated Net Profit/);
   assert.match(report, /Finance Total Investment ÷ Incremental Monthly Profit/);
   assert.doesNotMatch(report, /Calculation Methodology/);
