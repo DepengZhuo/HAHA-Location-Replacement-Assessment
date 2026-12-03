@@ -295,15 +295,28 @@ function compute(p) {
   /* 7. Financing (CRITICAL: docFee ONLY at signing, NEVER inside principal) */
   const f = p.invest.finance;
   const financed = !!f.enabled;
-  const down = investment * clamp(num(f.downPct), 0, 100) / 100;
+  // Only the machine price is finance-eligible by default. Freight,
+  // installation, removal, and trade-in stay in the total project investment
+  // but are not financed.
+  const financeEligibleAmount = equipment;
+  const down = financeEligibleAmount * clamp(num(f.downPct), 0, 100) / 100;
   const docFee = Math.max(0, num(f.docFee));
-  const principal = Math.max(0, investment - down);
+  const principal = Math.max(0, financeEligibleAmount - down);
+  const nonFinancedRaw = investment - financeEligibleAmount;
+  const nonFinancedProjectCosts = Math.max(0, nonFinancedRaw);
+  // If trade-in pushes the project total below the machine price, keep
+  // non-financed costs at zero and let the excess credit offset signing cash
+  // (it never reduces the financed machine principal).
+  const tradeInExcess = Math.max(0, -nonFinancedRaw);
   const finMonths = clamp(Math.round(num(f.term) || 12), 1, 60);
   const apr = Math.max(0, num(f.apr));
   const payment = amortize(principal, apr, finMonths);
-  const cashDueAtSigning = financed ? (down + docFee) : investment;
-  const totalPaid = financed ? (investment + payment * finMonths - principal + docFee) : investment;
-  const totalInterest = financed ? Math.max(0, payment * finMonths - principal) : 0;
+  const cashDueAtSigning = financed
+    ? Math.max(0, down + nonFinancedProjectCosts + docFee - tradeInExcess)
+    : investment;
+  const totalPaid = financed ? (cashDueAtSigning + payment * finMonths) : investment;
+  const rawTotalInterest = financed ? Math.max(0, payment * finMonths - principal) : 0;
+  const totalInterest = rawTotalInterest < 1e-9 ? 0 : rawTotalInterest;
   const financeTotalInvestment = financed ? investment + totalInterest + docFee : investment;
   const coverage = payment > 0 ? hahaProfit / payment : Infinity;
   const cashAfter = hahaProfit - payment;
@@ -391,7 +404,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
+    finance: { enabled: financed, eligibleAmount: financeEligibleAmount, nonFinancedProjectCosts, tradeInExcess, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
     viable,

@@ -311,9 +311,15 @@ test('sample finance uses total investment, one-decimal paybacks, and required s
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
 
+  assert.equal(m.invest.total, 4749);
+  assert.equal(m.finance.eligibleAmount, 4499);
+  assert.equal(m.finance.nonFinancedProjectCosts, 250);
+  closeTo(m.finance.down, 449.9, 1e-9);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+  closeTo(m.finance.payment, 337.425, 1e-9);
+  closeTo(m.finance.cashDueAtSigning, 749.9, 1e-9);
   assert.equal(m.finance.totalInvestment, 4799);
   assert.equal(m.finance.totalInterest, 0);
-  closeTo(m.finance.payment, 356.175, 1e-9);
   closeTo(m.finance.standalonePayback, 4799 / m.haha.profit, 1e-9);
   closeTo(m.finance.incrementalPayback, 4799 / m.invest.delta, 1e-9);
   assert.equal(ctx.monthsFmt(m.finance.standalonePayback), '6.9 mo');
@@ -331,7 +337,66 @@ test('sample finance uses total investment, one-decimal paybacks, and required s
     (m.finance.payment + m.finance.fixedMonthlyCosts) / m.finance.contributionMargin,
     1e-9
   );
-  closeTo(m.finance.requiredMonthlySales, 1184.6781800408173, 1e-6);
+  closeTo(m.finance.requiredMonthlySales, 1130.6556449261695, 1e-6);
+  closeTo(m.finance.coverage, m.haha.profit / m.finance.payment, 1e-9);
+  closeTo(m.finance.cashAfter, m.haha.profit - m.finance.payment, 1e-9);
+  closeTo(m.finance.monthlyIncrementalCashFlow, m.invest.delta - m.finance.payment, 1e-9);
+  closeTo(m.stress[0].cashAfterPayment, m.haha.profit - m.finance.payment, 1e-9);
+});
+
+test('finance principal uses machine price only and cash due includes non-financed costs', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  p.invest.finalPrice = 4499;
+  p.invest.finalPriceModelId = 'pro542';
+  p.invest.freight = true;
+  p.invest.freightAmount = 250;
+  p.invest.install = 100;
+  p.invest.removal = 50;
+  p.invest.tradeIn = 0;
+  p.invest.finance = { enabled: true, downPct: 10, term: 12, apr: 0, docFee: 50 };
+  let m = ctx.compute(p);
+  assert.equal(m.invest.total, 4899);
+  assert.equal(m.finance.eligibleAmount, 4499);
+  assert.equal(m.finance.nonFinancedProjectCosts, 400);
+  closeTo(m.finance.down, 449.9, 1e-9);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+  closeTo(m.finance.payment, 337.425, 1e-9);
+  closeTo(m.finance.cashDueAtSigning, 899.9, 1e-9);
+  assert.equal(m.finance.totalInvestment, 4949);
+
+  p.invest.freight = false;
+  m = ctx.compute(p);
+  assert.equal(m.finance.nonFinancedProjectCosts, 150);
+  closeTo(m.finance.cashDueAtSigning, 649.9, 1e-9);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+
+  p.invest.freight = true;
+  p.invest.tradeIn = 300;
+  m = ctx.compute(p);
+  assert.equal(m.invest.total, 4599);
+  assert.equal(m.finance.nonFinancedProjectCosts, 100);
+  closeTo(m.finance.cashDueAtSigning, 599.9, 1e-9);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+
+  p.invest.tradeIn = 1000;
+  m = ctx.compute(p);
+  assert.equal(m.finance.nonFinancedProjectCosts, 0, 'non-financed costs cannot be negative');
+  assert.equal(m.finance.tradeInExcess, 600);
+  assert.equal(m.finance.cashDueAtSigning, 0);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+});
+
+test('non-zero APR and term changes use the new machine-only principal', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  p.invest.finance = { enabled: true, downPct: 10, term: 36, apr: 9.99, docFee: 50 };
+  const m = ctx.compute(p);
+  closeTo(m.finance.principal, 4049.1, 1e-9);
+  closeTo(m.finance.payment, ctx.amortize(4049.1, 9.99, 36), 1e-9);
+  closeTo(m.finance.totalInterest, m.finance.payment * 36 - 4049.1, 1e-9);
+  closeTo(m.finance.totalInvestment, 4749 + m.finance.totalInterest + 50, 1e-9);
+  assert.ok(m.finance.payment > 4049.1 / 36);
 });
 
 test('required monthly sales responds to cost inputs and Site Agreement override', () => {
@@ -406,6 +471,18 @@ test('required monthly sales responds to cost inputs and Site Agreement override
   impossible.haha.cogsRate = 100;
   assert.ok(ctx.compute(impossible).finance.contributionMargin <= 0);
   assert.equal(ctx.compute(impossible).finance.requiredMonthlySales, null);
+});
+
+test('cash purchase mode keeps the original project investment calculation', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  p.invest.finance.enabled = false;
+  const m = ctx.compute(p);
+  assert.equal(m.invest.total, 4749);
+  assert.equal(m.finance.totalInvestment, 4749);
+  assert.equal(m.finance.cashDueAtSigning, 4749);
+  assert.equal(m.finance.requiredMonthlySales, null);
+  closeTo(m.invest.payback, 4749 / m.invest.delta, 1e-9);
 });
 
 test('finance paybacks ignore down payment and initial cash outlay', () => {
@@ -507,6 +584,11 @@ test('report uses percentage growth and finance investment payback labels', () =
   assert.match(report, /12\.0%/);
   assert.match(report, /43\.36%/);
   assert.match(report, /Required Monthly Sales to Cover Financing/);
+  assert.match(report, /Finance Eligible Amount/);
+  assert.match(report, /Down Payment/);
+  assert.match(report, /Non-financed Project Costs/);
+  assert.match(report, /\$4,049\.10/);
+  assert.match(report, /\$749\.90/);
   assert.match(report, /Standalone Finance Payback/);
   assert.match(report, /Incremental Finance Payback/);
   assert.match(report, /6\.9 mo/);
@@ -644,7 +726,7 @@ test('report and dashboard use the same computed monthly profit improvement', ()
   const dashboard = vm.runInContext('renderDashboard()', dashCtx);
   assert.ok(dashboard.includes(dashCtx.signedMoney(model.invest.delta, 0)));
   assert.match(dashboard, /Required Monthly Sales to Cover Financing/);
-  assert.match(dashboard, /\$1,185\/mo/);
+  assert.match(dashboard, /\$1,131\/mo/);
 });
 
 test('existing model recommendation, validation and export behavior remains intact', () => {

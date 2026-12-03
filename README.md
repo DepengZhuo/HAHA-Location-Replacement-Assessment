@@ -20,11 +20,11 @@
 - 多件购买改为百分比增长，不再使用 $2.45 / $2.20 / Actual AOV 固定金额基准。四项增长百分比都可以单独编辑。
 - 样例使用 $1,500 月销售额、Actual AOV $1.57、$375 实际月净利润；月订单数通过 AOV 联动计算并取整为 955 单。四项均 Supported 时：订单增长 28%，客单价增长 12%，预计月销售额 $2,150.40，总预计销售额增长 43.36%。
 - 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量不重复加到总销售额。
-- C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式展示 Finance Total Investment（净项目成本，含运费，+ 总利息 + Documentation Fee）。
+- C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式展示 Finance Total Investment（项目总投资 + 总利息 + Documentation Fee）。
 - Finance Payback 统一使用“融资总投资成本 ÷ 利润”：单机融资回本 = 融资总投资成本 ÷ HAHA 月净利润；增量融资回本 = 融资总投资成本 ÷ 月利润增量；两者均展示一位小数，底层使用完整精度，不再向上取整。首付和扣除月供后的现金流不参与这两个回本指标。
 - 新增“覆盖融资月供所需月销售额”：使用 HAHA 贡献利润率、固定月成本和月供计算，表示 HAHA 自身经营利润覆盖融资月供所需的最低月销售额。
 - 盈亏平衡模块已从页面、报告和计算中彻底移除；36 个月累计现金流图保持移除。
-- 样例融资：Pro 542 $4,499 + 运费 $250，首付 10%，APR 0%，12 期，Documentation Fee $50。Finance Total Investment $4,799；覆盖融资月供所需月销售额约 $1,185，单机融资回本 6.9 个月，增量融资回本 15.2 个月。
+- 样例融资：Pro 542 $4,499 + 运费 $250，首付 10%，APR 0%，12 期，Documentation Fee $50。融资适用金额 $4,499，融资本金 $4,049.10，月供 $337.43，Cash Due at Signing $749.90，Finance Total Investment $4,799；覆盖融资月供所需月销售额约 $1,131，单机融资回本 6.9 个月，增量融资回本 15.2 个月。
 
 ## v2.5 更新说明
 
@@ -437,7 +437,7 @@ AI 成本率 = 单笔 AI 费用 ÷ 预计客单价
 
 两个融资回本周期均**展示一位小数，底层使用完整精度，不向上取整**。分母不为正时显示 N/A。覆盖融资月供所需月销售额在融资未启用、贡献利润率 ≤ 0 或必要数据不完整时显示 N/A。
 
-融资回本不使用首付（Down Payment）、首期现金支出（Initial Cash Outlay），也不使用扣除月供后的现金流。月供和融资期间现金流仍可在融资区块和压力测试中单独查看，但不参与这两个投资回收期。
+融资回本不使用首付款（Down Payment）、签约时现金支出（Cash Due at Signing），也不使用扣除月供后的现金流。月供和融资期间现金流仍可在融资区块和压力测试中单独查看，但不参与这两个投资回收期。
 
 如果月利润增量 ≤ 0，全款回本显示 N/A / 不可回本，不显示正常回本周期。
 
@@ -464,26 +464,31 @@ AI 成本率 = 单笔 AI 费用 ÷ 预计客单价
 新建项目默认 Finance Disabled；Sample 默认启用融资。
 
 ```text
-首付金额 = 净投资额 × 首付比例
-贷款本金 = 净投资额 − 首付金额
-月供 = 根据贷款本金、APR 和期限计算的等额月供
-融资总利息 = 月供 × 期限 − 贷款本金
+融资适用金额 = 机器设备价格
+首付款 = 融资适用金额 × 首付比例
+非融资金额 = MAX(0, 项目总投资 − 融资适用金额)
+融资本金 = 融资适用金额 − 首付款
 
-Initial Cash Outlay = 首付金额 + 现付 Documentation Fee
-Finance Total Investment = 净项目成本（设备 + 运费 + 安装/拆除 − 旧机抵扣）+ 融资总利息 + Documentation Fee
+月供 = 根据融资本金、APR 和期限计算的等额月供
+融资总利息 = 月供 × 期限 − 融资本金
+
+Cash Due at Signing = 首付款 + 非融资金额 + Documentation Fee
+Finance Total Investment = 项目总投资 + 融资总利息 + Documentation Fee
 ```
 
 APR 为 0% 时：
 
 ```text
-月供 = 贷款本金 ÷ 贷款期限
+月供 = 融资本金 ÷ 贷款期限
 ```
 
-Documentation Fee 在签约时支付，不计入贷款本金；若融资方案已把该费用计入贷款本金，则不应再次作为首期现金支出。月供已包含利息，月增量现金流只扣除月供，不再重复扣除总利息。
+默认只有机器设备价格参与分期；运费、安装费、拆除费等项目费用由客户在签约时现付。Trade-in 继续抵扣项目总投资，但不降低融资本金；当 Trade-in 使项目总投资低于机器价格时，非融资金额保持为 0，超出的抵扣用于冲减签约现金支出。
 
-Finance Total Investment 用于计算两个融资回本周期；首付和 Initial Cash Outlay 不参与回本计算。月供和融资期间现金流仍单独展示。
+Documentation Fee 在签约时支付，不计入融资本金；若融资方案已把该费用计入融资本金，则不应再次作为签约现金支出。月供已包含利息，月增量现金流只扣除月供，不再重复扣除总利息。
 
-样例参数：设备 $4,499、运费 $250，项目总成本 $4,749；首付 10%，APR 0%，12 期，Documentation Fee $50。贷款本金 $4,274.10，月供 $356.18，总利息 $0，Finance Total Investment $4,799，Initial Cash Outlay $524.90。覆盖融资月供所需月销售额约 $1,185；单机融资回本 6.9 个月，增量融资回本 15.2 个月。
+Finance Total Investment 用于计算两个融资回本周期；首付款、签约现金支出不参与回本计算。月供和融资期间现金流仍单独展示。
+
+样例参数：设备 $4,499、运费 $250，项目总投资 $4,749；首付 10%，APR 0%，12 期，Documentation Fee $50。融资适用金额 $4,499，首付款 $449.90，融资本金 $4,049.10，月供 $337.43，非融资金额 $250，Cash Due at Signing $749.90，总利息 $0，Finance Total Investment $4,799。覆盖融资月供所需月销售额约 $1,131；单机融资回本 6.9 个月，增量融资回本 15.2 个月。
 
 三年净收益中计入的融资成本，为前 36 个月内实际支付的利息加 Documentation Fee。
 
@@ -1022,7 +1027,7 @@ Incremental Finance Payback = Finance Total Investment ÷ Monthly profit improve
 
 Both finance paybacks are **displayed to one decimal with full precision used internally; they are not rounded up**. If the denominator is not positive, the result is N/A. Required Monthly Sales shows N/A when finance is disabled, Contribution Margin is ≤ 0, or required data is incomplete.
 
-Finance payback does not use Down Payment, Initial Cash Outlay, or after-payment cash flow. The monthly payment and financing-period cash flow can still be displayed separately in the financing block and stress test, but they are not inputs to these two investment paybacks.
+Finance payback does not use Down Payment, Cash Due at Signing, or after-payment cash flow. The monthly payment and financing-period cash flow can still be displayed separately in the financing block and stress test, but they are not inputs to these two investment paybacks.
 
 If monthly profit improvement is ≤ 0, cash payback is shown as N/A / not recoverable rather than a normal payback period.
 
@@ -1049,26 +1054,31 @@ Financing inputs:
 New projects default Finance Disabled; the Sample enables financing.
 
 ```text
-Down payment = Net investment × Down payment %
-Principal = Net investment − Down payment
-Monthly payment = Amortized payment on principal, APR, and term
-Total interest = Monthly payment × Term − Principal
+Finance Eligible Amount = Machine Price
+Down payment = Finance Eligible Amount × Down payment %
+Non-financed Project Costs = MAX(0, Total Project Investment − Finance Eligible Amount)
+Finance Principal = Finance Eligible Amount − Down payment
 
-Initial Cash Outlay = Down payment + upfront Documentation Fee
-Finance Total Investment = net project cost (equipment + freight + install/removal − trade-in) + Total interest + Documentation Fee
+Monthly payment = Amortized payment on Finance Principal, APR, and term
+Total interest = Monthly payment × Term − Finance Principal
+
+Cash Due at Signing = Down payment + Non-financed Project Costs + Documentation Fee
+Finance Total Investment = Total Project Investment + Total interest + Documentation Fee
 ```
 
 For 0% APR:
 
 ```text
-Monthly payment = Principal ÷ Term
+Monthly payment = Finance Principal ÷ Term
 ```
 
-The Documentation Fee is paid at signing and is not included in the loan principal. If a financing structure already includes the fee in the principal, do not count it again as initial cash. The monthly payment already contains interest; monthly incremental cash flow deducts the payment, not the total interest a second time.
+Only the machine price is finance-eligible by default; freight, installation, removal, and other project costs are paid at signing. Trade-in continues to reduce Total Project Investment but does not reduce Finance Principal. If trade-in pushes the project total below the machine price, non-financed project costs stay at zero and the excess credit offsets signing cash.
 
-Finance Total Investment is used for the two finance paybacks. Down Payment and Initial Cash Outlay are not used in those payback calculations. The monthly payment and financing-period cash flow remain separate displays.
+The Documentation Fee is paid at signing and is not included in the Finance Principal. If a financing structure already includes the fee in the principal, do not count it again as signing cash. The monthly payment already contains interest; monthly incremental cash flow deducts the payment, not the total interest a second time.
 
-Sample parameters: equipment $4,499, freight $250, total project cost $4,749; 10% down, 0% APR, 12 months, $50 Documentation Fee. Amount financed $4,274.10, monthly payment $356.18, total interest $0, Finance Total Investment $4,799, Initial Cash Outlay $524.90. Required Monthly Sales to Cover Financing is about $1,185; Standalone Finance Payback is 6.9 months and Incremental Finance Payback is 15.2 months.
+Finance Total Investment is used for the two finance paybacks. Down Payment and Cash Due at Signing are not used in those payback calculations. The monthly payment and financing-period cash flow remain separate displays.
+
+Sample parameters: equipment $4,499, freight $250, total project investment $4,749; 10% down, 0% APR, 12 months, $50 Documentation Fee. Finance Eligible Amount $4,499, down payment $449.90, Finance Principal $4,049.10, monthly payment $337.43, non-financed project costs $250, Cash Due at Signing $749.90, total interest $0, Finance Total Investment $4,799. Required Monthly Sales to Cover Financing is about $1,131; Standalone Finance Payback is 6.9 months and Incremental Finance Payback is 15.2 months.
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the Documentation Fee.
 
