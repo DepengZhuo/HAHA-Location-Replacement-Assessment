@@ -11,6 +11,9 @@ function reportDocumentHtml(p, m) {
   const nextSteps = buildConsultativeNextSteps(m);
   const headline = t('repHead.' + m.verdict, { model: m.invest.model.name });
   const modelMismatch = m.hasData && m.invest.model.id !== m.invest.recModelId;
+  const requiredSalesText = m.finance.enabled && m.finance.requiredMonthlySales !== null
+    ? money(m.finance.requiredMonthlySales, 0) + t('rep.perMonth')
+    : t('common.na');
 
   const upRows = [
     { k: 'variety', label: t('s2.up1t'), rev: m.growth.varietyRev },
@@ -54,6 +57,7 @@ function reportDocumentHtml(p, m) {
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiStandaloneFinanced' : 's2.kpiStandalone'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.standalonePayback) : paybackText(m, m.invest.standalonePayback))}</strong></div>
           <div class="rep-stat"><span>${esc(t(m.finance.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</span><strong>${esc(m.finance.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</strong></div>
         </div>
+        ${m.finance.enabled ? `<div class="rep-note"><strong>${esc(t('s2.requiredSalesFinancing'))}:</strong> ${esc(requiredSalesText)}</div>` : ''}
         <div class="rep-note rep-profit-context">${esc(t('s2.reportProfitContext', { current: m.hasData ? money(m.old.profit, 0) : '—', haha: m.hasData ? money(m.haha.profit, 0) : '—' }))}</div>
         <ul class="rep-list">${bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
         ${m.hasData ? `<div class="rep-note"><strong>${esc(t('rep.downsideTitle'))}:</strong> ${esc(t('rep.downsideText', { zero: money(m.haha.zeroGrowthProfit, 0), stress: money(m.finance.enabled ? m.stress[2].cashAfterPayment : m.stress[2].profit, 0) }))}</div>` : ''}
@@ -91,7 +95,7 @@ function reportDocumentHtml(p, m) {
           </tbody>
         </table>
         <div class="rep-note">${esc(t('rep.growthAssumptionNote'))}</div>
-        ${m.hasData ? `<div class="rep-note"><strong>${esc(t('s2.totalSalesGrowth'))}:</strong> ${pct(m.growth.totalRevenueGrowthPct, 3)}</div>` : ''}
+        ${m.hasData ? `<div class="rep-note"><strong>${esc(t('s2.totalSalesGrowth'))}:</strong> ${pct(m.growth.totalRevenueGrowthPct, 2)}</div>` : ''}
 
         <table class="table" style="margin:12px 0">
           <thead><tr><th>${esc(t('s2.projectedCosts'))}</th><th class="r">${esc(t('rep.monthlyAmount'))}</th></tr></thead>
@@ -143,7 +147,7 @@ function reportDocumentHtml(p, m) {
             <tr class="total"><td>${esc(t(f.enabled ? 's2.totalProjectCost' : 's2.cashPurchase'))}</td><td class="r">${money(m.invest.total, 0)}</td></tr>
             <tr><td>${esc(t('s2.payMethod'))}</td><td class="r">${f.enabled ? esc(t('rep.financeLine', { months: m.finance.months, apr: nf(m.finance.apr, 2), payment: money(m.finance.payment, 2) })) : esc(t('s2.cash'))}</td></tr>
             ${f.enabled ? `<tr><td>${esc(t('s2.amountFinanced'))}</td><td class="r">${money(m.finance.amountFinanced,0)}</td></tr><tr><td>${esc(t('s2.totalInterest'))}</td><td class="r">${money(m.finance.totalInterest,2)}</td></tr><tr><td>${esc(t('s2.docFee'))}</td><td class="r">${money(m.finance.docFee,2)}</td></tr><tr class="total"><td>${esc(t('s2.financeTotalInvestment'))}</td><td class="r">${money(m.finance.totalInvestment,2)}</td></tr><tr><td>${esc(t('s2.cashSigning'))}</td><td class="r">${money(m.finance.initialCashOutlay,0)}</td></tr><tr><td>${esc(t('s2.monthlyPmt'))}</td><td class="r">${money(m.finance.payment,2)}</td></tr><tr><td>${esc(t('s2.projectedNetProfit'))}</td><td class="r">${m.hasData ? money(m.haha.profit,0) : '—'}</td></tr><tr><td>${esc(t('s2.cashAfter'))}</td><td class="r">${m.hasData ? money(m.finance.cashAfter,0) : '—'}</td></tr><tr><td>${esc(t('s2.stressIncrementalCashFlow'))}</td><td class="r">${m.hasData ? signedMoney(m.finance.monthlyIncrementalCashFlow,0) : '—'}</td></tr>` : ''}
-            <tr><td>${esc(t(f.enabled ? 's2.kpiIncFinanced' : 's2.kpiInc'))}</td><td class="r">${esc(f.enabled ? financePaybackText(m, m.finance.incrementalPayback) : paybackText(m, m.invest.payback))}</td></tr>
+            ${f.enabled ? `<tr><td>${esc(t('s2.requiredSalesFinancing'))}</td><td class="r">${esc(requiredSalesText)}</td></tr><tr><td>${esc(t('s2.kpiStandaloneFinanced'))}</td><td class="r">${esc(financePaybackText(m, m.finance.standalonePayback))}</td></tr><tr><td>${esc(t('s2.kpiIncFinanced'))}</td><td class="r">${esc(financePaybackText(m, m.finance.incrementalPayback))}</td></tr>` : `<tr><td>${esc(t('s2.kpiStandalone'))}</td><td class="r">${esc(paybackText(m, m.invest.standalonePayback))}</td></tr><tr><td>${esc(t('s2.kpiInc'))}</td><td class="r">${esc(paybackText(m, m.invest.payback))}</td></tr>`}
           </table>
         </div>
       </div>

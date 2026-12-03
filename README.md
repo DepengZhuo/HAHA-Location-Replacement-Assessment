@@ -21,9 +21,10 @@
 - 样例使用 $1,500 月销售额、Actual AOV $1.57、$375 实际月净利润；月订单数通过 AOV 联动计算并取整为 955 单。四项均 Supported 时：订单增长 28%，客单价增长 12%，预计月销售额 $2,150.40，总预计销售额增长 43.36%。
 - 预计月销售额 = 预计月订单量 × 预计客单价。多件购买的月销售额增量不重复加到总销售额。
 - C 区统一输出 HAHA 月净利润与成本构成；现金模式的 Total Cash Investment 不含利息和手续费，融资模式展示 Finance Total Investment（净项目成本，含运费，+ 总利息 + Documentation Fee）。
-- Finance Payback 统一使用“融资总投资成本 ÷ 利润”：单机融资回本 = 融资总投资成本 ÷ HAHA 月净利润；增量融资回本 = 融资总投资成本 ÷ 月利润增量；两者均向上取整为完整月份。首付和扣除月供后的现金流不参与这两个回本指标。
+- Finance Payback 统一使用“融资总投资成本 ÷ 利润”：单机融资回本 = 融资总投资成本 ÷ HAHA 月净利润；增量融资回本 = 融资总投资成本 ÷ 月利润增量；两者均展示一位小数，底层使用完整精度，不再向上取整。首付和扣除月供后的现金流不参与这两个回本指标。
+- 新增“覆盖融资月供所需月销售额”：使用 HAHA 贡献利润率、固定月成本和月供计算，表示 HAHA 自身经营利润覆盖融资月供所需的最低月销售额。
 - 盈亏平衡模块已从页面、报告和计算中彻底移除；36 个月累计现金流图保持移除。
-- 样例融资：Pro 542 $4,499 + 运费 $250，首付 10%，APR 0%，12 期，Documentation Fee $50。Finance Total Investment $4,799；单机融资回本 7 个月，增量融资回本 16 个月。
+- 样例融资：Pro 542 $4,499 + 运费 $250，首付 10%，APR 0%，12 期，Documentation Fee $50。Finance Total Investment $4,799；覆盖融资月供所需月销售额约 $1,185，单机融资回本 6.9 个月，增量融资回本 15.2 个月。
 
 ## v2.5 更新说明
 
@@ -424,11 +425,17 @@ HAHA 月净利润 = 预测销售额 − HAHA 总成本
 
 全款 Cash Payback = Total Cash Investment ÷ 月利润增量
 
+覆盖融资月供所需月销售额：
+AI 成本率 = 单笔 AI 费用 ÷ 预计客单价
+贡献利润率 = 1 − COGS率 − 场地分成率 − 支付手续费率 − 货损率 − AI 成本率
+固定月成本 = HAHA 固定成本 + 固定场地租金
+覆盖融资月供所需月销售额 =（月供 + 固定月成本）÷ 贡献利润率
+
 单机融资回本 = Finance Total Investment ÷ HAHA 月净利润
 增量融资回本 = Finance Total Investment ÷ 月利润增量
 ```
 
-两个融资回本周期均**向上取整为完整月份**。分母不为正时显示 N/A。
+两个融资回本周期均**展示一位小数，底层使用完整精度，不向上取整**。分母不为正时显示 N/A。覆盖融资月供所需月销售额在融资未启用、贡献利润率 ≤ 0 或必要数据不完整时显示 N/A。
 
 融资回本不使用首付（Down Payment）、首期现金支出（Initial Cash Outlay），也不使用扣除月供后的现金流。月供和融资期间现金流仍可在融资区块和压力测试中单独查看，但不参与这两个投资回收期。
 
@@ -476,7 +483,7 @@ Documentation Fee 在签约时支付，不计入贷款本金；若融资方案�
 
 Finance Total Investment 用于计算两个融资回本周期；首付和 Initial Cash Outlay 不参与回本计算。月供和融资期间现金流仍单独展示。
 
-样例参数：设备 $4,499、运费 $250，项目总成本 $4,749；首付 10%，APR 0%，12 期，Documentation Fee $50。贷款本金 $4,274.10，月供 $356.18，总利息 $0，Finance Total Investment $4,799，Initial Cash Outlay $524.90。单机融资回本 7 个月，增量融资回本 16 个月。
+样例参数：设备 $4,499、运费 $250，项目总成本 $4,749；首付 10%，APR 0%，12 期，Documentation Fee $50。贷款本金 $4,274.10，月供 $356.18，总利息 $0，Finance Total Investment $4,799，Initial Cash Outlay $524.90。覆盖融资月供所需月销售额约 $1,185；单机融资回本 6.9 个月，增量融资回本 15.2 个月。
 
 三年净收益中计入的融资成本，为前 36 个月内实际支付的利息加 Documentation Fee。
 
@@ -543,7 +550,7 @@ Finance Total Investment 用于计算两个融资回本周期；首付和 Initia
 - 增长假设及最终采用比例
 - 现有设备与 HAHA 的月订单、客单价、销售额、成本和利润对比，含净利率
 - 月利润增量
-- 投资及融资摘要（含 Finance Total Investment、Standalone Finance Payback、Incremental Finance Payback）
+- 投资及融资摘要（含 Finance Total Investment、Required Monthly Sales to Cover Financing、Standalone Finance Payback、Incremental Finance Payback）
 - 压力测试，包括扣除月供后的现金流及相对于现有设备的利润差
 - 评估结论和建议的后续动作
 - 计算方法和限制说明
@@ -1002,11 +1009,18 @@ Monthly profit improvement = HAHA monthly net profit − Current-machine monthly
 
 Cash Payback = Total Cash Investment ÷ Monthly profit improvement
 
+Required Monthly Sales to Cover Financing:
+AI Cost Rate = AI Fee per Order ÷ Projected AOV
+Contribution Margin = 1 − COGS Rate − Site Revenue Share Rate
+  − Processing Rate − Shrinkage Rate − AI Cost Rate
+Fixed Monthly Costs = HAHA fixed costs + fixed site rent
+Required Monthly Sales = (Monthly Payment + Fixed Monthly Costs) ÷ Contribution Margin
+
 Standalone Finance Payback = Finance Total Investment ÷ HAHA monthly net profit
 Incremental Finance Payback = Finance Total Investment ÷ Monthly profit improvement
 ```
 
-Both finance paybacks are **rounded up to a complete month**. If the denominator is not positive, the result is N/A.
+Both finance paybacks are **displayed to one decimal with full precision used internally; they are not rounded up**. If the denominator is not positive, the result is N/A. Required Monthly Sales shows N/A when finance is disabled, Contribution Margin is ≤ 0, or required data is incomplete.
 
 Finance payback does not use Down Payment, Initial Cash Outlay, or after-payment cash flow. The monthly payment and financing-period cash flow can still be displayed separately in the financing block and stress test, but they are not inputs to these two investment paybacks.
 
@@ -1054,7 +1068,7 @@ The Documentation Fee is paid at signing and is not included in the loan princip
 
 Finance Total Investment is used for the two finance paybacks. Down Payment and Initial Cash Outlay are not used in those payback calculations. The monthly payment and financing-period cash flow remain separate displays.
 
-Sample parameters: equipment $4,499, freight $250, total project cost $4,749; 10% down, 0% APR, 12 months, $50 Documentation Fee. Amount financed $4,274.10, monthly payment $356.18, total interest $0, Finance Total Investment $4,799, Initial Cash Outlay $524.90. Standalone Finance Payback is 7 months and Incremental Finance Payback is 16 months.
+Sample parameters: equipment $4,499, freight $250, total project cost $4,749; 10% down, 0% APR, 12 months, $50 Documentation Fee. Amount financed $4,274.10, monthly payment $356.18, total interest $0, Finance Total Investment $4,799, Initial Cash Outlay $524.90. Required Monthly Sales to Cover Financing is about $1,185; Standalone Finance Payback is 6.9 months and Incremental Finance Payback is 15.2 months.
 
 Financing cost included in the 3-year net gain is the interest paid within the first 36 months plus the Documentation Fee.
 
@@ -1121,7 +1135,7 @@ The customer-facing report includes:
 - Growth assumptions and applied percentages
 - Current vs. HAHA monthly orders, AOV, sales, costs, profit, and net margin
 - Monthly profit improvement
-- Investment and financing summary, including Finance Total Investment, Standalone Finance Payback, and Incremental Finance Payback
+- Investment and financing summary, including Finance Total Investment, Required Monthly Sales to Cover Financing, Standalone Finance Payback, and Incremental Finance Payback
 - Stress test, including cash flow after the monthly payment and profit difference versus the current machine
 - Decision summary and suggested next steps
 - Methodology and limitations

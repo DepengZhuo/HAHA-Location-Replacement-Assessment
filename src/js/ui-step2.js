@@ -327,6 +327,7 @@ function renderStep2(p) {
               <div class="derived-item"><span>${esc(t('s2.cashAfter'))}</span><strong data-out="finCashAfter">—</strong></div>
             </div>
             <div class="derived-bar finance-paybacks">
+              <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.requiredSalesFinancing'))}${infoTip(t('s2.requiredSalesFinancing'), 's2.requiredSalesFinancingHelp')}</span><strong data-out="requiredSalesFinancing">—</strong></div>
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiStandaloneFinanced'))}${infoTip(t('s2.kpiStandaloneFinanced'), 's2.standaloneFinancedHelp')}</span><strong data-out="finStandalonePayback">—</strong></div>
               <div class="derived-item"><span class="derived-label-tip">${esc(t('s2.kpiIncFinanced'))}${infoTip(t('s2.kpiIncFinanced'), 's2.incrementalFinancedHelp')}</span><strong data-out="finIncrementalPayback">—</strong></div>
             </div>

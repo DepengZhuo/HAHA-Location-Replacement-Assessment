@@ -306,7 +306,7 @@ test('order counts stay integers for all auto-calculation paths', () => {
   }
 });
 
-test('sample finance uses total investment and rounds both finance paybacks up', () => {
+test('sample finance uses total investment, one-decimal paybacks, and required sales', () => {
   const ctx = calcContext();
   const p = ctx.createSampleProject();
   const m = ctx.compute(p);
@@ -314,12 +314,98 @@ test('sample finance uses total investment and rounds both finance paybacks up',
   assert.equal(m.finance.totalInvestment, 4799);
   assert.equal(m.finance.totalInterest, 0);
   closeTo(m.finance.payment, 356.175, 1e-9);
-  assert.equal(m.finance.standalonePayback, Math.ceil(4799 / m.haha.profit));
-  assert.equal(m.finance.incrementalPayback, Math.ceil(4799 / m.invest.delta));
-  assert.equal(m.finance.standalonePayback, 7);
-  assert.equal(m.finance.incrementalPayback, 16);
-  assert.ok(Number.isInteger(m.finance.standalonePayback));
-  assert.ok(Number.isInteger(m.finance.incrementalPayback));
+  closeTo(m.finance.standalonePayback, 4799 / m.haha.profit, 1e-9);
+  closeTo(m.finance.incrementalPayback, 4799 / m.invest.delta, 1e-9);
+  assert.equal(ctx.monthsFmt(m.finance.standalonePayback), '6.9 mo');
+  assert.equal(ctx.monthsFmt(m.finance.incrementalPayback), '15.2 mo');
+
+  const expectedMargin = 1
+    - p.haha.cogsRate / 100
+    - p.site.share / 100
+    - p.haha.processing / 100
+    - p.haha.shrinkage / 100
+    - p.haha.aiPerOrder / m.haha.aov;
+  closeTo(m.finance.contributionMargin, expectedMargin, 1e-9);
+  closeTo(
+    m.finance.requiredMonthlySales,
+    (m.finance.payment + m.finance.fixedMonthlyCosts) / m.finance.contributionMargin,
+    1e-9
+  );
+  closeTo(m.finance.requiredMonthlySales, 1184.6781800408173, 1e-6);
+});
+
+test('required monthly sales responds to cost inputs and Site Agreement override', () => {
+  const ctx = calcContext();
+  const p = ctx.createSampleProject();
+  const base = ctx.compute(p);
+  assert.ok(base.finance.requiredMonthlySales > 0);
+
+  p.haha.cogsRate = 50;
+  const higherCogs = ctx.compute(p);
+  assert.ok(higherCogs.finance.requiredMonthlySales > base.finance.requiredMonthlySales);
+  p.haha.cogsRate = 45;
+
+  p.haha.processing = 8;
+  const higherProcessing = ctx.compute(p);
+  assert.ok(higherProcessing.finance.requiredMonthlySales > base.finance.requiredMonthlySales);
+  p.haha.processing = 5.95;
+
+  p.haha.shrinkage = 3;
+  const higherShrink = ctx.compute(p);
+  assert.ok(higherShrink.finance.requiredMonthlySales > base.finance.requiredMonthlySales);
+  p.haha.shrinkage = 1.5;
+
+  p.haha.aiPerOrder = 0.5;
+  const higherAi = ctx.compute(p);
+  assert.ok(higherAi.finance.requiredMonthlySales > base.finance.requiredMonthlySales);
+  p.haha.aiPerOrder = 0.05;
+
+  p.haha.maintenance = 65;
+  const higherFixed = ctx.compute(p);
+  closeTo(
+    higherFixed.finance.requiredMonthlySales - base.finance.requiredMonthlySales,
+    50 / base.finance.contributionMargin,
+    1e-6
+  );
+  p.haha.maintenance = 50;
+
+  // A higher projected AOV lowers the per-order AI cost rate.
+  p.uplift.basket.pct = 20;
+  const higherAov = ctx.compute(p);
+  assert.notEqual(higherAov.finance.requiredMonthlySales, base.finance.requiredMonthlySales);
+  closeTo(
+    higherAov.finance.aiCostRate,
+    p.haha.aiPerOrder / higherAov.haha.aov,
+    1e-9
+  );
+  p.uplift.basket.pct = 12;
+
+  // Override uses HAHA share/rent, not the current-machine terms.
+  p.site.overrideDeal = true;
+  p.site.hahaShare = 20;
+  p.site.hahaRent = 30;
+  const overridden = ctx.compute(p);
+  const expectedMargin = 1
+    - p.haha.cogsRate / 100
+    - 0.20
+    - p.haha.processing / 100
+    - p.haha.shrinkage / 100
+    - p.haha.aiPerOrder / overridden.haha.aov;
+  closeTo(overridden.finance.contributionMargin, expectedMargin, 1e-9);
+  closeTo(
+    overridden.finance.requiredMonthlySales,
+    (overridden.finance.payment + overridden.finance.fixedMonthlyCosts) / overridden.finance.contributionMargin,
+    1e-9
+  );
+  assert.ok(overridden.finance.fixedMonthlyCosts >= 30);
+
+  p.invest.finance.enabled = false;
+  assert.equal(ctx.compute(p).finance.requiredMonthlySales, null);
+
+  const impossible = ctx.createSampleProject();
+  impossible.haha.cogsRate = 100;
+  assert.ok(ctx.compute(impossible).finance.contributionMargin <= 0);
+  assert.equal(ctx.compute(impossible).finance.requiredMonthlySales, null);
 });
 
 test('finance paybacks ignore down payment and initial cash outlay', () => {
@@ -374,7 +460,7 @@ test('stress test uses the same projected P&L and finance payback basis', () => 
   closeTo(m.stress[0].profit, m.haha.profit, 1e-8);
   closeTo(m.stress[0].delta, m.invest.delta, 1e-8);
   closeTo(m.stress[0].incrementalCashFlow, m.finance.monthlyIncrementalCashFlow, 1e-8);
-  assert.equal(m.stress[0].payback, m.finance.incrementalPayback);
+  closeTo(m.stress[0].payback, m.finance.incrementalPayback, 1e-9);
   assert.ok(m.stress[2].profit < m.stress[1].profit);
   assert.ok(m.stress[1].profit < m.stress[0].profit);
 });
@@ -419,9 +505,13 @@ test('report uses percentage growth and finance investment payback labels', () =
   ctx.model = ctx.compute(ctx.project);
   const report = vm.runInContext('reportDocumentHtml(project, model)', ctx);
   assert.match(report, /12\.0%/);
-  assert.match(report, /43\.360%/);
+  assert.match(report, /43\.36%/);
+  assert.match(report, /Required Monthly Sales to Cover Financing/);
   assert.match(report, /Standalone Finance Payback/);
   assert.match(report, /Incremental Finance Payback/);
+  assert.match(report, /6\.9 mo/);
+  assert.match(report, /15\.2 mo/);
+  assert.doesNotMatch(report, /43\.360%/);
   assert.doesNotMatch(report, /\$2\.45|\$2\.20|Cantaloupe/);
 });
 
@@ -500,8 +590,16 @@ test('finance tooltips and Calculation Logic match the implemented formulas', ()
     ctx.t('s2.standaloneFinancedHelp'),
     "Months required for HAHA's monthly net profit to recover the full project investment."
   );
+  assert.equal(
+    ctx.t('s2.requiredSalesFinancingHelp'),
+    "Estimated monthly sales needed for HAHA's operating profit to cover the monthly financing payment."
+  );
   assert.match(ctx.t('s2.logicFinance'), /Incremental Finance Payback = Finance Total Investment ÷ Monthly Profit Improvement/);
   assert.match(ctx.t('s2.logicFinance'), /old machine profit is a comparison baseline/);
+  assert.match(ctx.t('s2.logicFinance'), /Contribution Margin = 1 − COGS Rate/);
+  assert.match(ctx.t('s2.logicFinance'), /AI Cost Rate = AI Fee per Order ÷ Projected AOV/);
+  assert.match(ctx.t('s2.logicFinance'), /displayed to one decimal/);
+  assert.doesNotMatch(ctx.t('s2.logicFinance'), /rounded up/);
   assert.match(ctx.t('s2.logicGrowth'), /28% order growth \+ 12% AOV growth/);
   assert.match(ctx.t('s2.logicGrowth'), /43\.36%/);
   assert.match(ctx.t('s2.logicBaseline'), /whole units/);
@@ -517,7 +615,10 @@ test('finance tooltips and Calculation Logic match the implemented formulas', ()
     ctx.t('s2.standaloneFinancedHelp'),
     'HAHA 全部月净利润覆盖全部项目投资所需的月份。'
   );
+  assert.equal(ctx.t('s2.requiredSalesFinancingHelp'), 'HAHA 经营利润覆盖每月融资月供所需的最低月销售额估算。');
   assert.match(ctx.t('s2.logicFinance'), /旧机器原有利润仅作为对比基准/);
+  assert.match(ctx.t('s2.logicFinance'), /贡献利润率/);
+  assert.doesNotMatch(ctx.t('s2.logicFinance'), /向上取整/);
 });
 
 test('report and dashboard use the same computed monthly profit improvement', () => {
@@ -542,6 +643,8 @@ test('report and dashboard use the same computed monthly profit improvement', ()
   vm.runInContext('app.projects = [__sample]; app.activeId = __sample.id;', Object.assign(dashCtx, { __sample: sample }));
   const dashboard = vm.runInContext('renderDashboard()', dashCtx);
   assert.ok(dashboard.includes(dashCtx.signedMoney(model.invest.delta, 0)));
+  assert.match(dashboard, /Required Monthly Sales to Cover Financing/);
+  assert.match(dashboard, /\$1,185\/mo/);
 });
 
 test('existing model recommendation, validation and export behavior remains intact', () => {

@@ -76,7 +76,7 @@ function syncOutputs() {
       upRevStock:   '+' + money(m.growth.stockRev, 0) + t('common.perMonth'),
       upRevPayment: '+' + money(m.growth.paymentRev, 0) + t('common.perMonth'),
       projSales: m.hasData ? money(m.haha.sales, 2) + t('common.perMonth') : '—',
-      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 3) + '%' : '—',
+      totalSalesGrowth: m.hasData ? (m.growth.totalRevenueGrowthPct > 0 ? '+' : '') + nf(m.growth.totalRevenueGrowthPct, 2) + '%' : '—',
       projDaily: m.hasData ? nf(m.haha.dailyOrders, 1) + t('common.perDay') : '—',
       cashSigning: money(m.finance.cashDueAtSigning, 0),
       cashPurchase: m.hasData ? money(m.invest.total, 0) : '—',
@@ -88,6 +88,9 @@ function syncOutputs() {
       finPayment: money(m.finance.payment, 2) + t('common.perMonth'),
       projectedNetProfit: m.hasData ? money(m.haha.profit, 0) + t('common.perMonth') : '—',
       finCashAfter: m.hasData ? money(m.finance.cashAfter, 0) + t('common.perMonth') : '—',
+      requiredSalesFinancing: m.finance.enabled && m.finance.requiredMonthlySales !== null
+        ? money(m.finance.requiredMonthlySales, 0) + t('common.perMonth')
+        : t('common.na'),
       finStandalonePayback: financePaybackText(m, m.finance.standalonePayback),
       finIncrementalPayback: financePaybackText(m, m.finance.incrementalPayback),
 

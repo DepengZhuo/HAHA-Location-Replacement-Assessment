@@ -309,14 +309,14 @@ function compute(p) {
   const cashAfter = hahaProfit - payment;
   const vsOldCash = cashAfter - oldProfitCalc;
   const monthlyIncrementalCashFlow = delta - (financed ? payment : 0);
-  // Finance investment paybacks use the full invested cost (equipment project
-  // cost + total interest + doc fee), not down payment or after-payment cash
-  // flow. Both are rounded up to a complete month.
+  // Finance investment paybacks use the full invested cost (net project cost +
+  // total interest + doc fee), not down payment or after-payment cash flow.
+  // Keep full precision; display formatting is handled by monthsFmt().
   const financeStandalonePayback = financed && profitComplete && hahaProfit > 0
-    ? Math.ceil(financeTotalInvestment / hahaProfit)
+    ? financeTotalInvestment / hahaProfit
     : Infinity;
   const financeIncrementalPayback = financed && profitComplete && delta > 0
-    ? Math.ceil(financeTotalInvestment / delta)
+    ? financeTotalInvestment / delta
     : Infinity;
   const payback = financed ? financeIncrementalPayback : cashPayback;
   const selfFunding = financed && payment > 0 && hahaProfit >= payment && delta > 0 && vsOldCash >= 0;
@@ -333,9 +333,7 @@ function compute(p) {
     const sCashAfterPayment = sProfit - (financed ? payment : 0);
     const sIncrementalCashFlow = sDelta - (financed ? payment : 0);
     const sCapital = financed ? financeTotalInvestment : investment;
-    const sPayback = sDelta > 0
-      ? (financed ? Math.ceil(sCapital / sDelta) : sCapital / sDelta)
-      : Infinity;
+    const sPayback = sDelta > 0 ? sCapital / sDelta : Infinity;
     return {
       scale,
       sales: sSales,
@@ -350,6 +348,14 @@ function compute(p) {
 
   /* 10. Business Viability Verdict (No internal A/B grade jargon) */
   const hasData = oldSales > 0 && oldMonthlyOrders > 0 && oldAov > 0 && profitComplete;
+  // Required monthly sales for HAHA operating profit to cover the financing
+  // payment. AI is charged per order, so convert it to a sales-rate using the
+  // projected AOV. Site share is variable; fixed rent stays in fixedTotal.
+  const aiCostRate = hahaAov > 0 ? aiPerOrder / hahaAov : 0;
+  const contributionMargin = 1 - varRateSum - aiCostRate;
+  const requiredMonthlySales = financed && hasData && hahaAov > 0 && contributionMargin > 0
+    ? (payment + fixedTotal) / contributionMargin
+    : null;
   const relGain = oldProfitCalc > 0 ? delta / oldProfitCalc : (delta >= 200 ? 1 : 0);
   let verdict = 'defer'; // 'strong' | 'positive' | 'conditional' | 'defer'
   if (hasData && delta > 0) {
@@ -364,7 +370,7 @@ function compute(p) {
   if (!hasData) warnings.push({ level: 'info', code: 'noSales' });
   if (orderRaw > 100 || projectedAov > oldAov * 2) warnings.push({ level: 'warn', code: 'highGrowthAssumption' });
   if (hasData && financed && coverage < 1.25) warnings.push({ level: 'warn', code: 'coverageLow', vars: { coverage: coverage.toFixed(2) } });
-  if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(0) } });
+  if (hasData && delta > 0 && payback > 36) warnings.push({ level: 'warn', code: 'longPayback', vars: { months: payback.toFixed(1) } });
   if (recLowVolume && hasData) warnings.push({ level: 'warn', code: 'frozenLowVolume', vars: { orders: basisDailyOrders.toFixed(1) } });
   if (hasData && forecastModelId !== recModelId) warnings.push({ level: 'info', code: 'forecastCapacity', vars: { current: recModel.name, forecast: (MODELS.find(m => m.id === forecastModelId) || recModel).name, orders: forecastDailyOrders.toFixed(1) } });
   if (hasData && financed && monthlyIncrementalCashFlow < 0) warnings.push({ level: 'warn', code: 'financeCashFlowNegative' });
@@ -385,7 +391,7 @@ function compute(p) {
     growth: { orderRaw, orderPct, aovPct, projectedAov, aovGrowthPct, appliedPct, varietyRev, stockRev, paymentRev, basketRev, estimatedMonthlySalesIncrease: basketRev, totalRevenueGrowth, totalRevenueGrowthPct },
     haha: { sales: hahaSales, monthlyOrders: hahaMonthlyOrders, dailyOrders: hahaDailyOrders, aov: hahaAov, cogs: hahaCogs, shareCost: hahaShareCost, rent: hahaRent, siteFee: hahaSiteFee, processing: hahaProcessing, shrinkage: hahaShrinkage, fixed: hahaFixed, extraCostTotal, extraCosts, ai: hahaAi, software: hahaSoftware, otherCost: hahaOtherCost, cost: hahaCost, profit: hahaProfit, margin: hahaMargin, zeroGrowthProfit },
     invest: { recModelId, recModelName: recModel.name, recDailyOrders: basisDailyOrders, forecastDailyOrders, forecastModelId, recFrozen, recLowVolume, effectiveModelId, model: activeModel, recModel, equipment, equipmentMsrp, freight, freightAmount, install, removal, tradeIn, total: investment, delta, annualDelta, payback, cashPayback, standalonePayback, threeYearNet, roi3 },
-    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, selfFunding },
+    finance: { enabled: financed, down, docFee, principal, months: finMonths, apr, payment, cashDueAtSigning, initialCashOutlay: cashDueAtSigning, totalPaid, totalInterest, totalInvestment: financeTotalInvestment, amountFinanced: principal, financingCost36, coverage, cashAfter, vsOldCash, monthlyIncrementalCashFlow, standalonePayback: financeStandalonePayback, incrementalPayback: financeIncrementalPayback, requiredMonthlySales, contributionMargin, aiCostRate, fixedMonthlyCosts: fixedTotal, selfFunding },
     stress,
     verdict,
     viable,

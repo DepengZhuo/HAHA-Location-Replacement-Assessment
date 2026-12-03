@@ -20,7 +20,7 @@ function renderDashboard() {
     <div class="recent-row" data-action="openProj" data-id="${p.id}">
       <div>
         <strong>${esc(p.meta.locationName || t('top.untitled'))}</strong>
-        <small>${esc(t('venue.' + p.meta.venue))} · ${esc(t('verdict.' + m.verdict))} · ${m.hasData ? signedMoney(m.invest.delta, 0) + t('common.perMonth') : '—'}</small>
+        <small>${esc(t('venue.' + p.meta.venue))} · ${esc(t('verdict.' + m.verdict))} · ${m.hasData ? signedMoney(m.invest.delta, 0) + t('common.perMonth') : '—'}${m.finance.enabled && m.finance.requiredMonthlySales !== null ? ` · ${esc(t('s2.requiredSalesFinancing'))}: ${money(m.finance.requiredMonthlySales, 0)}${t('common.perMonth')}` : ''}</small>
       </div>
       <button type="button" class="button button-dark button-small" data-action="openProj" data-id="${p.id}">${esc(t('common.open'))}</button>
     </div>
@@ -117,6 +117,7 @@ function projectCardsHtml() {
         <div style="font-size:13px;font-weight:800;color:${m.hasData && m.invest.delta >= 0 ? 'var(--green)' : 'var(--muted)'}">
           ${m.hasData ? signedMoney(m.invest.delta, 0) + t('common.perMonth') + ' · ' + esc(t('dash.stat3')) + ' ' + esc(m.finance.enabled ? financePaybackText(m, m.invest.payback) : paybackText(m, m.invest.payback)) : '—'}
         </div>
+        ${m.finance.enabled && m.finance.requiredMonthlySales !== null ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(t('s2.requiredSalesFinancing'))}: ${money(m.finance.requiredMonthlySales, 0)}${t('common.perMonth')}</div>` : ''}
         <div class="project-card-bottom">
           <button type="button" class="button button-dark button-small" data-action="openProj" data-id="${p.id}">${esc(t('common.open'))}</button>
           <div class="project-card-actions">
