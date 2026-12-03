@@ -1,13 +1,51 @@
 /* ================= PRINT / PDF ================= */
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4 portrait; margin: 14mm 12mm; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body { background: #fff !important; font-size: 9.8pt; }
+  html, body { background: #fff !important; }
+  body { font-size: 9.3pt; line-height: 1.35; orphans: 2; widows: 2; }
   .sidebar, .sidebar-overlay, .topbar, .report-toolbar, .no-print, .toast, .modal-backdrop { display: none !important; }
   .main-area { margin-left: 0 !important; }
   .page-content { padding: 0 !important; max-width: 100% !important; }
-  .proposal-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
-  .rep-sec { break-inside: avoid; page-break-inside: avoid; }
-  .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; }
-  .rep-two { grid-template-columns: 1fr 1fr !important; }
+  .proposal-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+
+  /* Let long sections flow; protect small units instead of whole sections. */
+  .rep-header { padding-bottom: 8px !important; margin-bottom: 10px !important; }
+  .rep-title { font-size: 20pt !important; margin-bottom: 4px !important; }
+  .rep-meta-bar { margin: 8px 0 12px !important; padding: 6px 10px !important; }
+  .rep-sec { margin: 10px 0 0 !important; break-inside: auto; page-break-inside: auto; }
+  .rep-sec h3 { margin-bottom: 6px !important; break-after: avoid; page-break-after: avoid; }
+  .rep-final-sec { break-before: page; page-break-before: always; }
+  .rep-table-block { margin-top: 10px !important; break-inside: auto; page-break-inside: auto; }
+  .rep-table-block + .rep-table-block { margin-top: 12px !important; }
+  .rep-table-title, .rep-table-sub, .rep-subh { break-after: avoid; page-break-after: avoid; }
+  .rep-table-title { font-size: 9.2pt; margin-bottom: 2px !important; }
+  .rep-table-sub { font-size: 7.6pt; margin-bottom: 5px !important; }
+
+  /* Repeat table headers when a table crosses a page. */
+  .rep-table thead { display: table-header-group; }
+  .rep-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .rep-table thead th { padding: 4px 6px !important; font-size: 7.4pt !important; }
+  .rep-table tbody td { padding: 4px 6px !important; font-size: 8.4pt !important; line-height: 1.3; }
+  .rep-formula { margin-top: 1px !important; font-size: 7.2pt !important; line-height: 1.25; }
+  .rep-basis { font-size: 7.6pt !important; }
+
+  /* Keep a group heading with its first rows. */
+  .rep-group-row { break-after: avoid; page-break-after: avoid; }
+  .rep-group-row + tr { break-before: avoid; page-break-before: avoid; }
+  .rep-group-row td { padding: 5px 6px !important; }
+  .rep-group-row strong { font-size: 7.6pt !important; }
+  .rep-fin-group { break-inside: avoid; page-break-inside: avoid; }
+
+  /* Small two-column scenarios stay together, so they never occupy a page alone. */
+  .growth-scenario { break-inside: avoid; page-break-inside: avoid; }
+  .rep-stat-row { grid-template-columns: repeat(3, 1fr) !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-stat { padding: 8px 10px !important; }
+  .rep-stat strong { font-size: 14pt !important; }
+  .rep-two { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .rep-two .rep-table td { padding: 3px 6px !important; }
+  .rep-list { font-size: 8.4pt !important; line-height: 1.35; }
+  .rep-list li { margin-bottom: 2px !important; break-inside: avoid; page-break-inside: avoid; }
+  .rep-note { font-size: 8pt !important; line-height: 1.4; }
+  .rep-deploy-bar, .rep-alert { break-inside: avoid; page-break-inside: avoid; font-size: 8pt !important; }
 }

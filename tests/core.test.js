@@ -611,10 +611,21 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.equal(count(/Stockout Recovery/g), 1);
   assert.equal(count(/Payment Convenience/g), 1);
   assert.equal(count(/Total Estimated Sales Growth/g), 1);
+  assert.match(report, /Estimated Growth Drivers/);
+  assert.match(report, /Estimated Monthly Operating Costs/);
+  assert.match(report, /Current vs\. Estimated Performance/);
+  assert.match(report, /Estimated Performance Under Growth Scenarios/);
   assert.match(report, /Assumption Status/);
   assert.match(report, /Estimated Monthly Sales Increase/);
+  assert.match(report, /Calculation Basis/);
+  assert.match(report, /Estimated Monthly Amount/);
+  assert.match(report, /Growth Realization/);
+  assert.match(report, /Monthly Incremental Cash Flow/);
   assert.match(report, /43\.36%/);
   assert.match(report, /\+\$650/);
+  assert.match(report, /rep-final-sec/);
+  assert.equal(ctx.t('s3.print'), 'Print / Save as PDF');
+  assert.equal(ctx.t('s3.download'), 'Download HTML Report');
   assert.doesNotMatch(report, /Growth Type/);
   assert.doesNotMatch(report, /Estimated Impact/);
   assert.doesNotMatch(report, /Growth Rate:/);
@@ -656,6 +667,19 @@ test('report groups investment, financing, cash flow and return with inline form
   assert.doesNotMatch(cash, /Amount Financed/);
   assert.doesNotMatch(cash, /Required Monthly Sales/);
   assert.doesNotMatch(cash, /Cash Due at Signing/);
+  assert.doesNotMatch(cash, /rep-final-sec/);
+});
+
+test('print CSS protects table headers, groups and the final section', () => {
+  const fs = require('fs');
+  const printCss = fs.readFileSync('src/css/print.css', 'utf8');
+  const reportCss = fs.readFileSync('src/css/report.css', 'utf8');
+  assert.match(printCss, /@page \{ size: A4 portrait; margin: 14mm 12mm; \}/);
+  assert.doesNotMatch(printCss, /\.rep-sec \{ break-inside: avoid/);
+  assert.match(printCss, /\.rep-table thead \{ display: table-header-group; \}/);
+  assert.match(printCss, /\.rep-fin-group \{ break-inside: avoid; page-break-inside: avoid; \}/);
+  assert.match(printCss, /\.rep-final-sec \{ break-before: page; page-break-before: always; \}/);
+  assert.match(reportCss, /\.rep-table thead th \{[^}]*background: #111;[^}]*color: #fff;/);
 });
 
 test('store normalization removes legacy basket AOV benchmarks and refreshes the matrix', () => {
